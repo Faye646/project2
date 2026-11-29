@@ -37,6 +37,9 @@ Shader "BianHe/WatercolorLit"
         _DetailAmount ("Detail Tint", Range(0, 1)) = 0
         _BumpAmount ("Bump (relief, mm)", Range(0, 3)) = 0
         _VertexTint ("Painted Tint (vertex colours)", Range(0, 1)) = 0
+        [NoScaleOffset] _BaseMap ("Painted Art (UV: the characters)", 2D) = "white" {}
+        _UseBaseMap ("Use Painted Art", Range(0, 1)) = 0
+        _ShadeDepth ("Shade Depth", Range(0, 1)) = 1
     }
 
     SubShader
@@ -65,6 +68,8 @@ Shader "BianHe/WatercolorLit"
             half _DetailAmount;
             half _BumpAmount;
             half _VertexTint;
+            half _UseBaseMap;
+            half _ShadeDepth;
         CBUFFER_END
         float _ToonOutlineScale;
         // where the painted light comes from (ShadeLight on the sun sets it, w = 1): the light steps, the wash and the
@@ -72,6 +77,14 @@ Shader "BianHe/WatercolorLit"
         // that they fall where the camera sees them (a light from behind the camera hides every shadow behind the
         // thing casting it). w = 0: the sun does both.
         float4 _ShadeLightDir;
+        // 1: plain 三渲二 instead of the watercolor (GameFlow's -plaintoon, the editor recording): the two flat tones of
+        // the colour split by the painted light, the cast shadow in the shade tone, the ink line; no painted patch,
+        // stains, wash, pooling, dappled light or paper grain. Global, so no material changes.
+        float _PlainToon;
+        // 0..1: 淡彩, a less realistic hall to sit with the paper figures (the character samples, 2026-11-26): the
+        // painted patch blurred to its broad colours, no dappled light, little pooling, lighter shadows, paler and less
+        // saturated, a darker and heavier ink line like the figures' own. Global, so no material changes; 0 = as before.
+        float _Storybook;
         ENDHLSL
 
         Pass
@@ -91,10 +104,12 @@ Shader "BianHe/WatercolorLit"
             TEXTURE2D(_PaintTex); SAMPLER(sampler_PaintTex);
             TEXTURE2D(_NoiseTex); SAMPLER(sampler_NoiseTex);
             TEXTURE2D(_DetailTex); SAMPLER(sampler_DetailTex);
+            TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
 
             struct Attributes
             {
                 float4 positionOS : POSITION; float3 normalOS : NORMAL; float3 smoothNormal : TEXCOORD3; half4 color : COLOR;
+                float2 uv : TEXCOORD0;
             };
             struct Varyings
             {
@@ -106,6 +121,7 @@ Shader "BianHe/WatercolorLit"
                 float4 screenPos : TEXCOORD4;
                 float3 glossNormalWS : TEXCOORD5;   // the smoothed normal: glints run round a low-poly shape
                 half4 color : TEXCOORD6;            // the painted tint: a colour, and 1 - how far toward it
+                float2 uv : TEXCOORD7;              // into the painted art (_UseBaseMap: the characters)
             };
 
             Varyings vert(Attributes v)
@@ -120,6 +136,7 @@ Shader "BianHe/WatercolorLit"
                 o.screenPos = ComputeScreenPos(p.positionCS);
                 o.glossNormalWS = TransformObjectToWorldNormal(dot(v.smoothNormal, v.smoothNormal) > 0.01 ? v.smoothNormal : v.normalOS);
                 o.color = v.color;
+                o.uv = v.uv;
                 return o;
             }
 
@@ -155,6 +172,18 @@ Shader "BianHe/WatercolorLit"
                 return x * w.x + y * w.y + z * w.z;
             }
 
+            // the same, at a mip level: the patch's broad colours (淡彩)
+            half3 TriplanarLod(float3 p, float3 n, float lod)
+            {
+                float3 w = pow(abs(n), 6);
+                w /= (w.x + w.y + w.z);
+                p *= _PaintScale;
+                half3 x = SAMPLE_TEXTURE2D_LOD(_PaintTex, sampler_PaintTex, p.zy, lod).rgb;
+                half3 y = SAMPLE_TEXTURE2D_LOD(_PaintTex, sampler_PaintTex, p.xz, lod).rgb;
+                half3 z = SAMPLE_TEXTURE2D_LOD(_PaintTex, sampler_PaintTex, p.xy, lod).rgb;
+                return x * w.x + y * w.y + z * w.z;
+            }
+
             // the meat's detail texture (R pattern, G height), box-projected and repeated, _DetailScale tiles a
             // metre. Gradients come in from outside the branch it is called in (dp = ddx/ddy of the position).
             float2 TriplanarDetail(float3 p, float3 n, float3 dpx, float3 dpy)
@@ -176,18 +205,50 @@ Shader "BianHe/WatercolorLit"
                 return l > 1e-30 ? b * rsqrt(l) : n;
             }
 
+            // the plain 三渲二 look (_PlainToon): lit and shade tones (food in its full colour), split hard where the
+            // painted light turns away; the sun's cast shadow, on what faces up to it, in the shade tone; a clean white
+            // glint on glossy food
+            half4 PlainToon(Varyings i, float3 n)
+            {
+                half tint = (1 - i.color.a) * _VertexTint;   // fish and crab: their painted colours, flat
+                half3 litC = lerp(_BaseColor.rgb, i.color.rgb, tint);
+                half3 shadeC = lerp(_ShadeColor.rgb, i.color.rgb * 0.78, tint);
+                half3 art = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb;   // a character: its drawing
+                litC = lerp(litC, art, _UseBaseMap);
+                shadeC = lerp(shadeC, art * lerp(1, 0.78, _ShadeDepth), _UseBaseMap);
+                litC = lerp(litC, Vibrant(litC, 1.9, 0.15), _Vivid);
+                shadeC = lerp(shadeC, Vibrant(shadeC, 1.9, 0.15), _Vivid);
+                if (_Emission > 0.5) return half4(litC, 1);
+                Light light = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
+                float3 L = _ShadeLightDir.w > 0.5 ? normalize(_ShadeLightDir.xyz) : light.direction;
+                half cast = saturate((1 - light.shadowAttenuation) / max(GetMainLightShadowParams().x, 1e-3));
+                cast = smoothstep(0.35, 0.6, cast) * smoothstep(0.3, 0.5, dot(n, light.direction));
+                half lit = smoothstep(-0.02, 0.02, dot(n, L)) * (1 - cast);
+                half3 col = lerp(shadeC, litC, lit);
+                float3 h = normalize(L + GetWorldSpaceNormalizeViewDir(i.positionWS));
+                half glint = (1 - smoothstep(0.1, 0.12, distance(normalize(i.glossNormalWS), h))) * (1 - cast);
+                col = lerp(col, half3(1.0, 0.98, 0.92), glint * _Gloss * 0.85);
+                col = lerp(col, col * 1.25h + 0.08h, _Highlight);
+                return half4(col, 1);
+            }
+
             half4 frag(Varyings i) : SV_Target
             {
                 float3 n = normalize(i.normalWS);
                 float3 n0 = n;                                  // the unbumped normal, for the pooling
+                if (_PlainToon > 0.5) return PlainToon(i, n);   // (no [branch]: the watercolor below takes derivatives)
                 float3 glossN = normalize(i.glossNormalWS);
                 half3 noise = SAMPLE_TEXTURE2D(_NoiseTex, sampler_NoiseTex, i.positionWS.xz * 0.12 + i.positionWS.y * 0.05).rgb;
 
                 // base: flat colour broken by stains, or the painted patch
                 half3 flat = lerp(_BaseColor.rgb, lerp(_BaseColor.rgb, _ShadeColor.rgb, 0.45), smoothstep(0.45, 0.75, noise.g));
                 flat = lerp(flat, i.color.rgb, (1 - i.color.a) * _VertexTint);   // painted across the surface (linear)
+                flat = lerp(flat, SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb, _UseBaseMap);   // a character's drawing
                 flat = lerp(flat, Vibrant(flat, 1.9, 0.15), _Vivid);   // food: the full colour of the dish art
                 half3 paint = Saturate3(Triplanar(i.positionOS, normalize(i.normalOS)), _Saturation, _Value);
+                UNITY_BRANCH
+                if (_Storybook > 0)   // 淡彩: the patch's broad colours, not its grain
+                    paint = lerp(paint, Saturate3(TriplanarLod(i.positionOS, normalize(i.normalOS), 4.5), _Saturation * 0.9, _Value), _Storybook * 0.85);
                 half3 base = lerp(flat, paint, _UsePaint);
 
                 // meat: the detail pattern tints the colour, its height bumps both normals (Mikkelsen 2010, bump
@@ -230,8 +291,10 @@ Shader "BianHe/WatercolorLit"
                 half ambient = 0.25;
                 half lum = ambient + d * 0.75;
                 half steps = smoothstep(0.25, 0.42, lum) * 0.45 + smoothstep(0.42, 0.62, lum) * 0.37 + smoothstep(0.62, 0.9, lum) * 0.18;
+                steps = lerp(steps, 0.45 + 0.55 * steps, _Storybook);   // 淡彩: lighter shade
                 half3 cool = half3(0.34, 0.36, 0.55);
                 half3 shadowCol = lerp(base * 0.54, cool, 0.2);
+                shadowCol = lerp(base, shadowCol, _ShadeDepth);   // the characters' drawings are shaded already: less
                 shadowCol = lerp(shadowCol, Vibrant(base * 0.58, 1.4, 0.0), _Vivid);   // food: deep shadows, not grey ones
                 half3 col = lerp(shadowCol, base, steps);
                 half hi = saturate((steps - 0.85) * 5.0);
@@ -253,6 +316,7 @@ Shader "BianHe/WatercolorLit"
                 // the cast shadow: one flat colour, well under half as bright as the paint and cooler (food: its own colour,
                 // deep), never lighter than the shade already there
                 half3 castCol = lerp(base * half3(0.42, 0.4, 0.54), Vibrant(base * 0.5, 1.4, 0.0), _Vivid);
+                castCol = lerp(castCol, lerp(base, castCol, 0.55), _Storybook);   // 淡彩: a lighter cast shadow
                 col = lerp(col, min(col, castCol), cast);
 
                 // pigment pooling: SSAO if present, and a little toward the floor
@@ -262,11 +326,12 @@ Shader "BianHe/WatercolorLit"
                     occl = 1 - SampleAmbientOcclusion(suv);
                 #endif
                 occl = max(occl, saturate(0.6 - i.positionWS.y * 0.9) * 0.35 * saturate(1 - abs(n0.y)));
+                occl *= 1 - 0.75 * _Storybook;
                 col = lerp(col, half3(0.36, 0.2, 0.11), occl * 0.55);
 
                 // dappled leaf light on lit walls and floors
                 half spots = smoothstep(0.52, 0.6, noise.r) * steps;
-                half dapple = _Dappled * (1 - cast);   // none in a cast shadow: it stays one flat colour
+                half dapple = _Dappled * (1 - cast) * (1 - _Storybook);   // none in a cast shadow: it stays one flat colour
                 col = lerp(col, lerp(base, half3(1.0, 0.86, 0.62), 0.45), spots * 0.35 * dapple);
                 col = lerp(col, lerp(base, cool, 0.12), (1 - smoothstep(0.52, 0.6, noise.r)) * 0.18 * dapple);
 
@@ -276,6 +341,7 @@ Shader "BianHe/WatercolorLit"
                 col *= 0.955 + 0.07 * grain;
 
                 col = lerp(col, col * 1.25h + 0.08h, _Highlight);
+                col = lerp(col, Saturate3(col, 0.8, 1.05), _Storybook);   // 淡彩: paler, less saturated
                 return half4(col, 1);
             }
             ENDHLSL
@@ -303,6 +369,7 @@ Shader "BianHe/WatercolorLit"
                 if (len > 1e-4)
                 {
                     float scale = _ToonOutlineScale > 0 ? _ToonOutlineScale : 1.0;
+                    scale *= 1 + 0.45 * _Storybook;   // 淡彩: a heavier line, as the figures' ink
                     cs.xy += (nCS / len) * _OutlineWidth * scale * (_ScreenParams.y / 1080.0) * 2.0 / _ScreenParams.xy * cs.w;
                 }
                 #if UNITY_REVERSED_Z
@@ -313,7 +380,7 @@ Shader "BianHe/WatercolorLit"
                 o.positionCS = cs;
                 return o;
             }
-            half4 frag(Varyings i) : SV_Target { return half4(_OutlineColor.rgb, 1); }
+            half4 frag(Varyings i) : SV_Target { return half4(lerp(_OutlineColor.rgb, half3(0.17, 0.13, 0.11), 0.6 * _Storybook), 1); }
             ENDHLSL
         }
 

@@ -120,7 +120,7 @@ namespace BianHe
                 var b = BoundsOf(SaleParts(sale));
                 priceTag ??= MakeTag("PriceTag");
                 priceTag.At = new Vector3(b.center.x, b.max.y + (sale.Kind == OfferKind.Expansion ? 0.5f : 0.75f), b.center.z);
-                SetText(priceTag, sale.Kind == OfferKind.Expansion ? $"扩建二楼·{sale.Price / 100} 文" : $"添桌·{sale.Price / 100} 文");
+                SetText(priceTag, sale.Kind == OfferKind.Expansion ? Loc.F("扩建二楼·{0} 文", sale.Price / 100) : Loc.F("添桌·{0} 文", sale.Price / 100));
                 priceTag.Bob = true;
             }
             if (priceTag != null) priceTag.Rt.gameObject.SetActive(sale != null);
@@ -131,7 +131,7 @@ namespace BianHe
                 var b = BoundsOf(expansion.Concat(premises.Bought.Where(premises.IsExpansionTable).SelectMany(PartsOf)));
                 openSign ??= MakeTag("OpenSign");
                 openSign.At = new Vector3(b.center.x, b.max.y + 0.6f, b.center.z);
-                SetText(openSign, "二楼明天开张");
+                SetText(openSign, Loc.T("二楼明天开张"));
                 openSign.Bg.color = openSign.Tail.color = UIKit.Good;
                 openSign.Text.color = Color.white;
             }

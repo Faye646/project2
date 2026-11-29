@@ -1,3 +1,4 @@
+using BianHe.Core;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -48,7 +49,8 @@ namespace BianHe
             tag.position = tagBase;
             var bg = UIKit.Rect(tag, "Bg", Vector2.zero, Vector2.one);
             tagBg = UIKit.Panel(bg, UIKit.Paper);
-            tagLabel = UIKit.Label(bg, tagText, 54, UIKit.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+            tagLabel = UIKit.Label(bg, Loc.T(tagText), 54, UIKit.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+            FitTag();
             var tail = UIKit.Rect(tag, "Tail", new Vector2(0.5f, 0), new Vector2(0.5f, 0));
             tail.sizeDelta = new Vector2(28, 28);
             tail.anchoredPosition = new Vector2(0, -6);
@@ -60,15 +62,22 @@ namespace BianHe
 
         public void Flash() => flash = 1f;
 
+        /// <summary>The tag as wide as its text on one line (the English is longer than the Chinese it was sized for).</summary>
+        void FitTag() => tag.sizeDelta = new Vector2(Mathf.Max(360f, tagLabel.preferredWidth + 64f), 110f);
+
         /// <summary>Switch the tag between its normal text and an alert (e.g. a dish waiting to 出炉).</summary>
         public void SetAlert(string alert)
         {
             if (!tagLabel) return;
-            tagLabel.text = alert ?? tagText;
+            tagLabel.text = alert ?? Loc.T(tagText);
+            FitTag();
             var bg = alert == null ? UIKit.Paper : UIKit.Good;
             tagBg.color = tagTail.color = bg;
             tagLabel.color = alert == null ? UIKit.Ink : Color.white;
         }
+
+        /// <summary>No pulse inviting a tap (the restaurant shown off, nothing played).</summary>
+        public bool Quiet;
 
         public void ShowTag(bool on)
         {
@@ -87,7 +96,7 @@ namespace BianHe
                 tag.position = tagBase + Vector3.up * (Mathf.Sin(Time.time * 2.4f) * 0.06f);
             }
             flash = Mathf.Max(0, flash - Time.deltaTime * 3f);
-            float pulse = 0.12f + 0.12f * Mathf.Sin(Time.time * 3f);
+            float pulse = Quiet ? 0f : 0.12f + 0.12f * Mathf.Sin(Time.time * 3f);
             mpb.SetFloat(HighlightId, Mathf.Max(pulse, flash));
             foreach (var r in renderers) r.SetPropertyBlock(mpb);
         }

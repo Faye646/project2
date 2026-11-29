@@ -22,7 +22,7 @@ namespace BianHe
         public readonly Premises Premises;                               // the tables bought and the 二楼
         public readonly Pantry Pantry;                                   // the storeroom: 采购、验货、库存
         public readonly MarketDay Market = new();                        // who came down at the market this morning
-        public readonly System.Random Rng = new();                       // the market's and the storeroom's chances
+        public readonly System.Random Rng;                               // the market's and the storeroom's chances
 
         /// <summary>
         /// 自动验货: deliveries are inspected for the chef, missing a twentieth of the bad portions (found at 出锅). The
@@ -63,10 +63,12 @@ namespace BianHe
         public static long NowMs => (long)(Time.timeAsDouble * 1000.0);
         public StageInfo Stage => Data.StageFor(Xp);
 
-        public GameSession()
+        /// <param name="seed">the guests' and the market's chances from this seed (a recording that should go the same way each take)</param>
+        public GameSession(int? seed = null)
         {
             Data = GameData.Parse(Resources.Load<TextAsset>("GameData").text);
-            Service = new Service(Data, new System.Random());
+            Service = new Service(Data, seed is { } s ? new System.Random(s) : new System.Random());
+            Rng = seed is { } m ? new System.Random(m + 1) : new System.Random();
             Premises = new Premises(Data);
             Pantry = new Pantry(Data);
             Service.CanOffer = CanOffer;
@@ -104,7 +106,69 @@ namespace BianHe
             BoughtToday.Clear();
             Market.NextDay();
             Food = new FoodDay();
+            PortalKind = null;
+            PortalBrought = 0;
+            PortalJustOpened = OpenPortalIfDue();
             Book.Counting = Day.Day >= 2;   // 自动做菜 counts from 第二关, the second day's first table on
+        }
+
+        // ------------------------------------------------------------------ 时空门
+
+        /// <summary>The 时空门 has had its first upgrade: modern food can come through it.</summary>
+        public bool PortalOpen => Flags.Contains(Data.Portal.UnlockFlag);
+
+        /// <summary>The first upgrade came this morning (said once).</summary>
+        public bool PortalJustOpened;
+
+        /// <summary>Today's kind (one a day) and how much of it has come through.</summary>
+        public string PortalKind;
+        public int PortalBrought;
+
+        /// <summary>The first upgrade, if it is due: the morning after reaching 一级③ (the stage changes at a settlement,
+        /// so the first morning at it). True if it came now. 番茄炒蛋 and 宫保鸡丁 open with it.</summary>
+        public bool OpenPortalIfDue()
+        {
+            if (PortalOpen || Data.StageIndex(Stage.Id) < Data.StageIndex("1_3")) return false;
+            Flags.Add(Data.Portal.UnlockFlag);
+            return true;
+        }
+
+        /// <summary>A day's portions through the 时空门 at this stage (none before 一级③), and the most of each kind kept.</summary>
+        public int PortalCap => Data.Portal.Caps.TryGetValue(Stage.Id, out var c) ? c : 0;
+
+        /// <summary>The modern food, in the data's order.</summary>
+        public IEnumerable<Ingredient> PortalGoods() => Data.Ingredients.Values.Where(i => i.Source == "portal");
+
+        /// <summary>This kind can come through now: the door is open and the shop has come far enough for it (番茄、辣椒、
+        /// 土豆 with the first upgrade, 可乐 from 二级, 玉米淀粉 from 四级).</summary>
+        public bool PortalHas(Ingredient i) => PortalOpen && Xp >= i.MinXp;
+
+        /// <summary>How many more of this kind may come through now: none if it can't, or if today's kind is another; else
+        /// what is left of today's cap, and no more than brings the storeroom's stock of it to the cap.</summary>
+        public int PortalRoom(string id)
+        {
+            var i = Data.Ingredients[id];
+            if (!PortalHas(i)) return 0;
+            if (Data.Portal.OneKindPerDay && PortalKind != null && PortalKind != id) return 0;
+            int cap = PortalCap;
+            return System.Math.Max(0, System.Math.Min(cap - (PortalKind == id ? PortalBrought : 0), cap - Pantry.Count(id)));
+        }
+
+        /// <summary>Brings qty of a modern food through the 时空门 at its price (no haggling, and no bad ones: the chef picks
+        /// it himself). False, and nothing bought, if that is more than PortalRoom or than the money.</summary>
+        public bool BringThroughPortal(string id, int qty)
+        {
+            var i = Data.Ingredients[id];
+            int cost = i.UnitCost * qty;
+            if (qty <= 0 || qty > PortalRoom(id) || cost > Cash) return false;
+            Cash -= cost;
+            Pantry.Lots.Add(new Lot { Id = id, Grade = Grade.Normal, Count = qty, UnitCost = i.UnitCost });
+            PortalKind = id;
+            PortalBrought += qty;
+            Food.Bought += qty;
+            Food.Spent += cost;
+            if (id == "cola") Flags.Add("first_cola_import");   // 可乐鸡翅试菜: the first 可乐 brought unlocks 可乐鸡翅
+            return true;
         }
 
         // ------------------------------------------------------------------ 采购、验货与库存
@@ -169,7 +233,7 @@ namespace BianHe
 
         /// <summary>The dishes ordered and not started: every plate still to come at a table or at the door, less, dish by
         /// dish, those already cooking, out in a wok or on a tray (their ingredients are off the shelf already).</summary>
-        IEnumerable<Recipe> OrdersAhead()
+        public IEnumerable<Recipe> OrdersAhead()
         {
             var inHand = new Dictionary<string, int>();
             void Count(Recipe r) => inHand[r.Id] = (inHand.TryGetValue(r.Id, out var n) ? n : 0) + 1;
@@ -215,8 +279,8 @@ namespace BianHe
 
         /// <summary>What an offer is called on the page and in the settlement: 第 2 张桌, 扩建二楼与雅间, 雅间二.</summary>
         public string OfferName(Offer o) =>
-            o.Kind == OfferKind.Expansion ? "扩建二楼与雅间" :
-            Premises.Place(o.Table) == "雅间二" ? "雅间二" : $"第 {o.Table} 张桌";
+            o.Kind == OfferKind.Expansion ? Loc.T("扩建二楼与雅间") :
+            Premises.Place(o.Table) == "雅间二" ? Loc.T("雅间二") : Loc.F("第 {0} 张桌", o.Table);
 
         /// <summary>Per frame while open: guests arrive, wait, eat and pay; the day ends by itself once
         /// the door has shut and the last table has paid.</summary>
@@ -371,21 +435,21 @@ namespace BianHe
         /// nobody has ordered stays on the tray unless `discard` (a second tap) says to throw it out.
         /// Returns what happened, for the toast; `kept` is true when the dish is still on the tray.
         /// </summary>
-        public (string msg, bool kept) ServeTray(int i, bool discard)
+        public (string msg, bool kept, bool served) ServeTray(int i, bool discard)
         {
-            if (Trays[i] == null) return (null, false);
+            if (Trays[i] == null) return (null, false, false);
             var (dish, q, premium) = Trays[i].Value;
             var target = Service.Pending().FirstOrDefault(x => x.plate.Dish.Id == dish.Id);
             if (q != Quality.Burnt && target.plate == null && !discard)
-                return ($"还没有客人点{dish.Name}，先放着（再点一次倒掉）", true);
+                return (Loc.F("还没有客人点{0}，先放着（再点一次倒掉）", dish.Name), true, false);
             Trays[i] = null;
             if (q == Quality.Burnt || target.plate == null)
             {
                 Service.Deliver(dish, Quality.Burnt, NowMs);   // counts as wasted
-                return (q == Quality.Burnt ? $"{dish.Name}糊了，倒掉重做" : $"{dish.Name}倒掉了", false);
+                return (q == Quality.Burnt ? Loc.F("{0}糊了，倒掉重做", dish.Name) : Loc.F("{0}倒掉了", dish.Name), false, false);
             }
             Service.Deliver(dish, q, NowMs, premium);
-            return ($"{dish.Name}端给 {target.party.Table + 1} 号桌", false);
+            return (Loc.F("{0}端给 {1} 号桌", dish.Name, target.party.Table + 1), false, true);
         }
     }
 }

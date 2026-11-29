@@ -93,7 +93,7 @@ namespace BianHe.Core
 
         public static int Xp(Review r) => r switch { Review.Good => 6, Review.Normal => 4, _ => 2 };
 
-        public static string Name(Review r) => r switch { Review.Good => "好评", Review.Normal => "一般", _ => "差评" };
+        public static string Name(Review r) => r switch { Review.Good => Loc.T("好评"), Review.Normal => Loc.T("一般"), _ => Loc.T("差评") };
 
         /// <summary>口味合心意: the dish hits a preference (temperature counts) and no avoided tag.</summary>
         public static bool TasteMatch(Recipe r, CustomerProfile p) =>
@@ -103,13 +103,16 @@ namespace BianHe.Core
     /// <summary>
     /// 营业中的客人: arrivals at the stage's pace, seating, ordering, patience, dining, the bill and the
     /// reviews. Pure logic; time comes in from the caller and randomness from the given Random.
-    /// For now only 普通工人 come (一级①); the chef serves every dish that comes out of the stove.
+    /// 普通工人 come from 一级①, and from 一级② now and then 妇女与儿童 (a woman, with a child or another woman); the chef
+    /// serves every dish that comes out of the stove.
     /// </summary>
     public class Service
     {
         public readonly List<Party> Parties = new();
         public readonly List<string> Log = new();
         public event Action<Party, string> Notice;
+        /// <summary>A party has paid (its bill is set).</summary>
+        public event Action<Party> Paid;
 
         /// <summary>Can the kitchen still make this dish after the ones listed (the party's orders so far), and after every
         /// order already waiting for it? Null: always (no storeroom).</summary>
@@ -197,21 +200,21 @@ namespace BianHe.Core
                         {
                             p.State = PartyState.LeftAtDoor;
                             GuestsLeft += p.Guests.Count;
-                            Say(p, "没有空桌，走了");
+                            Say(p, Loc.T("没有空桌，走了"));
                         }
                         break;
                     case PartyState.Waiting:
                         if (!p.Late && p.WaitedMs(now) > p.PatienceMs)
                         {
                             p.Late = true;
-                            Say(p, "催单了！");
+                            Say(p, Loc.T("催单了！"));
                         }
                         if (now > p.LeaveAtMs)
                         {
                             p.State = PartyState.LeftAngry;
                             GuestsLeft += p.Guests.Count;
                             Wasted += p.Plates.Count(pl => pl.Served);
-                            Say(p, "等不及，离店了");
+                            Say(p, Loc.T("等不及，离店了"));
                         }
                         break;
                     case PartyState.Dining:
@@ -227,6 +230,27 @@ namespace BianHe.Core
             if (stage != null && arrived < planned) SpawnParty(nowMs);
         }
 
+        /// <summary>For the demo recording: a party comes in at once having chosen these dishes, one list for each guest.
+        /// type "family": a woman and, after her, children.</summary>
+        public void ArriveWith(long nowMs, IEnumerable<IEnumerable<Recipe>> guests, string type = "worker")
+        {
+            var profile = data.Profiles.TryGetValue(type, out var pf) ? pf : data.Profiles["worker"];
+            var party = new Party { Id = nextId++, Type = profile.Id, ArrivedMs = nowMs, State = PartyState.AtDoor };
+            foreach (var dishes in guests)
+            {
+                var g = new Guest { Type = profile.Id == "family" && party.Guests.Count > 0 ? "child" : profile.Id };
+                g.Plates.AddRange(dishes.Select(d => new Plate { Dish = d }));
+                party.Guests.Add(g);
+            }
+            arrived += party.Guests.Count;
+            planned = Math.Max(planned, arrived);
+            Parties.Add(party);
+            Say(party, Loc.F("{0} 位{1}进门", party.Guests.Count, profile.Name));
+        }
+
+        /// <summary>No more guests today than have come already (the hall video's last minute).</summary>
+        public void CloseDoor() => planned = Math.Min(planned, arrived);
+
         int FreeTable()
         {
             foreach (int t in tables)
@@ -234,17 +258,25 @@ namespace BianHe.Core
             return -1;
         }
 
+        /// <summary>How many of the parties are 妇女与儿童, once they come.</summary>
+        const double FamilyShare = 0.35;
+
         void SpawnParty(long now)
         {
-            var profile = data.Profiles["worker"];
-            // 2–4 people, usually 3; never more than the day's plan allows
-            int size = rng.NextDouble() switch { < 0.25 => 2, < 0.75 => 3, _ => 4 };
+            // who comes (the design's customer_types): 普通工人 from 一级①, 2–4 of them, usually 3; from 一级② now and then
+            // 妇女与儿童, 1–3: a woman, and a child or another woman. Never more than the day's plan allows
+            bool family = data.Profiles.ContainsKey("family") && data.Profiles.ContainsKey("child") &&
+                          data.StageIndex(stage.Id) >= data.StageIndex("1_2") && rng.NextDouble() < FamilyShare;
+            var profile = data.Profiles[family ? "family" : "worker"];
+            int size = family ? rng.NextDouble() switch { < 0.3 => 1, < 0.8 => 2, _ => 3 }
+                              : rng.NextDouble() switch { < 0.25 => 2, < 0.75 => 3, _ => 4 };
             size = Math.Max(1, Math.Min(size, planned - arrived));
-            var party = new Party { Id = nextId++, Type = "worker", ArrivedMs = now, State = PartyState.AtDoor };
+            var party = new Party { Id = nextId++, Type = profile.Id, ArrivedMs = now, State = PartyState.AtDoor };
             var ordered = new List<Recipe>();   // the party's orders so far: the kitchen has to make those too
             for (int i = 0; i < size; i++)
             {
-                var g = Order(profile, ordered);
+                var who = family && i > 0 && rng.NextDouble() < 0.6 ? data.Profiles["child"] : profile;
+                var g = Order(who, ordered);
                 if (g == null) continue;
                 party.Guests.Add(g);
                 ordered.AddRange(g.Plates.Select(pl => pl.Dish));
@@ -254,11 +286,11 @@ namespace BianHe.Core
             GuestsLeft += none;
             if (party.Guests.Count == 0)
             {
-                Say(party, $"{size} 位{profile.Name}进门，没有能做的菜了，走了");
+                Say(party, Loc.F("{0} 位{1}进门，没有能做的菜了，走了", size, profile.Name));
                 return;
             }
             Parties.Add(party);
-            Say(party, none > 0 ? $"{size} 位{profile.Name}进门，{none} 位没有能吃的，走了" : $"{size} 位{profile.Name}进门");
+            Say(party, none > 0 ? Loc.F("{0} 位{1}进门，{2} 位没有能吃的，走了", size, profile.Name, none) : Loc.F("{0} 位{1}进门", size, profile.Name));
         }
 
         /// <summary>
@@ -302,8 +334,8 @@ namespace BianHe.Core
             p.State = PartyState.Waiting;
             p.OrderedMs = now;   // the chef takes the order as they sit down
             p.PatienceMs = ServiceRules.PatienceMs(p.HardestDifficulty, p.Guests.Count);
-            var dishes = p.Plates.GroupBy(pl => pl.Dish.Name).Select(gr => gr.Count() > 1 ? $"{gr.Key}×{gr.Count()}" : gr.Key);
-            Say(p, $"{table + 1} 号桌点了 {string.Join("、", dishes)}");
+            var dishes = p.Plates.GroupBy(pl => pl.Dish.Name).Select(gr => gr.Count() > 1 ? $"{gr.Key}{(Loc.English ? " x" : "×")}{gr.Count()}" : gr.Key);
+            Say(p, Loc.F("{0} 号桌点了 {1}", table + 1, string.Join(Loc.T("、"), dishes)));
         }
 
         /// <summary>
@@ -329,7 +361,7 @@ namespace BianHe.Core
             {
                 p.State = PartyState.Dining;
                 p.DiningEndsMs = now + ServiceRules.DiningMs(p.HardestDifficulty);
-                Say(p, $"{p.Table + 1} 号桌菜上齐了，开吃");
+                Say(p, Loc.F("{0} 号桌菜上齐了，开吃", p.Table + 1));
             }
         }
 
@@ -354,7 +386,8 @@ namespace BianHe.Core
             Xp += p.Xp;
             GuestsPaid += p.Guests.Count;
             int good = p.Guests.Count(g => g.Review == Review.Good);
-            Say(p, $"{p.Table + 1} 号桌结账 {p.Bill / 100} 文 · 好评 {good}/{p.Guests.Count} · 经验 +{p.Xp}");
+            Say(p, Loc.F("{0} 号桌结账 {1} 文 · 好评 {2}/{3} · 经验 +{4}", p.Table + 1, p.Bill / 100, good, p.Guests.Count, p.Xp));
+            Paid?.Invoke(p);
         }
 
         static int QualityRank(Quality q) => q switch

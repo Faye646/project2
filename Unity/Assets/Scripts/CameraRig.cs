@@ -68,6 +68,11 @@ namespace BianHe
         /// <summary>Where the view is centred on the ground and how much it shows (the video's camera moves glide from it).</summary>
         public Vector3 Pivot => pivot;
 
+        /// <summary>For the demo recording (its pointer plays): what a drag between two screen points does, and the scroll
+        /// wheel's zoom about one.</summary>
+        public void DemoPan(Vector2 from, Vector2 to) => PanBetween(from, to, false);
+        public void DemoZoom(Vector2 at, float factor) => ZoomAt(at, factor);
+
         /// <summary>Frames the whole shop: pivot at the centre of the bounds, zoomed out to fit.</summary>
         public void Frame(Vector3 center, float size)
         {

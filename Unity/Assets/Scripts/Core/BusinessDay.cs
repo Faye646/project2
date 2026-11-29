@@ -66,6 +66,13 @@ namespace BianHe.Core
             Set(DayPhase.BeforeOpening);
         }
 
+        /// <summary>For the demo recording: the morning of a later day, the days between gone by.</summary>
+        public void SkipTo(int day)
+        {
+            Day = day;
+            Set(DayPhase.BeforeOpening);
+        }
+
         public void RecordServed(Quality q) => Served[q] = (Served.TryGetValue(q, out var n) ? n : 0) + 1;
 
         void Set(DayPhase p)

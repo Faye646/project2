@@ -21,3 +21,7 @@ Unity/.utmp/
 Unity/Data/
 Unity/build/
 __pycache__/
+
+# 人物切图的中间文件和录像帧（char_prep.py / char_puppet.py / char_recolor.py 从 人物.psd 重新生成，约 2 GB）；
+# 游戏用的切好的纸片人在 Unity/Assets/Resources/Characters/
+WhiteModel/Characters/

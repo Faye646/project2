@@ -17,7 +17,7 @@ namespace BianHe.Core
 
         /// <summary>"胡饼 2/3" style progress text.</summary>
         public string Progress(Recipe r) =>
-            IsAuto(r) ? "已自动做" : $"{Count(r)}/{CookRules.AutoCookThreshold(r.Difficulty)}";
+            IsAuto(r) ? Loc.T("已自动做") : $"{Count(r)}/{CookRules.AutoCookThreshold(r.Difficulty)}";
 
         /// <summary>Records a hand-cooked result; true when this unlocks auto-cook for the dish.</summary>
         public bool RecordHandCooked(Recipe r, Quality q)

@@ -30,6 +30,18 @@ namespace BianHe.Core
     /// often); a vendor can be asked to come down once a day; no price goes under seven tenths of the list price; a
     /// dish whose main ingredients are all 优质 is liked better; and 自动验货 misses a twentieth of the bad portions.
     /// </summary>
+    /// <summary>
+    /// The 时空门 (rules.portal_normal, 《玩法与数值》07): from its first upgrade (flag portal_first_upgrade, the morning after
+    /// reaching 一级③) one kind of modern food a day, no more than the stage's cap; the cap is also the most of each kind
+    /// the storeroom keeps, so that it can't be hoarded round the one-a-day rule.
+    /// </summary>
+    public class PortalRules
+    {
+        public readonly Dictionary<string, int> Caps = new();   // a day's portions by stage id (none before 一级③)
+        public string UnlockFlag = "portal_first_upgrade";
+        public bool OneKindPerDay = true;
+    }
+
     public class ProcurementRules
     {
         public double PremiumMultiplier = 1.5;
@@ -100,6 +112,7 @@ namespace BianHe.Core
         public readonly List<StageInfo> Stages = new();
         public readonly PremisesRules Premises = new();
         public readonly ProcurementRules Procurement = new();
+        public readonly PortalRules Portal = new();
         public int StartCash;
 
         static string[] Strings(JToken t) => t == null ? new string[0] : t.Select(x => (string)x).ToArray();
@@ -112,7 +125,7 @@ namespace BianHe.Core
             {
                 var ing = new Ingredient
                 {
-                    Id = (string)i["id"], Name = (string)i["name"], Category = (string)i["category"],
+                    Id = (string)i["id"], Name = Loc.Name((string)i["id"], (string)i["name"]), Category = (string)i["category"],
                     Shelf = (string)i["display_category"], Vendor = (string)i["vendor"], Source = (string)i["source"],
                     Condition = (string)i["purchase_condition"],
                     UnitCost = (int?)i["base_unit_cost"] ?? 0, MinShopLevel = (int?)i["min_shop_level"] ?? 1,
@@ -128,7 +141,7 @@ namespace BianHe.Core
                 var unlock = r["unlock"];
                 var rec = new Recipe
                 {
-                    Id = (string)r["id"], Name = (string)r["name"], Description = (string)r["description"],
+                    Id = (string)r["id"], Name = Loc.Name((string)r["id"], (string)r["name"]), Description = (string)r["description"],
                     Difficulty = (int)r["difficulty"],
                     StoveTier = (StoveTier)(int)r["required_stove_tier"],
                     CookMs = (int)System.Math.Round((double)r["cook_seconds"] * 1000),
@@ -152,7 +165,7 @@ namespace BianHe.Core
                 if (p.Value["budget_wen"]?.Type != JTokenType.Integer) continue;   // 名流 has no budget
                 d.Profiles[p.Key] = new CustomerProfile
                 {
-                    Id = p.Key, Name = names.TryGetValue(p.Key, out var n) ? n : p.Key,
+                    Id = p.Key, Name = Loc.Name("guest_" + p.Key, names.TryGetValue(p.Key, out var n) ? n : p.Key),
                     TargetSatiety = (int)p.Value["target_satiety"], BudgetWen = (int)p.Value["budget_wen"],
                     Prefer = Strings(p.Value["prefer"]), Avoid = Strings(p.Value["avoid"]),
                 };
@@ -189,6 +202,14 @@ namespace BianHe.Core
             pc.PremiumGoodPp = (double?)rules["service"]["review_modifiers_percentage_points"]?["premium_all_main_ingredients"] ?? 10;
             foreach (var o in rules["service"]["bargain"]["options"])
                 pc.Bargains.Add(((string)o["line"], (double)o["discount"], (double)o["success"]));
+
+            if (rules["portal_normal"] is JObject portal)
+            {
+                if (portal["caps"] is JObject caps)
+                    foreach (var p in caps) d.Portal.Caps[p.Key] = (int)p.Value;
+                d.Portal.UnlockFlag = (string)portal["unlock_requires_flag"] ?? d.Portal.UnlockFlag;
+                d.Portal.OneKindPerDay = (bool?)portal["one_type_per_day"] ?? true;
+            }
             return d;
         }
 
@@ -201,6 +222,6 @@ namespace BianHe.Core
 
         public string IngredientName(string id) => Ingredients.TryGetValue(id, out var i) ? i.Name : id;
 
-        public string IngredientList(Recipe r) => string.Join("、", r.Ingredients.Keys.Select(IngredientName));
+        public string IngredientList(Recipe r) => Loc.List(r.Ingredients.Keys.Select(IngredientName));
     }
 }

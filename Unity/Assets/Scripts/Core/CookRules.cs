@@ -79,18 +79,18 @@ namespace BianHe.Core
 
         public static string Name(Quality q) => q switch
         {
-            Quality.Underdone => "没熟",
-            Quality.Good => "不错",
-            Quality.Perfect => "完美",
-            Quality.Immortal => "仙味",
-            _ => "糊了",
+            Quality.Underdone => Loc.T("没熟"),
+            Quality.Good => Loc.T("不错"),
+            Quality.Perfect => Loc.T("完美"),
+            Quality.Immortal => Loc.T("仙味"),
+            _ => Loc.T("糊了"),
         };
 
         public static string Name(StoveTier t) => t switch
         {
-            StoveTier.Basic => "初等灶台",
-            StoveTier.Medium => "中等灶台",
-            _ => "高等灶台",
+            StoveTier.Basic => Loc.T("初等灶台"),
+            StoveTier.Medium => Loc.T("中等灶台"),
+            _ => Loc.T("高等灶台"),
         };
 
         /// <summary>Seconds with one decimal, never showing "-0.0".</summary>

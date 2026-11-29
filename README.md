@@ -113,6 +113,7 @@ GPT 整理的三份专题稿没有源文本。9 月 26 日删学徒时，是直�
 ### 画面
 
 - 画风（老师认可的 C 版）：3D 模型 + 从手绘图截取的贴图 + 水彩式分层光影，着色器 `Assets/Art/Shaders/WatercolorLit.shader`（Blender 端是 `WhiteModel/wc_materials.py`）。可乐瓶是透明玻璃，用 `WatercolorGlass.shader`。
+- 去掉水彩：启动参数 `-plaintoon`（着色器里的全局开关 `_PlainToon`，不改任何材质）让 `WatercolorLit` 只画两层平涂（亮面、暗面，按画面受光分开）、卡通投影和描边，不要手绘贴图、晕染、积色、光斑和纸纹。案台场景里的手绘卡片（窗外、灶口等）不受影响。
 - 影子是卡通投影：只落在地面、凳面、桌面、灶台这类朝上的面上，平涂一种偏冷的深色，边缘干净。投影用的太阳在高处（仰角 72°），和画面受光在同一侧，影子落在东西正下方、稍偏后。画面的明暗方向另由太阳上的 `ShadeLight` 交给着色器，不跟着太阳走。前堂摄像机的近、远裁剪面随缩放收紧（`CameraRig`），阴影贴图只盖住看得见的范围，边缘更清楚。纸片人客人脚下是一块圆形的影子。
 - 摆放不穿模（`Assets/Scripts/FoodFit.cs`；食物模型按可读网格导入，运行时量顶点）：
   - 锅里：生原料按大小在锅底排一圈，靠着锅的弧度斜放；翻面时跳得够高，转起来碰不到锅和旁边的原料。出锅后的成品缩进锅内，再按锅底的弧度弯曲贴合。
@@ -135,8 +136,10 @@ GPT 整理的三份专题稿没有源文本。9 月 26 日删学徒时，是直�
 | `Scripts/CameraRig.cs` | 前堂摄像机：拖动、缩放、裁剪面、描边粗细 |
 | `Scripts/ShadeLight.cs` | 把画面受光的方向和投影用的太阳分开 |
 | `Scripts/CookStation.cs` | 前堂里可以点的案台和它头上的提示 |
+| `Scripts/DemoPointer.cs` | 录演示视频用的鼠标指针：滑到要点的地方，点一下出一圈波纹 |
 | `Scripts/UIKit.cs`、`Scripts/JObjectLite.cs` | 界面小工具；读 `cook_set.json` |
 | `Editor/ProjectSetup.cs` | 一键设置：材质、场景、渲染管线、菜品立体图、打包 |
+| `Editor/EditorVideo.cs` | 录编辑器视频时编辑器这边：打开场景、排好窗口、按录屏脚本的命令进出 Play，什么都不保存 |
 | `Editor/Level1ModelPostprocessor.cs` | 导入模型：给描边用的平滑法线，店面和食物的网格保持可读 |
 | `Art/Shaders/` | `WatercolorLit`（水彩光影、卡通投影、食物的光泽和细节纹理）、`WatercolorGlass`（透明玻璃）、`PaintedCard`（案台场景里的手绘卡片） |
 | `Resources/Shaders/Ghost.shader` | 待买的桌子和二楼的草图：半透明，带蓝色描边和细斜线，会轻轻呼吸。放在 Resources 里，打包时才会带上 |
@@ -161,6 +164,12 @@ Builds/Windows/BianHe.exe -stage 1_3 -stoveshots <文件夹>       # 拍这一�
 Builds/Windows/BianHe.exe -stage 1_2 -marketshots <文件夹>      # 拍一趟采购：选东西、砍价、到货验货、食材板上的库存、结算里的食材
 Builds/Windows/BianHe.exe -stage 1_3 -autoshots <文件夹>        # 拍自动做菜：开着的菜都算做熟了，坐满客人后锅自己做、自己装盘
 python Unity/Tools/record_video.py <视频.mp4>                  # 自动演示并录屏（-video：开店、做菜、上桌、锅里和放置区特写），约两分钟
+python Unity/Tools/record_video.py <视频.mp4> -hallvideo -stage 2 -own 3 -cash 300   # 只拍大堂的一天：进门点菜、上菜开吃、门口等位时添置第 4 张桌、结账评价、打烊结算，约两分钟
+python Unity/Tools/record_video.py <视频.mp4> -gamedemo -fps 60   # 现有的整个游戏自己玩一遍（第一天买菜开店做菜结账，没熟和糊了，升级换店添桌，四口锅和自动做菜，扩建二楼，四级五级，后面等级的菜），约五分钟
+                                                               # （除 -video 外都由游戏自己逐帧存图 -record，1920×1080，别的窗口挡住也不影响；-fps 定帧率，默认 30）
+python Unity/Tools/record_editor.py <视频.mp4>                 # 录 Unity 编辑器本身玩第一天：打开 Level1、按 Play，游戏自己玩（-firstday：开门、第一桌三位工人点胡饼菜面馄饨、做菜端菜、结账、打烊结算，鼠标指针跟着点），约一分半
+                                                               # （-plaintoon：去掉水彩，纯三渲二；只录编辑器窗口，用 Windows 窗口捕获，1920×1080；录的时候别动编辑器）
+python Unity/Tools/record_editor.py <视频.mp4> --showshop      # 同样录编辑器，但按 Play 后不玩，只展示餐厅（-showshop：不显示界面，镜头从整店推进饭堂、桌凳、窗与门帘、入口、走廊、厨房，再转一圈拉回整店），约一分钟
 python Unity/Tools/webgl_touch_test.py http://127.0.0.1:8765/ <文件夹>   # 模拟 iPhone 触屏测网页版
 ```
 

@@ -159,6 +159,18 @@ namespace BianHe
             return t;
         }
 
+        /// <summary>The text shrinks (down to min) to stay inside its box rather than run out of it: English is longer
+        /// than the Chinese the boxes were sized for.</summary>
+        public static Text Fit(this Text t, int min = 12)
+        {
+            t.resizeTextForBestFit = true;
+            t.resizeTextMinSize = Mathf.Min(min, t.fontSize);
+            t.resizeTextMaxSize = t.fontSize;
+            t.verticalOverflow = VerticalWrapMode.Truncate;
+            if (!t.GetComponent<LineRoom>()) t.gameObject.AddComponent<LineRoom>();   // and room for one line, whatever its box
+            return t;
+        }
+
         public static Button Button(RectTransform rt, string text, int size, Color bg, Color fg,
             UnityEngine.Events.UnityAction onClick)
         {
@@ -169,7 +181,7 @@ namespace BianHe
             cb.highlightedColor = new Color(1.05f, 1.05f, 1.05f);
             cb.pressedColor = new Color(0.85f, 0.85f, 0.85f);
             b.colors = cb;
-            if (!string.IsNullOrEmpty(text)) Label(rt, text, size, fg);
+            if (!string.IsNullOrEmpty(text)) Label(rt, text, size, fg).Fit(Mathf.Max(12, size / 2));
             if (onClick != null) b.onClick.AddListener(onClick);
             return b;
         }

@@ -11,6 +11,20 @@ namespace BianHe.EditorTools
     {
         void OnPreprocessTexture()
         {
+            if (assetPath.StartsWith("Assets/Resources/Characters/"))   // the paper figures' pieces: sprites made at run time (PaperPuppet)
+            {
+                var c = (TextureImporter)assetImporter;
+                c.textureType = TextureImporterType.Default;
+                c.npotScale = TextureImporterNPOTScale.None;            // their own size: the joints are in their pixels
+                c.sRGBTexture = true;
+                c.alphaIsTransparency = false;                          // the colours already run on under the clear (char_puppet.py)
+                c.mipmapEnabled = true;
+                c.wrapMode = TextureWrapMode.Clamp;
+                c.filterMode = FilterMode.Trilinear;
+                c.maxTextureSize = 2048;
+                c.textureCompression = TextureImporterCompression.Uncompressed;
+                return;
+            }
             if (assetPath.StartsWith("Assets/Art/Textures/"))   // painted patches for WatercolorLit: tile mirrored
             {
                 var t = (TextureImporter)assetImporter;
