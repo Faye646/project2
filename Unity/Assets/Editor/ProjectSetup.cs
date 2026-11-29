@@ -198,7 +198,29 @@ namespace BianHe.EditorTools
         /// shows these instead of flat pictures.
         /// </summary>
         [MenuItem("BianHe/Bake 3D Food Images")]
-        public static void BakeDishIcons()
+        public static void BakeDishIcons() => BakeIcons("SM_*.fbx");
+
+        /// <summary>
+        /// The market stalls (WhiteModel/build_stall.py → Resources/FoodModels/SM_Stall_&lt;key&gt;.fbx): their materials mapped to
+        /// the game's (every M_&lt;name&gt; in Art/Materials, as Setup does), then only their images baked,
+        /// Resources/Food3D/Stall_&lt;key&gt;.png, which the 采购 page shows beside each stall.
+        /// </summary>
+        [MenuItem("BianHe/Bake Market Stalls")]
+        public static void BakeStalls()
+        {
+            var mats = Directory.GetFiles(MaterialDir, "M_*.mat").Select(f => AssetDatabase.LoadAssetAtPath<Material>(f.Replace('\\', '/')))
+                .Where(m => m != null).ToList();
+            foreach (var path in Directory.GetFiles(DishDir, "SM_Stall_*.fbx").Select(f => f.Replace('\\', '/')))
+            {
+                var importer = (ModelImporter)AssetImporter.GetAtPath(path);
+                foreach (var m in mats) importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), m.name), m);
+                importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+                importer.SaveAndReimport();
+            }
+            BakeIcons("SM_Stall_*.fbx", 18f);   // (lower than the food's 35°: the goods show under the awning)
+        }
+
+        static void BakeIcons(string pattern, float elevation = 35f)
         {
             Directory.CreateDirectory(DishIconDir);
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -223,14 +245,14 @@ namespace BianHe.EditorTools
             var rt = new RenderTexture(size, size, 24, RenderTextureFormat.ARGB32) { antiAliasing = 8 };
             cam.targetTexture = rt;
             Shader.SetGlobalFloat("_ToonOutlineScale", 1.9f);   // lines as thick as in the art at icon size
-            foreach (var path in Directory.GetFiles(DishDir, "SM_*.fbx"))
+            foreach (var path in Directory.GetFiles(DishDir, pattern))
             {
                 var model = AssetDatabase.LoadAssetAtPath<GameObject>(path.Replace('\\', '/'));
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(model);
                 var b = new Bounds(go.transform.position, Vector3.zero);
                 foreach (var r in go.GetComponentsInChildren<Renderer>()) b.Encapsulate(r.bounds);
                 // the art's view (az 0°, el 35°): Unity (x, height, z) = Blender (x, y, z)
-                float az = 0f, el = 35f * Mathf.Deg2Rad;
+                float az = 0f, el = elevation * Mathf.Deg2Rad;
                 var view = new Vector3(Mathf.Sin(az) * Mathf.Cos(el), Mathf.Sin(el), -Mathf.Cos(az) * Mathf.Cos(el));
                 var target = b.center;
                 camGo.transform.position = target + view * 2f;

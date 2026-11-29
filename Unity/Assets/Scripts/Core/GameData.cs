@@ -60,6 +60,7 @@ namespace BianHe.Core
         public int Difficulty, CookMs, Price, BaseCost, ShopLevel, UnlockXp, Satiety;
         public StoveTier StoveTier;
         public string[] RequiredFlags, TasteTags, SuggestedGroups;
+        public bool IsNovel, IsStaple;   // 后世菜 (新菜反应 applies); a 主食 (a 胡饼, a bowl of noodles)
         public Dictionary<string, int> Ingredients = new();
         public Dictionary<string, int> Seasonings = new();   // only the ones the recipe uses (qty > 0)
 
@@ -79,7 +80,7 @@ namespace BianHe.Core
     public class StageInfo
     {
         public string Id, Name;
-        public int Xp, VisitorCap, TableCap, StoveCap, InventoryCap;
+        public int Xp, VisitorCap, TableCap, StoveCap, InventoryCap, WaiterCap;
         public long ArrivalIntervalMs;
     }
 
@@ -113,6 +114,11 @@ namespace BianHe.Core
         public readonly PremisesRules Premises = new();
         public readonly ProcurementRules Procurement = new();
         public readonly PortalRules Portal = new();
+        public readonly NovelRules Novel = new();
+        public readonly StaffRules Staff = new();
+        public readonly RunawayRules Runaway = new();
+        public readonly ImmortalRules Immortal = new();
+        public readonly ContestRules Contest = new();
         public int StartCash;
 
         static string[] Strings(JToken t) => t == null ? new string[0] : t.Select(x => (string)x).ToArray();
@@ -150,6 +156,7 @@ namespace BianHe.Core
                     TasteTags = Strings(r["taste_tags"]), SuggestedGroups = Strings(r["suggested_customer_groups"]),
                     ShopLevel = (int)unlock["shop_level"], UnlockXp = (int)unlock["cumulative_xp"],
                     RequiredFlags = Strings(unlock["required_flags"]),
+                    IsNovel = (bool?)r["is_novel_recipe"] ?? false, IsStaple = (bool?)r["is_staple"] ?? false,
                 };
                 foreach (var p in (JObject)r["ingredients"]) rec.Ingredients[p.Key] = (int)p.Value;
                 if (r["seasonings"] is JObject seas)
@@ -177,7 +184,7 @@ namespace BianHe.Core
                 {
                     Id = (string)s["stage"], Name = (string)s["name"], Xp = (int)s["xp"],
                     VisitorCap = (int)s["visitor_cap"], TableCap = (int)s["table_cap"], StoveCap = (int)s["stove_cap"],
-                    InventoryCap = (int?)s["inventory_cap"] ?? 60,
+                    InventoryCap = (int?)s["inventory_cap"] ?? 60, WaiterCap = (int?)s["waiter_cap"] ?? 1,
                     ArrivalIntervalMs = (long)((double)s["arrival_interval_seconds"] * 1000),
                 });
 
@@ -210,6 +217,7 @@ namespace BianHe.Core
                 d.Portal.UnlockFlag = (string)portal["unlock_requires_flag"] ?? d.Portal.UnlockFlag;
                 d.Portal.OneKindPerDay = (bool?)portal["one_type_per_day"] ?? true;
             }
+            MoreRules.Parse(d, root);
             return d;
         }
 

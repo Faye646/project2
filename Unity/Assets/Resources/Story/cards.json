@@ -1,0 +1,502 @@
+{
+  "note": {
+    "zh": "《东京梦华录》追记北宋末年（约 1103—1125 年）的汴京，比游戏设定的嘉祐年间晚约半个世纪，这里作为北宋汴京的通用参照。",
+    "en": "Dreams of the Splendour of the Eastern Capital (Dongjing Meng Hua Lu) looks back on Bianjing in the last years of the Northern Song (about 1103-1125), roughly half a century after the Jiayou era in which the game is set. Here it serves as a general reference for Northern Song Bianjing."
+  },
+  "song": {
+    "D01": {
+      "recorded_name": {
+        "zh": "胡饼",
+        "en": "Hu Flatbread (hubing)"
+      },
+      "source": {
+        "zh": "《东京梦华录》卷四「饼店」「食店」；卷二「饮食果子」",
+        "en": "Dreams of the Splendour of the Eastern Capital (Dongjing Meng Hua Lu), vol. 4, 'Flatbread Shops' and 'Eateries'; vol. 2, 'Food and Snacks'"
+      },
+      "quote": {
+        "zh": "胡饼店即卖门油、菊花、宽焦、侧厚、油碢、髓饼、新样、满麻",
+        "en": "The hu flatbread shops sell Door Oil, Chrysanthemum, Broad Crisp, Thick Rim, Oil Roller, Marrow Cake, New Style and Full Sesame"
+      },
+      "confirmed": {
+        "zh": "汴京有专门的胡饼店，花样很多",
+        "en": "Bianjing had shops just for hu flatbread, in many varieties."
+      },
+      "game_method": {
+        "zh": "面粉烤饼（游戏化复原）",
+        "en": "A flatbread baked from wheat flour (a game reconstruction)."
+      },
+      "voice": {
+        "zh": "胡饼是汴京最常见的饼。《东京梦华录》说城里有专门的胡饼店，花样有门油、菊花、宽焦、满麻好几种。书里没写怎么做，游戏里是游戏化复原的做法。",
+        "en": "Hu flatbread was the most common flatbread in Bianjing. Dreams of the Splendour of the Eastern Capital says the city had shops just for it, with varieties like Door Oil, Chrysanthemum, Broad Crisp and Full Sesame. The book doesn't say how it was made; the game's recipe is a game reconstruction."
+      }
+    },
+    "D02": {
+      "recorded_name": {
+        "zh": "菜面",
+        "en": "Vegetable Noodles (caimian)"
+      },
+      "source": {
+        "zh": "《东京梦华录》卷四「食店」",
+        "en": "Dreams of the Splendour of the Eastern Capital (Dongjing Meng Hua Lu), vol. 4, 'Eateries'"
+      },
+      "quote": {
+        "zh": "及有素分茶，如寺院斋食也。又有菜面",
+        "en": "There are also vegetarian fencha eateries, like the meatless meals of temples. And there are vegetable noodles"
+      },
+      "confirmed": {
+        "zh": "食店卖菜面",
+        "en": "Eateries sold vegetable noodles."
+      },
+      "game_method": {
+        "zh": "面粉和时蔬煮的汤面（游戏化复原）",
+        "en": "A noodle soup cooked from flour and seasonal greens (a game reconstruction)."
+      },
+      "voice": {
+        "zh": "菜面见于《东京梦华录》卷四的食店。书里只留下了菜名，游戏里用面粉和时令蔬菜煮成汤面，是游戏化复原的做法。",
+        "en": "Vegetable noodles appear in the 'Eateries' chapter, volume 4 of Dreams of the Splendour of the Eastern Capital. The book leaves us only the name; in the game, flour and seasonal vegetables are cooked into a noodle soup, a game reconstruction."
+      }
+    },
+    "D04": {
+      "recorded_name": {
+        "zh": "瓜齑萝卜",
+        "en": "Pickled Gourd & Radish (guaji luobo)"
+      },
+      "source": {
+        "zh": "《东京梦华录》卷四「食店」",
+        "en": "Dreams of the Splendour of the Eastern Capital (Dongjing Meng Hua Lu), vol. 4, 'Eateries'"
+      },
+      "quote": {
+        "zh": "旋切细料馉饳儿、瓜齑、罗卜之类",
+        "en": "Freshly cut guduo dumplings with fine fillings, pickled gourd, radish and the like"
+      },
+      "confirmed": {
+        "zh": "瓜齑、萝卜都是食店卖的小菜",
+        "en": "Pickled gourd and radish were both side dishes sold at eateries."
+      },
+      "game_method": {
+        "zh": "两样拼成一碟冷菜（游戏化复原；原文没说是一道菜）",
+        "en": "The two served together on one cold plate (a game reconstruction; the text doesn't say they were one dish)."
+      },
+      "voice": {
+        "zh": "瓜齑和萝卜都是汴京食店里的小菜，书里没说是一道菜。游戏把两样拼成一碟冷菜，是游戏化复原的做法，配面、配酒都合适。",
+        "en": "Pickled gourd and radish were both side dishes in Bianjing's eateries, but the book doesn't say they were one dish. The game puts the two together on one cold plate, a game reconstruction that goes well with noodles or wine."
+      }
+    },
+    "D03": {
+      "recorded_name": {
+        "zh": "馄饨（原文作“锟饨”）",
+        "en": "Wontons (huntun; the text writes it 'kuntun')"
+      },
+      "source": {
+        "zh": "《东京梦华录》卷四「食店」",
+        "en": "Dreams of the Splendour of the Eastern Capital (Dongjing Meng Hua Lu), vol. 4, 'Eateries'"
+      },
+      "quote": {
+        "zh": "更有插肉、拨刀、炒羊、细物料、棋子、锟饨店",
+        "en": "There are also shops for sliced pork, knife-flicked noodles, fried mutton, fine fare, chess-piece noodles and kuntun"
+      },
+      "confirmed": {
+        "zh": "有专门的馄饨店",
+        "en": "There were shops just for wontons."
+      },
+      "game_method": {
+        "zh": "面皮包肉馅煮（游戏化复原）",
+        "en": "Dough wrappers filled with meat and boiled (a game reconstruction)."
+      },
+      "voice": {
+        "zh": "馄饨见于《东京梦华录》卷四的食店，原文写作“锟饨”，城里有专门的馄饨店。书里没写怎么做，游戏里用面皮包肉馅煮熟，是游戏化复原的做法。",
+        "en": "Wontons appear in the 'Eateries' chapter, volume 4 of Dreams of the Splendour of the Eastern Capital, written there as 'kuntun', and the city had shops just for them. The book doesn't say how they were made; in the game, dough wrappers are filled with meat and boiled, a game reconstruction."
+      }
+    },
+    "D05": {
+      "recorded_name": {
+        "zh": "水晶脍",
+        "en": "Crystal Aspic (shuijing kuai)"
+      },
+      "source": {
+        "zh": "《东京梦华录》卷二「州桥夜市」；卷三「马行街铺席」",
+        "en": "Dreams of the Splendour of the Eastern Capital (Dongjing Meng Hua Lu), vol. 2, 'The Zhou Bridge Night Market'; vol. 3, 'Shops on Maxing Street'"
+      },
+      "quote": {
+        "zh": "冬月盘兔、旋炙猪皮肉、野鸭肉、滴酥水晶鲙",
+        "en": "In the winter months: plated hare, pork skin and meat roasted on the spot, wild duck, dishu crystal aspic"
+      },
+      "confirmed": {
+        "zh": "冬天夜市有卖",
+        "en": "It was sold at the night markets in winter."
+      },
+      "game_method": {
+        "zh": "猪肉皮加肉汤熬冻切块（游戏化复原，不等于宋代原方）",
+        "en": "Pork skin simmered with meat stock, set into a jelly and cut into pieces (a game reconstruction, not the original Song recipe)."
+      },
+      "voice": {
+        "zh": "水晶脍见于《东京梦华录》卷二的州桥夜市和卷三的马行街铺席，冬天的夜市有卖。书里没写怎么做，游戏里用猪肉皮加肉汤熬冻切块，是游戏化复原的做法，不等于宋代原方。",
+        "en": "Crystal aspic appears in Dreams of the Splendour of the Eastern Capital, in 'The Zhou Bridge Night Market' in volume 2 and 'Shops on Maxing Street' in volume 3; it was sold at the night markets in winter. The book doesn't say how it was made; in the game, pork skin is simmered with meat stock, set and cut into pieces, a game reconstruction rather than the original Song recipe."
+      }
+    },
+    "D09": {
+      "recorded_name": {
+        "zh": "插肉面",
+        "en": "Sliced Pork Noodles (charou mian)"
+      },
+      "source": {
+        "zh": "《东京梦华录》卷四「食店」",
+        "en": "Dreams of the Splendour of the Eastern Capital (Dongjing Meng Hua Lu), vol. 4, 'Eateries'"
+      },
+      "quote": {
+        "zh": "更有川饭店，则有插肉面、大燠面、大小抹肉淘",
+        "en": "There are also Sichuan eateries, which serve sliced pork noodles, big stewed noodles, and large and small cold noodles with meat"
+      },
+      "confirmed": {
+        "zh": "川饭店的菜名",
+        "en": "A dish name from the Sichuan eateries."
+      },
+      "game_method": {
+        "zh": "面、肉、时蔬（游戏化复原）",
+        "en": "Noodles, meat and seasonal greens (a game reconstruction)."
+      },
+      "voice": {
+        "zh": "插肉面见于《东京梦华录》卷四的食店，是川饭店的菜名。书里只留下了菜名，游戏里用面、肉和时蔬来做，是游戏化复原的做法。",
+        "en": "Sliced pork noodles appear in the 'Eateries' chapter, volume 4 of Dreams of the Splendour of the Eastern Capital, as a dish of the Sichuan eateries. The book leaves us only the name; the game makes it with noodles, meat and seasonal greens, a game reconstruction."
+      }
+    },
+    "D11": {
+      "recorded_name": {
+        "zh": "冷淘",
+        "en": "Cold Noodles (lengtao)"
+      },
+      "source": {
+        "zh": "《东京梦华录》卷四「食店」",
+        "en": "Dreams of the Splendour of the Eastern Capital (Dongjing Meng Hua Lu), vol. 4, 'Eateries'"
+      },
+      "quote": {
+        "zh": "生软羊面、桐皮面、姜泼刀、回刀、冷淘",
+        "en": "Tender mutton noodles, tongpi noodles, ginger-splashed knife-cut noodles, huidao noodles, cold noodles"
+      },
+      "confirmed": {
+        "zh": "分茶食店的菜名",
+        "en": "A dish name from the fencha eateries."
+      },
+      "game_method": {
+        "zh": "过水凉面拌瓜菜和时蔬（游戏化复原）",
+        "en": "Noodles rinsed in cold water and tossed with gourd and seasonal greens (a game reconstruction)."
+      },
+      "voice": {
+        "zh": "冷淘见于《东京梦华录》卷四的食店，是分茶食店的菜名。书里只留下了菜名，游戏里用过水凉面拌瓜菜和时蔬，是游戏化复原的做法。",
+        "en": "Cold noodles appear in the 'Eateries' chapter, volume 4 of Dreams of the Splendour of the Eastern Capital, as a dish of the fencha eateries. The book leaves us only the name; the game tosses cold-rinsed noodles with gourd and seasonal greens, a game reconstruction."
+      }
+    },
+    "D10": {
+      "recorded_name": {
+        "zh": "煎鱼饭",
+        "en": "Fried Fish with Rice (jianyu fan)"
+      },
+      "source": {
+        "zh": "《东京梦华录》卷四「食店」",
+        "en": "Dreams of the Splendour of the Eastern Capital (Dongjing Meng Hua Lu), vol. 4, 'Eateries'"
+      },
+      "quote": {
+        "zh": "更有南食店：鱼兜子、桐皮熟脍面、煎鱼饭",
+        "en": "There are also Southern food shops, with fish pouches, tongpi noodles with cooked fish, and fried fish with rice"
+      },
+      "confirmed": {
+        "zh": "南食店的菜名",
+        "en": "A dish name from the Southern food shops."
+      },
+      "game_method": {
+        "zh": "煎鱼配饭和时蔬（游戏化复原）",
+        "en": "Pan-fried fish with rice and seasonal greens (a game reconstruction)."
+      },
+      "voice": {
+        "zh": "煎鱼饭见于《东京梦华录》卷四的食店，是南食店的菜名。书里只留下了菜名，游戏里做成煎鱼配饭和时蔬，是游戏化复原的做法。",
+        "en": "Fried fish with rice appears in the 'Eateries' chapter, volume 4 of Dreams of the Splendour of the Eastern Capital, as a dish of the Southern food shops. The book leaves us only the name; the game serves pan-fried fish with rice and seasonal greens, a game reconstruction."
+      }
+    },
+    "D15": {
+      "recorded_name": {
+        "zh": "荔枝腰子",
+        "en": "Lychee-cut Kidneys (lizhi yaozi)"
+      },
+      "source": {
+        "zh": "《东京梦华录》卷二「饮食果子」",
+        "en": "Dreams of the Splendour of the Eastern Capital (Dongjing Meng Hua Lu), vol. 2, 'Food and Snacks'"
+      },
+      "quote": {
+        "zh": "鹅鸭、排蒸荔枝腰子、还元腰子",
+        "en": "Goose and duck, tray-steamed lychee kidneys, huanyuan kidneys"
+      },
+      "confirmed": {
+        "zh": "菜名，原文作“排蒸荔枝腰子”",
+        "en": "The dish name; the text gives it as 'tray-steamed lychee kidneys' (paizheng lizhi yaozi)."
+      },
+      "game_method": {
+        "zh": "腰子改刀蒸炒，不放荔枝（游戏化复原，不是古方复原）",
+        "en": "Kidneys cut into shape, then steamed and stir-fried, with no lychee (a game reconstruction, not a revival of the old recipe)."
+      },
+      "voice": {
+        "zh": "荔枝腰子见于《东京梦华录》卷二的饮食果子，原文作“排蒸荔枝腰子”。书里只留下了菜名，游戏里把腰子改刀蒸炒，不放荔枝，是游戏化复原的做法，不是古方复原。",
+        "en": "Lychee-cut kidneys appear in the 'Food and Snacks' chapter, volume 2 of Dreams of the Splendour of the Eastern Capital, as 'tray-steamed lychee kidneys'. The book leaves us only the name; in the game the kidneys are cut into shape, steamed and stir-fried, with no lychee: a game reconstruction, not a revival of the old recipe."
+      }
+    },
+    "D12": {
+      "recorded_name": {
+        "zh": "两熟紫苏鱼",
+        "en": "Twice-cooked Perilla Fish (liangshu zisu yu)"
+      },
+      "source": {
+        "zh": "《东京梦华录》卷二「饮食果子」",
+        "en": "Dreams of the Splendour of the Eastern Capital (Dongjing Meng Hua Lu), vol. 2, 'Food and Snacks'"
+      },
+      "quote": {
+        "zh": "肉醋托胎衬肠沙鱼、两熟紫苏鱼、假蛤蜊",
+        "en": "Meat-vinegar shark with tuotai and chenchang, twice-cooked perilla fish, mock clams"
+      },
+      "confirmed": {
+        "zh": "菜名",
+        "en": "The dish name."
+      },
+      "game_method": {
+        "zh": "鱼分两段烹调，配紫苏和笋（游戏化复原）",
+        "en": "Fish cooked in two stages, with perilla and bamboo shoots (a game reconstruction)."
+      },
+      "voice": {
+        "zh": "两熟紫苏鱼见于《东京梦华录》卷二的饮食果子。书里只留下了菜名，游戏里把鱼分两段烹调，配紫苏和笋，是游戏化复原的做法。",
+        "en": "Twice-cooked perilla fish appears in the 'Food and Snacks' chapter, volume 2 of Dreams of the Splendour of the Eastern Capital. The book leaves us only the name; the game cooks the fish in two stages, with perilla and bamboo shoots, a game reconstruction."
+      }
+    },
+    "D14": {
+      "recorded_name": {
+        "zh": "玉板鲊",
+        "en": "Jade-slab Pickled Fish (yuban zha)"
+      },
+      "source": {
+        "zh": "《东京梦华录》卷四「会仙酒楼」；卷二「饮食果子」",
+        "en": "Dreams of the Splendour of the Eastern Capital (Dongjing Meng Hua Lu), vol. 4, 'The Huixian Wine House'; vol. 2, 'Food and Snacks'"
+      },
+      "quote": {
+        "zh": "若别要下酒，即使人外买软羊、龟背、大小骨、诸色包子、玉板鲊",
+        "en": "If guests want something else to go with their wine, someone is sent out to buy tender mutton, turtle back, big and small bones, all kinds of buns, and jade-slab pickled fish"
+      },
+      "confirmed": {
+        "zh": "酒楼的下酒小菜",
+        "en": "A small dish to go with wine at the wine houses."
+      },
+      "game_method": {
+        "zh": "鱼配米料、盐渍辅料腌制（游戏化复原）",
+        "en": "Fish cured with a rice mix and salted pickling ingredients (a game reconstruction)."
+      },
+      "voice": {
+        "zh": "玉板鲊见于《东京梦华录》卷四的会仙酒楼和卷二的饮食果子，是酒楼的下酒小菜。书里没写怎么做，游戏里用鱼配米料和盐渍辅料腌制，是游戏化复原的做法。",
+        "en": "Jade-slab pickled fish appears in Dreams of the Splendour of the Eastern Capital, in 'The Huixian Wine House' in volume 4 and 'Food and Snacks' in volume 2, as a small dish to go with wine. The book doesn't say how it was made; the game cures fish with a rice mix and salted pickling ingredients, a game reconstruction."
+      }
+    },
+    "D23": {
+      "recorded_name": {
+        "zh": "酒蟹",
+        "en": "Drunken Crab (jiuxie)"
+      },
+      "source": {
+        "zh": "《东京梦华录》卷二「饮食果子」；卷八「中秋」",
+        "en": "Dreams of the Splendour of the Eastern Capital (Dongjing Meng Hua Lu), vol. 2, 'Food and Snacks'; vol. 8, 'Mid-Autumn'"
+      },
+      "quote": {
+        "zh": "姜虾、酒蟹、獐巴、鹿脯（卷二）；是时螯蟹新出（卷八）",
+        "en": "Ginger shrimp, wine crab, dried river deer, venison jerky (vol. 2); at this time the new crabs have just come in (vol. 8)"
+      },
+      "confirmed": {
+        "zh": "菜名；中秋前后新蟹上市",
+        "en": "The dish name; new crabs came to market around the Mid-Autumn Festival."
+      },
+      "game_method": {
+        "zh": "蟹用清醇腌（游戏化复原）",
+        "en": "Crab steeped in Qingchun wine (a game reconstruction)."
+      },
+      "voice": {
+        "zh": "酒蟹见于《东京梦华录》卷二的饮食果子；卷八的中秋写到“是时螯蟹新出”，中秋前后新蟹上市。书里没写怎么做，游戏里用清醇酒腌蟹，是游戏化复原的做法。",
+        "en": "Drunken crab appears in the 'Food and Snacks' chapter, volume 2 of Dreams of the Splendour of the Eastern Capital, and the 'Mid-Autumn' chapter of volume 8 notes that new crabs came to market around the festival. The book doesn't say how it was made; the game steeps crab in Qingchun wine, a game reconstruction."
+      }
+    }
+  },
+  "modern": {
+    "D06": {
+      "label": {
+        "zh": "现代／后世做法",
+        "en": "Modern / later recipe"
+      },
+      "notes": [
+        {
+          "zh": "番茄来自美洲，所以只能从时空门带来；鸡蛋在宋代的汴京就能买到。",
+          "en": "Tomatoes come from the Americas, so they can only come through the Time Portal; the eggs can be bought in Song-era Bianjing."
+        },
+        {
+          "zh": "时空门的第一道试验菜：酸甜，配饼、配面都合适。",
+          "en": "The Time Portal's first experimental dish: sweet and sour, and good with flatbread or noodles."
+        }
+      ]
+    },
+    "D07": {
+      "label": {
+        "zh": "现代／后世做法",
+        "en": "Modern / later recipe"
+      },
+      "notes": [
+        {
+          "zh": "辣椒到明代才传入中国，所以只能从时空门带来。",
+          "en": "Chili peppers only reached China in the Ming dynasty, so they can only come through the Time Portal."
+        },
+        {
+          "zh": "宋代的“辣”来自姜、芥、茱萸，《东京梦华录》里就有“姜辣萝卜”“芥辣瓜儿”。",
+          "en": "In the Song, heat came from ginger, mustard and zhuyu; Dreams of the Splendour of the Eastern Capital already lists 'ginger-hot radish' and 'mustard-hot gourd'."
+        },
+        {
+          "zh": "简化版不放花生：花生也来自美洲，游戏里不用。",
+          "en": "This simple version has no peanuts: peanuts also come from the Americas, and the game doesn't use them."
+        }
+      ]
+    },
+    "D08": {
+      "label": {
+        "zh": "现代／后世做法",
+        "en": "Modern / later recipe"
+      },
+      "notes": [
+        {
+          "zh": "可乐是现代食材，只能从时空门带来。",
+          "en": "Cola is a modern ingredient, so it can only come through the Time Portal."
+        },
+        {
+          "zh": "甜味让客人惊喜或疑惑。",
+          "en": "Its sweetness delights some guests and puzzles others."
+        }
+      ]
+    },
+    "D13": {
+      "label": {
+        "zh": "现代／后世做法",
+        "en": "Modern / later recipe"
+      },
+      "notes": [
+        {
+          "zh": "土豆来自美洲，所以只能从时空门带来。",
+          "en": "Potatoes come from the Americas, so they can only come through the Time Portal."
+        },
+        {
+          "zh": "管饱，适合工人。",
+          "en": "Filling, and a good match for workers."
+        }
+      ]
+    },
+    "D16": {
+      "label": {
+        "zh": "现代／后世做法",
+        "en": "Modern / later recipe"
+      },
+      "notes": [
+        {
+          "zh": "宋初《清异录》官志门已经记有豆腐：“邑人呼豆腐为小宰羊”。所以豆腐在汴京就能买，不占时空门名额。",
+          "en": "Tofu is already recorded in the early-Song Qingyi Lu (Records of the Pure and the Strange), in its section on officials: 'the townsfolk call tofu little mutton'. So tofu can be bought in Bianjing, without using the Time Portal."
+        },
+        {
+          "zh": "文思豆腐的菜名见于清代《扬州画舫录》卷四：僧文思“善为豆腐羹”，“谓之文思豆腐”。所以它是后世菜谱。",
+          "en": "The name Wensi Tofu appears in the Qing-dynasty Yangzhou Huafang Lu (Painted Boats of Yangzhou), vol. 4: the monk Wensi 'was good at making tofu soup', 'which was called Wensi tofu'. That makes it a later recipe."
+        },
+        {
+          "zh": "豆腐切成细丝不断，刀工极细。",
+          "en": "The tofu is cut into fine threads that never break: extremely fine knife work."
+        }
+      ]
+    },
+    "D17": {
+      "label": {
+        "zh": "现代／后世做法",
+        "en": "Modern / later recipe"
+      },
+      "notes": [
+        {
+          "zh": "辣椒到明代才传入中国，所以只能从时空门带来。",
+          "en": "Chili peppers only reached China in the Ming dynasty, so they can only come through the Time Portal."
+        },
+        {
+          "zh": "宋初《清异录》已经记有豆腐，豆腐在汴京就能买。",
+          "en": "Tofu is already recorded in the early-Song Qingyi Lu, so it can be bought in Bianjing."
+        }
+      ]
+    },
+    "D18": {
+      "label": {
+        "zh": "现代／后世做法",
+        "en": "Modern / later recipe"
+      },
+      "notes": [
+        {
+          "zh": "鳜鱼是宋代食材：《东京梦华录》卷二「饮食果子」有“货鳜鱼、假元鱼”，汴京酒店有鳜鱼菜。松鼠鳜鱼本身是后世菜。",
+          "en": "Mandarin fish is a Song ingredient: Dreams of the Splendour of the Eastern Capital, vol. 2, 'Food and Snacks', lists 'huo guiyu' (mandarin fish) and 'mock turtle', so Bianjing's wine houses served mandarin fish. Squirrel Mandarin Fish itself is a later dish."
+        },
+        {
+          "zh": "用宋代能买到的鳜鱼，配后世做法：花刀、炸制定型、浇汁连着做。",
+          "en": "Mandarin fish you can buy in the Song, cooked the later way: scored, fried into shape and sauced, all in one go."
+        },
+        {
+          "zh": "淀粉脆皮版用玉米淀粉：玉米来自美洲，只能从时空门带来。",
+          "en": "The crispy version uses cornstarch instead of flour: corn comes from the Americas, so it can only come through the Time Portal."
+        }
+      ]
+    },
+    "D19": {
+      "label": {
+        "zh": "现代／后世做法",
+        "en": "Modern / later recipe"
+      },
+      "notes": [
+        {
+          "zh": "长时间烤制，出餐看片鸭装盘和火候；算主食。",
+          "en": "A long roast; when it's served, it all comes down to carving, plating and timing. It counts as a staple."
+        }
+      ]
+    },
+    "D20": {
+      "label": {
+        "zh": "现代／后世做法",
+        "en": "Modern / later recipe"
+      },
+      "notes": [
+        {
+          "zh": "基础版不辣，适合多人分。",
+          "en": "The basic version isn't spicy, and it's good for sharing."
+        },
+        {
+          "zh": "辣味版要加辣椒：辣椒到明代才传入中国，只能从时空门带来。",
+          "en": "The spicy version adds chili, which only reached China in the Ming dynasty, so it has to come through the Time Portal."
+        }
+      ]
+    },
+    "D21": {
+      "label": {
+        "zh": "现代／后世做法",
+        "en": "Modern / later recipe"
+      },
+      "notes": [
+        {
+          "zh": "要跑几家商贩采购，海味稀少，所以只接预约。",
+          "en": "It takes trips to several traders and dried seafood is scarce, so it's only made for reservations."
+        }
+      ]
+    },
+    "D22": {
+      "label": {
+        "zh": "现代／后世做法",
+        "en": "Modern / later recipe"
+      },
+      "notes": [
+        {
+          "zh": "辣椒到明代才传入中国，所以只能从时空门带来。",
+          "en": "Chili peppers only reached China in the Ming dynasty, so they can only come through the Time Portal."
+        },
+        {
+          "zh": "大鱼头每天只有 0–4 个；辣椒用量、蒸制要准，是当日限定的招牌菜。",
+          "en": "Only 0-4 big fish heads come in each day, and the chili and the steaming have to be exact: a limited daily special."
+        }
+      ]
+    }
+  }
+}

@@ -53,13 +53,14 @@ namespace BianHe.Core
         public double Discount(string vendor) => vendor != null && discount.TryGetValue(vendor, out var d) ? d : 0;
         public bool Asked(string vendor) => asked.Contains(vendor);
 
-        /// <summary>Asks a vendor with one of the lines (ProcurementRules.Bargains): true if he comes down.</summary>
-        public bool Bargain(string vendor, int option, ProcurementRules rules, Random rng)
+        /// <summary>Asks a vendor with one of the lines (ProcurementRules.Bargains): true if he comes down. `better` adds to
+        /// the odds (a 3 级 小二 buying alone talks them down more easily).</summary>
+        public bool Bargain(string vendor, int option, ProcurementRules rules, Random rng, double better = 0)
         {
             if (asked.Contains(vendor) || option < 0 || option >= rules.Bargains.Count) return false;
             asked.Add(vendor);
             var (_, cut, odds) = rules.Bargains[option];
-            if (rng.NextDouble() >= odds) return false;
+            if (rng.NextDouble() >= Math.Min(1, odds + better)) return false;
             discount[vendor] = cut;
             return true;
         }

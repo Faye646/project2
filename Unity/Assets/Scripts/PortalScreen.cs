@@ -102,8 +102,8 @@ namespace BianHe
             content.sizeDelta = new Vector2(Gap + goods.Count * (CardW + Gap), 0);
             for (int k = 0; k < goods.Count; k++) cards.Add(MakeCard(goods[k], k));
             // ‹ › at the ends while there is more to swipe to
-            leftHint = UIKit.Label(UIKit.Rect(stripRt, "More<", new Vector2(0, 0), new Vector2(0, 1), new Vector2(-46, 0), new Vector2(18, 0)), "‹", 64, Glow);
-            rightHint = UIKit.Label(UIKit.Rect(stripRt, "More>", new Vector2(1, 0), new Vector2(1, 1), new Vector2(-18, 0), new Vector2(46, 0)), "›", 64, Glow);
+            leftHint = UIKit.Label(UIKit.Rect(stripRt, "More<", new Vector2(0, 0), new Vector2(0, 1), new Vector2(-46, 0), new Vector2(18, 0)), "〈", 64, Glow);
+            rightHint = UIKit.Label(UIKit.Rect(stripRt, "More>", new Vector2(1, 0), new Vector2(1, 1), new Vector2(-18, 0), new Vector2(46, 0)), "〉", 64, Glow);
 
             // the foot: how many, what it costs, 带回来
             lessButton = UIKit.Button(BottomLeft(sheet, "Less", 40, 26, 88, 86), "−", 40, UIKit.Paper, UIKit.Ink, () => SetQty(qty - 1));

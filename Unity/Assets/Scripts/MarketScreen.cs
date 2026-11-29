@@ -97,6 +97,9 @@ namespace BianHe
             UIKit.Panel(foot, UIKit.Card, false);
             cartText = UIKit.Label(UIKit.Rect(foot, "Cart", new Vector2(0, 0.42f), new Vector2(0.68f, 1)), "", 28, UIKit.Ink, TextAnchor.MiddleLeft).Fit(16);
             cartWarn = UIKit.Label(UIKit.Rect(foot, "Warn", new Vector2(0, 0), new Vector2(0.68f, 0.45f)), "", 26, UIKit.Fire, TextAnchor.MiddleLeft).Fit(16);
+            // 小二代买: once a 小二 has learnt to bargain, he fills the order himself and talks the vendors down
+            waiterBuy = UIKit.Rect(foot, "WaiterBuy", new Vector2(0.555f, 0.15f), new Vector2(0.69f, 0.85f));
+            UIKit.Button(waiterBuy, Loc.T("小二代买"), 32, UIKit.Good, Color.white, WaiterShop);
             var clear = UIKit.Rect(foot, "Clear", new Vector2(0.7f, 0.15f), new Vector2(0.83f, 0.85f));
             UIKit.Button(clear, Loc.T("清空"), 34, UIKit.Paper, UIKit.Ink, () => { cart.Clear(); Refresh(); });
             var buy = UIKit.Rect(foot, "Buy", new Vector2(0.845f, 0.12f), new Vector2(0.99f, 0.88f));
@@ -163,11 +166,27 @@ namespace BianHe
                 var rt = UIKit.Place(stallList, "Stall_" + st.Key, 0, k * (h + 10), 300, h);
                 var btn = UIKit.Button(rt, null, 0, UIKit.Card, UIKit.Ink, () => ShowStall(st.Key));
                 st.Bg = (Image)btn.targetGraphic;
-                st.Name = UIKit.Label(UIKit.Rect(rt, "Name", new Vector2(0, 0.42f), Vector2.one, new Vector2(18, 0), Vector2.zero), Loc.T(st.Key), 34, UIKit.Ink, TextAnchor.MiddleLeft, FontStyle.Bold).Fit(20);
-                st.Note = UIKit.Label(UIKit.Rect(rt, "Note", Vector2.zero, new Vector2(1, 0.48f), new Vector2(18, 4), Vector2.zero), "", 22, UIKit.InkSoft, TextAnchor.MiddleLeft).Fit(13);
+                // the stall itself (WhiteModel/build_stall.py, baked to Food3D/Stall_<key>), then its name
+                float pic = 0;
+                if (StallModel.TryGetValue(st.Key, out var model) && Resources.Load<Sprite>("Food3D/Stall_" + model) is { } stallPic)
+                {
+                    pic = h - 6;
+                    var img = UIKit.Img(rt, "Stall", stallPic, Color.white, new Vector2(0, 0.5f), new Vector2(0, 0.5f), preserveAspect: true);
+                    img.rectTransform.anchoredPosition = new Vector2(6 + pic / 2, 0);
+                    img.rectTransform.sizeDelta = new Vector2(pic, pic);
+                }
+                st.Name = UIKit.Label(UIKit.Rect(rt, "Name", new Vector2(0, 0.42f), Vector2.one, new Vector2(14 + pic, 0), Vector2.zero), Loc.T(st.Key), 34, UIKit.Ink, TextAnchor.MiddleLeft, FontStyle.Bold).Fit(20);
+                st.Note = UIKit.Label(UIKit.Rect(rt, "Note", Vector2.zero, new Vector2(1, 0.48f), new Vector2(14 + pic, 4), Vector2.zero), "", 22, UIKit.InkSoft, TextAnchor.MiddleLeft).Fit(13);
                 stalls.Add(st);
             }
         }
+
+        /// <summary>Which dressing of the stall model each stall card shows.</summary>
+        static readonly Dictionary<string, string> StallModel = new()
+        {
+            ["面米铺"] = "grain", [Seasonings] = "seasoning", ["菜贩"] = "greens", ["肉铺"] = "meat", ["禽蛋铺"] = "poultry",
+            ["鱼行"] = "fish", ["豆腐坊"] = "tofu", ["酱菜干货铺"] = "dried",
+        };
 
         IEnumerable<Ingredient> GoodsOf(string key)
         {
@@ -252,6 +271,23 @@ namespace BianHe
             Refresh();
         }
 
+        RectTransform waiterBuy;
+        string waiterNote;
+
+        /// <summary>小二代买: his order in the cart, the vendors' answers along the foot (原价、成交价、省下的).</summary>
+        void WaiterShop()
+        {
+            var (order, deals) = session.WaiterShop();
+            if (order == null) return;
+            cart.Clear();
+            foreach (var l in order) cart[l.Id] = (l.Grade, l.Qty);
+            int list = session.Pantry.Total(order, _ => 0), paid = session.Pantry.Total(order, session.Market.Discount);
+            var got = deals.Where(d => d.cut > 0).Select(d => Loc.F("{0}{1}", Loc.T(d.vendor), Pct(d.cut))).ToList();
+            waiterNote = Loc.F("{0}照着菜单配好了：原价 {1} 文，成交 {2} 文，省下 {3} 文", session.Buyer?.Name ?? Loc.T("小二"), Wen(list), Wen(paid), Wen(list - paid))
+                         + (got.Count > 0 ? Loc.T("（") + string.Join(Loc.T("、"), got) + Loc.T("）") : "");
+            Refresh();
+        }
+
         void Bargain(int option)
         {
             var vendor = VendorOf(shown);
@@ -270,6 +306,7 @@ namespace BianHe
             if (got == null) { Refresh(); return; }
             int cost = got.Sum(a => a.UnitPrice * a.Bought);
             cart.Clear();
+            waiterNote = null;
             var lines = got.Select(a =>
             {
                 var ing = session.Data.Ingredients[a.Id];
@@ -297,6 +334,12 @@ namespace BianHe
             var order = Order();
             int cost = session.Pantry.Total(order, session.Market.Discount);
             int mainsAfter = session.Pantry.MainCount + session.MainPortions(order);
+            waiterBuy.gameObject.SetActive(session.Buyer != null);
+            if (session.LearntBargaining != null)
+            {
+                waiterNote = Loc.F("{0}看你砍了三回价，学会了：以后可以让他代买", session.LearntBargaining.Name);
+                session.LearntBargaining = null;
+            }
             info.text = Loc.F("钱 {0} 文　·　库存（主料）{1} / {2} 份　·　{3}", Wen(session.Cash), session.Pantry.MainCount, stage.InventoryCap, (session.AutoInspect ? Loc.T("自动验货") : Loc.T("到货自己验")));
 
             foreach (var st in stalls)
@@ -361,8 +404,14 @@ namespace BianHe
             string warn = cost > session.Cash ? Loc.F("钱不够：还差 {0} 文", Wen(cost - session.Cash))
                         : mainsAfter > stage.InventoryCap ? Loc.F("库存放不下：主料会到 {0} / {1} 份", mainsAfter, stage.InventoryCap)
                         : order.Count > 0 ? Loc.F("买下后库存（主料）{0} / {1} 份", mainsAfter, stage.InventoryCap) : "";
-            cartWarn.text = warn;
-            cartWarn.color = cost > session.Cash || mainsAfter > stage.InventoryCap ? UIKit.Fire : UIKit.InkSoft;
+            bool blocked = cost > session.Cash || mainsAfter > stage.InventoryCap;
+            if (order.Count == 0) waiterNote = null;
+            cartWarn.text = !blocked && waiterNote != null ? waiterNote : warn;
+            cartWarn.color = blocked ? UIKit.Fire : UIKit.InkSoft;
+            // (the order's text makes room for 小二代买 when he is there)
+            float right = waiterBuy.gameObject.activeSelf ? 0.545f : 0.68f;
+            ((RectTransform)cartText.transform.parent).anchorMax = new Vector2(right, 1);
+            ((RectTransform)cartWarn.transform.parent).anchorMax = new Vector2(right, 0.45f);
             bool ok = order.Count > 0 && cost <= session.Cash && mainsAfter <= stage.InventoryCap;
             buyButton.interactable = ok;
             buyButton.image.color = ok ? UIKit.Accent : UIKit.Locked;

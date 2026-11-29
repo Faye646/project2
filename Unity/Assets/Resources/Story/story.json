@@ -1,0 +1,2245 @@
+{
+  "speakers": {
+    "system": {
+      "zh": "系统",
+      "en": "System"
+    },
+    "chef": {
+      "zh": "厨师",
+      "en": "Chef"
+    },
+    "worker_young": {
+      "zh": "年轻工人",
+      "en": "Young Worker"
+    },
+    "worker_old": {
+      "zh": "年长工人",
+      "en": "Older Worker"
+    },
+    "worker_a": {
+      "zh": "工人甲",
+      "en": "Worker A"
+    },
+    "worker_b": {
+      "zh": "工人乙",
+      "en": "Worker B"
+    },
+    "worker_c": {
+      "zh": "工人丙",
+      "en": "Worker C"
+    },
+    "worker": {
+      "zh": "工人",
+      "en": "Worker"
+    },
+    "seller": {
+      "zh": "卖菜妇人",
+      "en": "Vegetable Seller"
+    },
+    "student_a": {
+      "zh": "学生甲",
+      "en": "Student A"
+    },
+    "student_b": {
+      "zh": "学生乙",
+      "en": "Student B"
+    },
+    "student_c": {
+      "zh": "学生丙",
+      "en": "Student C"
+    },
+    "student": {
+      "zh": "学生",
+      "en": "Student"
+    },
+    "applicant": {
+      "zh": "来人",
+      "en": "Young Man"
+    },
+    "xiaoer": {
+      "zh": "小二",
+      "en": "Waiter"
+    },
+    "guest": {
+      "zh": "客人",
+      "en": "Guest"
+    },
+    "woman": {
+      "zh": "妇人",
+      "en": "Woman"
+    },
+    "child": {
+      "zh": "孩子",
+      "en": "Child"
+    },
+    "mother": {
+      "zh": "母亲",
+      "en": "Mother"
+    },
+    "new_guest": {
+      "zh": "新客",
+      "en": "Newcomer"
+    },
+    "classmate": {
+      "zh": "新同窗",
+      "en": "Classmate"
+    },
+    "envoy": {
+      "zh": "来人",
+      "en": "Envoy"
+    },
+    "steward": {
+      "zh": "正店管事",
+      "en": "Tavern Steward"
+    },
+    "attendant": {
+      "zh": "随行的人",
+      "en": "Attendant"
+    },
+    "head_waiter": {
+      "zh": "领班",
+      "en": "Head Waiter"
+    }
+  },
+  "scenes": {
+    "ch1_intro": {
+      "when": "Day 1, before the shop first opens: the chef finds the hidden door to Bianjing and meets the System.",
+      "lines": [
+        {
+          "who": "",
+          "zh": "厨师拿到钥匙的时候，店里还没有一件像样的家具。前任租客留下的纸箱堆在墙角，柜台缺了一块漆。",
+          "en": "When the chef got the keys, the shop didn't have a single decent piece of furniture. The last tenant's cardboard boxes were stacked in a corner, and the counter was missing a patch of paint."
+        },
+        {
+          "who": "",
+          "zh": "可他站在门口看了很久，还是忍不住笑了。这间店从今天起归他经营。",
+          "en": "Still, he stood in the doorway for a long time and couldn't help smiling. From today, this shop was his to run."
+        },
+        {
+          "who": "",
+          "zh": "他可以自己定菜单，自己决定几点开门，也要自己承担生意不好的后果。他先给店取了名字：{shop}。",
+          "en": "He could set his own menu and choose his own hours, and if business went badly, that was on him too. The first thing he did was give the shop a name: {shop}."
+        },
+        {
+          "who": "",
+          "zh": "他把钥匙放进口袋，卷起袖子，开始清理店面。纸箱搬开后，墙上露出一道门。",
+          "en": "He pocketed the keys, rolled up his sleeves and started clearing the place out. Once the boxes were moved, a door appeared in the wall."
+        },
+        {
+          "who": "",
+          "zh": "那门藏在旧货架后面，木头颜色很深，门把手却干净得像是常有人使用。厨师记得看店时没有见过它。",
+          "en": "It had been hidden behind an old shelf. The wood was dark, but the handle was clean, as if someone used it often. The chef didn't remember seeing it when he viewed the shop."
+        },
+        {
+          "who": "",
+          "zh": "他试着拧了拧把手，门开了。",
+          "en": "He tried the handle. The door opened."
+        },
+        {
+          "who": "",
+          "zh": "门外传来叫卖声。他以为自己会看见后巷，却看见一条完全陌生的街。",
+          "en": "Street vendors' cries drifted in. He expected to see the back alley. Instead, he saw a street he had never seen before."
+        },
+        {
+          "who": "",
+          "zh": "挑担的商贩从门前经过，车轮在石板上磕出细碎的响声。街上的人穿着他只在书画和影视里见过的衣服。",
+          "en": "Peddlers with shoulder poles walked past, and cart wheels rattled over the flagstones. The people wore clothes he had only ever seen in old paintings and period dramas."
+        },
+        {
+          "who": "",
+          "zh": "厨师关上门，站了片刻，又把门推开。街还在那里。",
+          "en": "The chef shut the door, stood still for a moment, then pushed it open again. The street was still there."
+        },
+        {
+          "who": "",
+          "zh": "厨师跨过门槛。门的这一边也是一间店铺，临街的木板门还关着，灶台、几张矮桌和一只水缸倒都齐全。",
+          "en": "The chef stepped over the threshold. This side of the door was a shop too. Its wooden shutters onto the street were still closed, but it had a stove, a few low tables and a water jar."
+        },
+        {
+          "who": "",
+          "zh": "一道半透明的文字忽然浮在眼前。",
+          "en": "Suddenly, a line of translucent text floated before his eyes."
+        },
+        {
+          "who": "system",
+          "zh": "经营系统已启动。当前地点：汴京。当前店铺状态：尚未营业。时空门当前权限：仅店主本人可通行。",
+          "en": "Business system online. Location: Bianjing. Shop status: not yet open. Time Portal access: shop owner only."
+        },
+        {
+          "who": "chef",
+          "zh": "所以，你是什么？",
+          "en": "So... what are you?"
+        },
+        {
+          "who": "system",
+          "zh": "你可以称我为系统。",
+          "en": "You may call me the System."
+        },
+        {
+          "who": "chef",
+          "zh": "我问的是，你为什么在这里？",
+          "en": "I mean, why are you here?"
+        },
+        {
+          "who": "system",
+          "zh": "请先完成新手任务。第一关任务：完成第一笔营业。招待第一桌客人，做出适合他们的饭菜，收取饭钱。任务完成条件：客人愿意再次光顾。",
+          "en": "Please complete the starter quest first. Chapter 1 quest: make your first sale. Serve your first table, cook a meal that suits them, and collect payment. Goal: the guests want to come back."
+        },
+        {
+          "who": "chef",
+          "zh": "连客人都没有。",
+          "en": "I don't even have any guests."
+        },
+        {
+          "who": "system",
+          "zh": "请开门。",
+          "en": "Please open the doors."
+        }
+      ]
+    },
+    "ch1_market": {
+      "when": "Day 1, the first time the player opens the market.",
+      "lines": [
+        {
+          "who": "",
+          "zh": "厨师走过去，一块一块卸下临街的木板。日光落在还没收拾干净的桌面上，街上的声音一下近了。",
+          "en": "The chef went over and took down the street shutters one board at a time. Daylight fell across the still-dusty tables, and the sounds of the street were suddenly close."
+        },
+        {
+          "who": "",
+          "zh": "他先把{shop}写上门外的招牌，再找布擦桌子，检查灶台和水缸；随后拿着系统给的一小笔开张钱，到街口买了面粉、几样菜和少量猪肉。",
+          "en": "First he wrote {shop} on the signboard outside, found a cloth to wipe the tables, and checked the stove and the water jar. Then, with the small sum of opening money the System had given him, he went to the end of the street and bought flour, a few vegetables and a little pork."
+        },
+        {
+          "who": "",
+          "zh": "卖菜的妇人指着旁边一整筐菜。",
+          "en": "The woman selling vegetables pointed to a full basket beside her."
+        },
+        {
+          "who": "seller",
+          "zh": "整筐拿去，我算你便宜些。",
+          "en": "Take the whole basket and I'll give you a better price."
+        },
+        {
+          "who": "",
+          "zh": "厨师翻看了压在下面的菜，有些已经不新鲜。他今天还不知道会来几桌，便只挑了够用的量。",
+          "en": "The chef looked through the greens at the bottom; some were no longer fresh. He had no idea how many tables would come today, so he picked out only what he needed."
+        },
+        {
+          "who": "seller",
+          "zh": "新开的店？做什么吃食？",
+          "en": "A new shop? What sort of food?"
+        },
+        {
+          "who": "chef",
+          "zh": "还没定。先看今天谁来。",
+          "en": "I haven't decided yet. Let's see who comes in today."
+        }
+      ]
+    },
+    "ch1_inspect": {
+      "when": "Day 1, right after the first delivery arrives (the game checks deliveries automatically).",
+      "lines": [
+        {
+          "who": "",
+          "zh": "回到店里，他先把菜倒出来查看，发现其中几片叶子已经坏了。",
+          "en": "Back at the shop, he tipped out the greens to look them over, and found a few leaves had gone bad."
+        },
+        {
+          "who": "system",
+          "zh": "验货：到货时坏掉的食材已经挑出丢弃；漏掉的坏料会在出锅时被发现，那份菜作废。",
+          "en": "Delivery check: bad ingredients are picked out and thrown away when they arrive. Any that slip through are found at the wok, and that dish is spoiled."
+        },
+        {
+          "who": "",
+          "zh": "他把坏的部分挑出丢弃。",
+          "en": "He picked out the bad parts and threw them away."
+        }
+      ]
+    },
+    "ch1_arrive": {
+      "when": "Day 1, when the first table, three workers, sits down; the choice is the first recommendation.",
+      "lines": [
+        {
+          "who": "",
+          "zh": "刚收拾好，三个做工模样的人停在门外。最年轻的那个探头进来，看了看空荡荡的桌椅。",
+          "en": "He had only just finished tidying up when three men who looked like laborers stopped outside. The youngest poked his head in and looked over the empty tables and seats."
+        },
+        {
+          "who": "worker_young",
+          "zh": "这里卖饭？",
+          "en": "You serve food here?"
+        },
+        {
+          "who": "chef",
+          "zh": "卖。刚开门。",
+          "en": "We do. Just opened."
+        },
+        {
+          "who": "",
+          "zh": "三人落座，年轻人先问价钱；另一个人解下肩上的绳子，活动勒红的手指；年长的男人喝了半碗水，望向灶台。",
+          "en": "The three sat down. The young one asked about prices first. Another took the rope off his shoulder and flexed his fingers, red where it had cut in. The older man drank half a bowl of water and looked over at the stove."
+        },
+        {
+          "who": "worker_old",
+          "zh": "能快些做吗？下午还得回去。",
+          "en": "Can you make it quick? We have to be back this afternoon."
+        },
+        {
+          "who": "worker_young",
+          "zh": "也别太贵。",
+          "en": "And not too pricey."
+        },
+        {
+          "who": "system",
+          "zh": "请观察客人，再决定推荐什么。客人没有直接说出的需要，也会影响这顿饭的评价。",
+          "en": "Observe your guests before you decide what to recommend. Needs they don't say out loud will also affect how they rate the meal."
+        },
+        {
+          "choice": [
+            {
+              "id": "A",
+              "zh": "推荐菜面配胡饼，先说清价钱",
+              "en": "Suggest Vegetable Noodles and Hu Flatbread, price first",
+              "effect": "ch1_order_A",
+              "review": {
+                "zh": "这汤下肚，人都缓过来了。明日若还在附近做工，我们再来。",
+                "en": "That broth brought us right back to life. If we're working nearby tomorrow, we'll be back."
+              },
+              "then": [
+                {
+                  "who": "",
+                  "zh": "厨师原本想做一道更费工夫的菜，见三人赶时间，又都饿着，便换了主意。",
+                  "en": "The chef had been thinking of something more elaborate, but seeing that the three were in a hurry, and hungry too, he changed his mind."
+                },
+                {
+                  "who": "chef",
+                  "zh": "做菜面，如何？汤是热的，面下锅就能做。再烤两个胡饼给你们垫垫，不叫你们久等。价钱先说清楚，你们听听合不合适。",
+                  "en": "How about Vegetable Noodles? The broth is already hot, and the noodles cook the moment they go in. I'll bake two Hu Flatbreads to tide you over, so you won't wait long. Here's the price up front; see if it suits you."
+                },
+                {
+                  "who": "",
+                  "zh": "年长的男人点头。",
+                  "en": "The older man nodded."
+                },
+                {
+                  "who": "worker_old",
+                  "zh": "就这个。",
+                  "en": "That'll do."
+                },
+                {
+                  "who": "",
+                  "zh": "厨师进了后厨，洗净验过的菜。食材比预计的少，好在还够做三份。",
+                  "en": "The chef went into the kitchen and washed the greens he had checked. There was less than he'd expected, but still enough for three bowls."
+                },
+                {
+                  "who": "",
+                  "zh": "他先把胡饼贴进灶里，再把揉好的面拉长、分开，下进滚开的汤里。水汽扑到脸上，他侧过头，等汤重新翻滚，再把菜放进去。",
+                  "en": "He stuck the flatbreads to the wall of the oven first, then stretched the kneaded dough, pulled it into strands and dropped them into the boiling broth. Steam hit his face; he turned his head aside, waited for the broth to boil again, then put in the greens."
+                }
+              ]
+            },
+            {
+              "id": "B",
+              "zh": "推荐几样拿手菜：馄饨、菜面、胡饼都来些",
+              "en": "Suggest your best: Wontons, Vegetable Noodles, Hu Flatbread",
+              "then": [
+                {
+                  "who": "worker_b",
+                  "zh": "我们只是吃顿午饭，今日不打算花这么多。",
+                  "en": "We're only here for lunch. We weren't planning to spend that much today."
+                },
+                {
+                  "choice": [
+                    {
+                      "id": "B1",
+                      "zh": "改荐",
+                      "en": "Suggest something cheaper",
+                      "effect": "ch1_order_A",
+                      "then": [
+                        {
+                          "who": "chef",
+                          "zh": "是我荐多了。馄饨先不上，一人一碗菜面，再分两个胡饼，三个人都能吃饱，价钱也低。",
+                          "en": "My mistake, I suggested too much. We'll leave out the Wontons: a bowl of Vegetable Noodles each, with two Hu Flatbreads to share. That fills all three of you, and it costs less."
+                        },
+                        {
+                          "who": "worker",
+                          "zh": "你肯先说清楚，那我们就试试。",
+                          "en": "Since you're upfront about it, we'll give it a try."
+                        }
+                      ]
+                    },
+                    {
+                      "id": "B2",
+                      "zh": "坚持",
+                      "en": "Stick to your suggestion",
+                      "effect": "ch1_leave",
+                      "then": [
+                        {
+                          "who": "worker",
+                          "zh": "饭还没吃，倒先叫人为价钱犯难。我们换一家吧。",
+                          "en": "We haven't had a bite yet and we're already fretting over the bill. Let's go somewhere else."
+                        },
+                        {
+                          "who": "system",
+                          "zh": "本次未成交。下一组工人进门时，重新开始这一关。",
+                          "en": "No sale this time. The chapter starts over when the next group of workers comes in."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "ch1_late": {
+      "when": "Chapter 1, when the workers' table runs out of patience waiting for food.",
+      "lines": [
+        {
+          "who": "worker_a",
+          "zh": "下午还要开工。若还得等，我们便不能坐着了。",
+          "en": "We start work again this afternoon. If we have to wait much longer, we can't stay."
+        },
+        {
+          "choice": [
+            {
+              "id": "C1",
+              "zh": "说明等待并先上胡饼",
+              "en": "Explain the wait, serve Hu Flatbread first",
+              "effect": "ch1_C1",
+              "then": [
+                {
+                  "who": "chef",
+                  "zh": "这道菜是我估错了时间。饼已经好了，你们先吃着；主菜还要再等一会儿。若等不了，这顿不收你们的钱。",
+                  "en": "I misjudged how long this dish would take. The flatbread's ready, so start on that; the main dish needs a little longer. If you can't wait, this meal is on the house."
+                },
+                {
+                  "who": "worker",
+                  "zh": "你说得明白，我们再等这一会儿。",
+                  "en": "You've been straight with us. We'll wait a bit longer."
+                }
+              ]
+            },
+            {
+              "id": "C2",
+              "zh": "不回应",
+              "en": "Say nothing",
+              "effect": "ch1_C2",
+              "review": {
+                "zh": "这个味道还行，就是等得太久。下午若赶工，怕是不敢再点。",
+                "en": "The taste was all right, but we waited too long. If we're rushing back to work, I wouldn't dare order it again."
+              },
+              "then": []
+            }
+          ]
+        }
+      ]
+    },
+    "ch1_taste": {
+      "when": "Chapter 1, when an undercooked dish reaches the workers.",
+      "lines": [
+        {
+          "who": "",
+          "zh": "工人乙尝了一口。",
+          "en": "Worker B took a bite."
+        },
+        {
+          "who": "worker_b",
+          "zh": "这个味道不行。",
+          "en": "This doesn't taste right."
+        },
+        {
+          "choice": [
+            {
+              "id": "D1",
+              "zh": "问清原因",
+              "en": "Ask what's wrong",
+              "effect": "ch1_D1",
+              "review": {
+                "zh": "开头那碗不合口味，后来改得不错。掌柜肯听人说话。",
+                "en": "The first bowl wasn't to my taste, but the boss fixed it nicely. He actually listens."
+              },
+              "then": [
+                {
+                  "who": "chef",
+                  "zh": "是太淡、太重，还是不喜欢这味食材？",
+                  "en": "Is it too bland, too strong, or is it the ingredient you don't like?"
+                },
+                {
+                  "who": "worker",
+                  "zh": "太淡了。做了一上午活，我想吃得有味些。",
+                  "en": "Too bland. After a whole morning's work, I want something with some flavor."
+                },
+                {
+                  "who": "chef",
+                  "zh": "我明白了。我给你重下一碗浓些的，这碗不另收钱。",
+                  "en": "I understand. I'll cook you a fresh bowl with more flavor, and it's on me."
+                }
+              ]
+            },
+            {
+              "id": "D2",
+              "zh": "争辩",
+              "en": "Argue with him",
+              "effect": "ch1_D2",
+              "review": {
+                "zh": "味道不合，说了也没用。",
+                "en": "It didn't suit me, and saying so got me nowhere."
+              },
+              "then": [
+                {
+                  "who": "worker",
+                  "zh": "我说的是自己吃着不合口味。你若只想告诉我该觉得好吃，我也没什么可说的。",
+                  "en": "I'm only saying it doesn't suit my taste. If all you want is to tell me I ought to like it, I've got nothing more to say."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "ch1_portion": {
+      "when": "Chapter 1, when the workers' food is not enough to fill them.",
+      "lines": [
+        {
+          "who": "worker_c",
+          "zh": "这碗我两口就见底了。我们做力气活，能不能添些面？加钱也先说清楚。",
+          "en": "Two mouthfuls and I can see the bottom of the bowl. We do heavy work. Could we have more noodles? Tell us the extra cost first, though."
+        },
+        {
+          "choice": [
+            {
+              "id": "E1",
+              "zh": "说明添量价格",
+              "en": "Offer more noodles and say the price",
+              "effect": "ch1_E1",
+              "then": [
+                {
+                  "who": "chef",
+                  "zh": "可以再添一碗面，价钱是这些。我现在就下锅。",
+                  "en": "I can add another bowl of noodles; here's what it costs. I'll put it on right now."
+                },
+                {
+                  "who": "worker",
+                  "zh": "下次我进门就点加量的，省得你来回跑。",
+                  "en": "Next time I'll order a bigger portion as soon as I walk in, and save you the extra trip."
+                }
+              ]
+            },
+            {
+              "id": "E2",
+              "zh": "不提供",
+              "en": "Don't offer more",
+              "effect": "ch1_E2",
+              "review": {
+                "zh": "味道不错，就是没吃饱。下回我点加量的。",
+                "en": "Tasted good, but I'm still hungry. Next time I'll order a bigger portion."
+              },
+              "then": []
+            }
+          ]
+        }
+      ]
+    },
+    "ch1_done": {
+      "when": "Chapter 1, after the first table pays.",
+      "lines": [
+        {
+          "who": "",
+          "zh": "三人吃着，原本还在谈下午工作的声音渐渐低了。年轻人喝了一口汤，忽然抬头。",
+          "en": "As the three ate, their talk about the afternoon's work slowly died away. The young man took a sip of broth and suddenly looked up."
+        },
+        {
+          "who": "worker_young",
+          "zh": "掌柜，你这店叫什么？",
+          "en": "Boss, what's this place called?"
+        },
+        {
+          "who": "",
+          "zh": "厨师愣了一下。来到汴京后，他还没有机会把早已想好的店名告诉这里的客人。",
+          "en": "The chef was taken aback. Since coming to Bianjing, he hadn't yet had a chance to tell anyone here the name he'd chosen long ago."
+        },
+        {
+          "who": "chef",
+          "zh": "叫{shop}。今天是开门第一天。",
+          "en": "It's called {shop}. Today's our very first day."
+        },
+        {
+          "who": "worker_old",
+          "zh": "{shop}。我记住了。饭做得实在，下回我们还来。",
+          "en": "{shop}. I'll remember that. Good, honest food. We'll be back."
+        },
+        {
+          "who": "",
+          "zh": "三人付钱离开。厨师收拾桌子，看见三只碗都吃得干净。掌心那几枚铜钱，让这间不可思议的店终于有了开张的实感。",
+          "en": "The three paid and left. Clearing the table, the chef saw that all three bowls had been eaten clean. The few copper coins in his palm finally made this impossible shop feel open for business."
+        },
+        {
+          "who": "system",
+          "zh": "第一关任务完成：第一笔营业。客人评价：愿意再次光顾。下一项任务：让更多人知道这家店。",
+          "en": "Chapter 1 quest complete: your first sale. Guest verdict: happy to come again. Next quest: let more people know about the shop."
+        },
+        {
+          "who": "",
+          "zh": "街上传来年轻工人的声音。",
+          "en": "The young worker's voice carried in from the street."
+        },
+        {
+          "who": "worker_young",
+          "zh": "真的，新开的，就在前面。地方小了点，做得倒好。改日带你们来试试。",
+          "en": "Really, it's new, just up ahead. The place is a bit small, but the food's good. I'll bring you to try it one of these days."
+        },
+        {
+          "who": "",
+          "zh": "厨师走到门边，没看清他在对谁说话，只看见几名抱着书卷的年轻人从街口经过。他往灶里添了一根柴，没有急着关门。",
+          "en": "The chef went to the door. He couldn't make out who the worker was talking to, only a few young men with scrolls in their arms passing the end of the street. He added a stick of firewood to the stove, in no hurry to close."
+        }
+      ]
+    },
+    "ch2_arrive": {
+      "when": "Day 2, when the four Guozijian students sit down; the choice is the recommendation.",
+      "lines": [
+        {
+          "who": "",
+          "zh": "第二天开门前，厨师先把桌子又擦了一遍。昨日的工人说过“下回我们还来”，他犹豫了一会儿，还是多和了一团面。",
+          "en": "The next day, before opening, the chef wiped the tables down once more. The workers had said, \"We'll be back.\" He hesitated a while, then mixed an extra batch of dough anyway."
+        },
+        {
+          "who": "",
+          "zh": "门外有人停下脚步。来的不是工人，而是四名抱着书卷的年轻人。",
+          "en": "Footsteps stopped outside. It wasn't the workers, but four young men with scrolls in their arms."
+        },
+        {
+          "who": "student_a",
+          "zh": "就是这家？",
+          "en": "Is this the place?"
+        },
+        {
+          "who": "student_b",
+          "zh": "应当是。昨日在街口听人提过，说饭做得不错。",
+          "en": "Should be. Someone at the end of the street mentioned it yesterday, said the food was good."
+        },
+        {
+          "who": "student_c",
+          "zh": "你连店名都记住了？",
+          "en": "You even remembered the name?"
+        },
+        {
+          "who": "",
+          "zh": "四人坐下，把书卷放在一处。年纪稍长的学生问店里有什么菜，厨师说明刚开张、食材不多，可以商量做法。",
+          "en": "The four sat down and put their scrolls together in one pile. The eldest asked what dishes there were. The chef explained that the shop had only just opened and was short on ingredients, but they could talk over what to make."
+        },
+        {
+          "who": "student_c",
+          "zh": "昨日来的那几个人吃的是什么？",
+          "en": "What did those men who came yesterday have?"
+        },
+        {
+          "who": "chef",
+          "zh": "菜面，配胡饼。",
+          "en": "Vegetable Noodles, with Hu Flatbread."
+        },
+        {
+          "who": "student_c",
+          "zh": "他们说管饱。我们倒不急着回去扛货。",
+          "en": "They said it was filling. Then again, we don't have to rush back to haul cargo."
+        },
+        {
+          "who": "",
+          "zh": "厨师给四人添水，留意到桌上摊着文章，纸上写满批注。几人坐下还在争论一句话该怎样改。",
+          "en": "As the chef poured them water, he noticed an essay spread out on the table, its margins crowded with notes. Even sitting down, they were still arguing over how to revise one sentence."
+        },
+        {
+          "who": "",
+          "zh": "最年轻的学生悄悄数着铜钱，旁边的同伴也把自己的钱推过去一些。",
+          "en": "The youngest student was quietly counting his coppers, and the friend beside him pushed a few of his own across."
+        },
+        {
+          "who": "system",
+          "zh": "第二关任务：让学生记住这家店。招待国子监学生，获得他们的认可。昨日的客人想尽快吃饱；今日的客人愿意坐得久些，但未必愿意花得更多。",
+          "en": "Chapter 2 quest: make the students remember this shop. Serve these students of the Guozijian, the Imperial Academy, and win their approval. Yesterday's guests wanted to eat their fill fast; today's are happy to sit longer, but not necessarily to spend more."
+        },
+        {
+          "who": "student_a",
+          "zh": "我们今日在这里吃，还是另找地方？下午还要回去，文章可以边吃边看。",
+          "en": "Shall we eat here today, or find somewhere else? We have to be back this afternoon, and we can go over the essay while we eat."
+        },
+        {
+          "who": "student_b",
+          "zh": "只要别弄得满纸油，在哪里都一样。",
+          "en": "Anywhere's fine, as long as we don't get grease all over the paper."
+        },
+        {
+          "who": "",
+          "zh": "厨师听到这里，有了主意。",
+          "en": "Hearing this, the chef had an idea."
+        },
+        {
+          "choice": [
+            {
+              "id": "A",
+              "zh": "几样清爽的放中间分着吃，价钱讲明",
+              "en": "A few light dishes to share, prices made clear",
+              "effect": "ch2_order_A",
+              "review": {
+                "zh": "四个人都吃到了想吃的，价钱也事先讲明白。下回我们带同窗来。",
+                "en": "All four of us got what we wanted, and the prices were made clear beforehand. Next time we'll bring our classmates."
+              },
+              "then": [
+                {
+                  "who": "chef",
+                  "zh": "几位若想边吃边谈，我做几样清爽的，放在中间分着吃。热食有，菜也有，不必每人各点一份贵的。桌上我替你们腾开，书卷放这边，不会碰着汤水。",
+                  "en": "If you'd like to talk while you eat, I'll make a few light dishes and set them in the middle to share. Something hot, some greens too, and no need for each of you to order something expensive. I'll clear the table for you; put your scrolls over here, away from the soup."
+                },
+                {
+                  "who": "student_c",
+                  "zh": "听着倒像我们来出考题，你当场作答。",
+                  "en": "Sounds like we're setting the exam and you're answering on the spot."
+                },
+                {
+                  "who": "chef",
+                  "zh": "那还得看几位愿不愿意给分。",
+                  "en": "Then it's up to you gentlemen whether I pass."
+                },
+                {
+                  "who": "",
+                  "zh": "年纪稍长的学生问清价格，又提出别做得太油，午后还要读书。",
+                  "en": "The eldest student checked the prices, and asked that nothing be too oily, since they had reading to do that afternoon."
+                },
+                {
+                  "who": "",
+                  "zh": "厨师推荐两碗菜面、一碗馄饨分着吃，再配几个热胡饼，先按四人做，若不够再添，并提前说好添菜价钱。四人答应。",
+                  "en": "The chef suggested two bowls of Vegetable Noodles and one of Wontons to share, with a few hot Hu Flatbreads. He would make enough for four to start and add more if needed, and he told them up front what extras would cost. The four agreed."
+                },
+                {
+                  "who": "",
+                  "zh": "后厨里，厨师先把胡饼贴进灶里，洗菜、包馄饨、看着面汤的火候。",
+                  "en": "In the kitchen, the chef stuck the flatbreads in the oven first, then washed the greens, wrapped the wontons and kept an eye on the noodle broth."
+                }
+              ]
+            },
+            {
+              "id": "B",
+              "zh": "推荐几样贵些的新鲜菜",
+              "en": "Suggest a few pricier dishes to try",
+              "then": [
+                {
+                  "who": "student_b",
+                  "zh": "菜听着很好，可这几样加起来超了我们今日的打算。",
+                  "en": "They all sound good, but together they come to more than we planned to spend today."
+                },
+                {
+                  "choice": [
+                    {
+                      "id": "B1",
+                      "zh": "改成合点",
+                      "en": "Switch to dishes to share",
+                      "effect": "ch2_order_A",
+                      "then": [
+                        {
+                          "who": "chef",
+                          "zh": "我只想着让几位尝新，没顾上你们是来一起吃饭的。换成两三样分着吃，如何？",
+                          "en": "I was only thinking of letting you try something new, and forgot you came to eat together. How about two or three dishes to share instead?"
+                        },
+                        {
+                          "who": "student",
+                          "zh": "如此更好。价钱也一并告诉我们。",
+                          "en": "Much better. And tell us the prices too, while you're at it."
+                        }
+                      ]
+                    },
+                    {
+                      "id": "B2",
+                      "zh": "坚持",
+                      "en": "Stick to your suggestion",
+                      "effect": "ch2_leave",
+                      "then": [
+                        {
+                          "who": "student",
+                          "zh": "今日不合适。等手头宽裕些，再来点这么多。",
+                          "en": "Not today. When we have a bit more to spare, we'll come back and order all that."
+                        },
+                        {
+                          "who": "system",
+                          "zh": "本次未成交。下一组客人换成国子监学生，重新开始这一关。",
+                          "en": "No sale this time. The next group will be Guozijian students, and the chapter starts over."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "C",
+              "zh": "一碗菜面、一碗馄饨，四人分着尝",
+              "en": "One bowl of Vegetable Noodles, one of Wontons, to share",
+              "then": [
+                {
+                  "who": "student_c",
+                  "zh": "这份若四个人分，每人只能尝几口。",
+                  "en": "If the four of us share this, we'll each get only a few bites."
+                },
+                {
+                  "choice": [
+                    {
+                      "id": "C1",
+                      "zh": "先说明添菜价格",
+                      "en": "Offer more, and give the price first",
+                      "effect": "ch2_order_A",
+                      "then": [
+                        {
+                          "who": "chef",
+                          "zh": "是我估少了。我可以再煮一碗菜面，先说好价钱；胡饼也能添。",
+                          "en": "I underestimated. I can cook another bowl of Vegetable Noodles, and I'll tell you the price first. I can add Hu Flatbread too."
+                        },
+                        {
+                          "who": "student",
+                          "zh": "那添一碗。下回先说清楚人数。",
+                          "en": "Then add a bowl. Next time, let's get the head count straight first."
+                        }
+                      ]
+                    },
+                    {
+                      "id": "C2",
+                      "zh": "先端菜后加钱",
+                      "en": "Serve more now, charge for it later",
+                      "effect": "ch2_C2",
+                      "review": {
+                        "zh": "方才没说这份要另算。东西已经吃了，我们会付钱；下回还来不来，得再想想。",
+                        "en": "You never said that one would cost extra. We've eaten it, so we'll pay, but we'll have to think about whether to come back."
+                      },
+                      "then": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "ch2_spill": {
+      "when": "Chapter 2, while the students' food is being cooked and served: a bowl of water tips over near their essay.",
+      "lines": [
+        {
+          "who": "",
+          "zh": "前堂忽然响了一声：一名学生起身去扶滑落的书卷，衣袖带翻水碗。",
+          "en": "Suddenly there was a clatter out front. A student had jumped up to catch a slipping scroll, and his sleeve knocked over a bowl of water."
+        },
+        {
+          "who": "student_c",
+          "zh": "等一下，那张纸！",
+          "en": "Wait, that paper!"
+        },
+        {
+          "choice": [
+            {
+              "id": "E1",
+              "zh": "先护书卷",
+              "en": "Save the scrolls first",
+              "effect": "ch2_E1",
+              "then": [
+                {
+                  "who": "",
+                  "zh": "厨师赶紧拿干布出来。",
+                  "en": "The chef hurried out with a dry cloth."
+                },
+                {
+                  "who": "chef",
+                  "zh": "先把纸给我看看，没湿着字吧？",
+                  "en": "Let me see the paper first. The writing didn't get wet, did it?"
+                },
+                {
+                  "who": "student",
+                  "zh": "没有，没有。倒是给你添麻烦了。",
+                  "en": "No, no, it's fine. Sorry to cause you trouble."
+                },
+                {
+                  "who": "chef",
+                  "zh": "字没事就好。书放靠墙那边，我从另一侧上菜。",
+                  "en": "As long as the writing's all right. Put your scrolls by the wall, and I'll serve from the other side."
+                },
+                {
+                  "who": "student",
+                  "zh": "多谢。文章重写，可比这顿饭贵。",
+                  "en": "Thank you. Rewriting that essay would cost more than this meal."
+                }
+              ]
+            },
+            {
+              "id": "E2",
+              "zh": "只顾上菜",
+              "en": "Just keep serving",
+              "effect": "ch2_E2",
+              "review": {
+                "zh": "饭菜不差，只是桌子太挤。若要谈文章，我们还是另找地方。",
+                "en": "The food was fine, but the table was too cramped. If we want to discuss essays, we'll find somewhere else."
+              },
+              "then": []
+            }
+          ]
+        }
+      ]
+    },
+    "ch2_heavy": {
+      "when": "Chapter 2, when the students say the food is too heavy.",
+      "lines": [
+        {
+          "who": "student_a",
+          "zh": "好吃是好吃，只是吃到后面有些重。午后还要读书，我们原想吃得清些。",
+          "en": "It's tasty, but it gets a bit heavy toward the end. We've reading to do this afternoon; we were hoping for something lighter."
+        },
+        {
+          "choice": [
+            {
+              "id": "D1",
+              "zh": "记住偏好",
+              "en": "Remember how they like it",
+              "effect": "ch2_D1",
+              "then": [
+                {
+                  "who": "chef",
+                  "zh": "下次替你们做清淡些。",
+                  "en": "Next time I'll make yours lighter."
+                },
+                {
+                  "who": "student",
+                  "zh": "好。下回来，我就问你记不记得我们这一桌。",
+                  "en": "Good. Next time we come, I'll ask whether you remember our table."
+                }
+              ]
+            },
+            {
+              "id": "D2",
+              "zh": "认定挑剔",
+              "en": "Decide they're just fussy",
+              "effect": "ch2_D2",
+              "then": [
+                {
+                  "who": "student",
+                  "zh": "我们只是在说这一桌的口味。掌柜若不愿听，也不必再谈。",
+                  "en": "We were only saying how this table likes its food. If the boss doesn't want to hear it, there's no need to say more."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "ch2_done": {
+      "when": "Chapter 2, after the students' table pays; the waiter is hired when the scene ends.",
+      "lines": [
+        {
+          "who": "",
+          "zh": "菜端上桌，原本争论文章的四人一齐看了过来。厨师说若觉得淡，可以再告诉他。",
+          "en": "When the food reached the table, the four, who had been arguing over the essay, all turned to look. The chef said that if it was too bland, they should tell him."
+        },
+        {
+          "who": "",
+          "zh": "最年轻的学生先舀起一只馄饨，又挑了些面，把筷子放慢了。",
+          "en": "The youngest student scooped up a wonton first, then some noodles, and his chopsticks slowed."
+        },
+        {
+          "who": "chef",
+          "zh": "不合口味？",
+          "en": "Not to your taste?"
+        },
+        {
+          "who": "student",
+          "zh": "我是在想，你方才说得没错。四个人这样分着吃，倒比各点一碗自在。",
+          "en": "I was just thinking you were right. The four of us sharing like this is more relaxed than each ordering a bowl."
+        },
+        {
+          "who": "",
+          "zh": "他们边吃边谈，待结账时，年纪稍长的学生又看了一眼门外写着{shop}的招牌。",
+          "en": "They talked as they ate. When it was time to pay, the eldest student glanced again at the {shop} sign outside the door."
+        },
+        {
+          "who": "student_a",
+          "zh": "{shop}。我们下次带同窗来，倒知道该怎么说了。",
+          "en": "{shop}. Next time we bring our classmates, we'll know what to tell them."
+        },
+        {
+          "who": "chef",
+          "zh": "你们还会来？",
+          "en": "You'll come back?"
+        },
+        {
+          "who": "student_b",
+          "zh": "饭做得好，价钱也说明白了，为什么不来？",
+          "en": "The food was good and the prices were clear. Why wouldn't we?"
+        },
+        {
+          "who": "student_c",
+          "zh": "今日认得门了，下次可不用你带路。",
+          "en": "Now we know the way here. Next time, you won't have to lead us."
+        },
+        {
+          "who": "",
+          "zh": "四人抱起书卷离开。系统亮起。",
+          "en": "The four gathered up their scrolls and left. The System lit up."
+        },
+        {
+          "who": "system",
+          "zh": "第二关任务完成：学生的认可。口碑开始在学生之间传播。预计客流增加，店主一人难以兼顾前堂与后厨。",
+          "en": "Chapter 2 quest complete: the students' approval. Word is spreading among the students. More guests are expected; one owner alone will struggle to run both the front hall and the kitchen."
+        },
+        {
+          "who": "",
+          "zh": "厨师正收拾碗，一名年轻人走进来，望了望前堂，又望向后厨。",
+          "en": "The chef was clearing the bowls when a young man walked in, looked around the hall, then toward the kitchen."
+        },
+        {
+          "who": "applicant",
+          "zh": "方才那几位学生，是在这里吃的？我听见他们说以后还要带人来。我原先在别家店里做过前堂；你若招人，可以先试我一天。",
+          "en": "Those students just now, did they eat here? I heard them say they'd bring others. I used to work out front at another place. If you're hiring, try me for a day."
+        },
+        {
+          "who": "chef",
+          "zh": "你会做什么？",
+          "en": "What can you do?"
+        },
+        {
+          "who": "applicant",
+          "zh": "迎客、记单、传菜、收桌。你在灶前忙，我先问客人有几位、赶不赶时间、想吃什么。",
+          "en": "Greet guests, take orders, carry dishes, clear tables. While you're busy at the stove, I'll ask guests how many they are, whether they're in a hurry, and what they'd like."
+        },
+        {
+          "who": "chef",
+          "zh": "工钱怎么算？",
+          "en": "And your wages?"
+        },
+        {
+          "who": "applicant",
+          "zh": "先照每月三百文说定。往后多管采购和荐菜，再谈加钱。",
+          "en": "Let's say 300 wen a month to start. Once I'm handling the buying and recommending dishes too, we can talk about a raise."
+        },
+        {
+          "who": "system",
+          "zh": "已解锁员工：店小二。初始工钱：每月三百文。",
+          "en": "Staff unlocked: Waiter. Starting wage: 300 wen a month."
+        },
+        {
+          "who": "",
+          "zh": "厨师看着刚才学生坐过的桌子，明白这家店已经与昨天不同。",
+          "en": "The chef looked at the table where the students had sat, and knew the shop was no longer what it had been yesterday."
+        },
+        {
+          "who": "",
+          "zh": "第一天，他只需要证明自己能做出一顿让人愿意付钱的饭；今天，已经有人打算带朋友来吃。",
+          "en": "On the first day, all he'd had to prove was that he could cook a meal people would pay for. Today, people were already planning to bring their friends."
+        },
+        {
+          "who": "",
+          "zh": "他抬头看了一眼招牌上的{shop}，这名字正在被更多人记住。",
+          "en": "He looked up at the name {shop} on the signboard. More and more people were coming to know it."
+        }
+      ]
+    },
+    "waiter_first": {
+      "when": "The waiter's first working day, the day after Chapter 2.",
+      "lines": [
+        {
+          "who": "xiaoer",
+          "zh": "靠门那桌赶时间，我先问他们点不点快菜。靠里的两位想慢慢谈，等你空些再做他们那单。",
+          "en": "The table by the door is in a hurry, so I'll ask if they want something quick. The two further in want to take their time and talk; their order can wait until you're freer."
+        },
+        {
+          "who": "chef",
+          "zh": "你怎么知道？",
+          "en": "How can you tell?"
+        },
+        {
+          "who": "xiaoer",
+          "zh": "一个人站着问多久能上菜，另两个人连书卷都摆好了。",
+          "en": "One of them stood there asking how long the food would be. The other two have already laid out their scrolls."
+        },
+        {
+          "who": "guest",
+          "zh": "我说要清淡些，怎么端来的是浓味？",
+          "en": "I asked for it mild. Why is this so strong?"
+        },
+        {
+          "who": "xiaoer",
+          "zh": "是我记单时听岔了。我去跟掌柜说。",
+          "en": "I misheard when I took the order. I'll tell the boss."
+        },
+        {
+          "who": "chef",
+          "zh": "记单要复述一遍，客人点了头再报给后厨。",
+          "en": "When you take an order, read it back. Only pass it to the kitchen once the guest nods."
+        }
+      ]
+    },
+    "waiter_l2": {
+      "when": "When the waiter is promoted to level 2 (shop Level 2, five days on the job) and his wage rises from 300 to 600 wen a month.",
+      "lines": [
+        {
+          "who": "system",
+          "zh": "店小二已能比较供应商与批量价格。升级后需提高工钱。",
+          "en": "The waiter can now compare suppliers and bulk prices. A promotion means a higher wage."
+        },
+        {
+          "who": "xiaoer",
+          "zh": "东边商贩整筐卖便宜，但底下有些菜不好。若只看单价，未必真省钱。",
+          "en": "The trader on the east side sells by the basket for less, but some of the greens at the bottom are bad. Go by the unit price alone and you don't always save."
+        },
+        {
+          "who": "xiaoer",
+          "zh": "起初说好三百文，是让我管接待与传菜。如今比价、荐菜、安排座位也由我做，还要跟你出门采购，工钱该重新议一议了。",
+          "en": "We agreed on 300 wen for greeting guests and carrying dishes. Now I also compare prices, recommend dishes and seat people, and I go to the market with you. It's time we talked about my wages again."
+        },
+        {
+          "who": "chef",
+          "zh": "你担的事多了，工钱也该涨。咱们把新职责写清楚。",
+          "en": "You're carrying more, so your pay should rise too. Let's write your new duties down clearly."
+        },
+        {
+          "who": "xiaoer",
+          "zh": "多拿一份工钱，就得替你多顾好一处。",
+          "en": "More pay means one more thing I look after for you."
+        }
+      ]
+    },
+    "waiter_l3": {
+      "when": "When the waiter is promoted to level 3 (shop Level 4, haggling learned) and Auto-check unlocks; his wage rises to 900 wen a month.",
+      "lines": [
+        {
+          "who": "system",
+          "zh": "店小二已能独立验货，可以打开‘自动验货’。",
+          "en": "The waiter can now check deliveries on his own. You can turn on \"Auto-check\"."
+        },
+        {
+          "who": "xiaoer",
+          "zh": "到货我先挑一遍，不好的另放。你要是不放心，把自动验货关了自己看也成。",
+          "en": "I'll go through each delivery first and set the bad ones aside. If you're not sure about it, turn Auto-check off and look for yourself."
+        },
+        {
+          "who": "chef",
+          "zh": "挑掉几份、还剩几份，都记在单子上。少了哪道菜的料，先告诉我。",
+          "en": "Write down how many you throw out and how many are left. If any dish runs short of ingredients, tell me first."
+        }
+      ]
+    },
+    "head_waiter": {
+      "when": "After the Great Tavern invitation, when a level-3 waiter is promoted to head waiter at 3,000 wen a month.",
+      "lines": [
+        {
+          "who": "head_waiter",
+          "zh": "当初只会问客人吃什么。如今他们进门，我还得知道今日卖得出什么、后厨来不来得及、谁该坐雅间。这每月三千文，我会做出三千文该有的本事。",
+          "en": "Back then, all I knew was to ask guests what they'd like. Now, the moment they walk in, I have to know what we can sell today, whether the kitchen can keep up, and who belongs in a private room. I'll earn every wen of those 3,000 a month."
+        }
+      ]
+    },
+    "regular_1": {
+      "when": "The business day after Chapter 1 (usually day 2, after Chapter 2): a worker from the first table comes back with two friends.",
+      "lines": [
+        {
+          "who": "worker",
+          "zh": "我说的就是这里。你们别看地方小，昨日我们三个人把碗吃得干干净净。",
+          "en": "This is the place I meant. Don't judge it by its size. Yesterday the three of us ate our bowls clean."
+        },
+        {
+          "who": "new_guest",
+          "zh": "你夸了一路。若不好吃，今日这顿可算你请。",
+          "en": "You've praised it the whole way here. If it's no good, this meal's on you."
+        },
+        {
+          "who": "chef",
+          "zh": "三位今日也赶时间吗？",
+          "en": "Are the three of you in a hurry today too?"
+        },
+        {
+          "who": "worker",
+          "zh": "今日不赶。掌柜，昨天那碗还有吗？我带他们来尝尝。",
+          "en": "Not today. Boss, can you still do what we had yesterday? I brought them to try it."
+        }
+      ]
+    },
+    "regular_1_after": {
+      "when": "After the returning worker's table has eaten.",
+      "lines": [
+        {
+          "who": "worker",
+          "zh": "这回他们自己认得路了。下次我不领，他们也会来。",
+          "en": "Now they know the way themselves. Next time they'll come even if I don't bring them."
+        }
+      ]
+    },
+    "regular_2": {
+      "when": "From Level 1-2, 2-4 business days after a woman rates her first meal well: she comes back.",
+      "lines": [
+        {
+          "who": "woman",
+          "zh": "我原想再去街口那家，走着走着却到你门前了。今日有靠窗的位置吗？",
+          "en": "I meant to go back to the place at the end of the street, but my feet brought me to your door instead. Is there a seat by the window today?"
+        },
+        {
+          "who": "xiaoer",
+          "zh": "有。今日想吃上次那道，还是换一种？",
+          "en": "There is. Would you like the same dish as last time, or something different?"
+        },
+        {
+          "who": "woman",
+          "zh": "换一道。上次我是在赶路，今日想慢慢吃。",
+          "en": "Something different. Last time I was rushing; today I want to eat slowly."
+        }
+      ]
+    },
+    "regular_2_after": {
+      "when": "After the returning woman's meal.",
+      "lines": [
+        {
+          "who": "woman",
+          "zh": "你们若总记得我是‘赶集那位’，也行。只是下回别一见我，就以为我一定赶时间。",
+          "en": "It's fine if you always think of me as \"the lady from the market\". Just don't assume I'm in a hurry every time you see me."
+        }
+      ]
+    },
+    "regular_3": {
+      "when": "2-4 business days after a child enjoyed a small portion that was just right: the child brings the family back.",
+      "lines": [
+        {
+          "who": "child",
+          "zh": "就是这儿！上次我把菜吃完的地方。",
+          "en": "This is it! The place where I ate up all my vegetables last time."
+        },
+        {
+          "who": "mother",
+          "zh": "今日能做小份吗？他嘴上说饿，眼睛却总比肚子大。",
+          "en": "Could we have a small portion today? He says he's starving, but his eyes are always bigger than his stomach."
+        },
+        {
+          "who": "chef",
+          "zh": "先点小份。若吃完还饿，再添；先不做多。",
+          "en": "Start with a small portion. If he's still hungry after, we'll add more. No point making too much up front."
+        }
+      ]
+    },
+    "regular_3_after": {
+      "when": "After the child's family has eaten.",
+      "lines": [
+        {
+          "who": "mother",
+          "zh": "这样好。孩子吃完了，锅里也不用替我们白做一份。",
+          "en": "This is better. He ate it all, and you didn't have to cook a portion for nothing."
+        }
+      ]
+    },
+    "regular_4": {
+      "when": "2-4 business days after Chapter 2: one of the students comes back with classmates.",
+      "lines": [
+        {
+          "who": "student",
+          "zh": "我说这里适合谈文章，也适合吃饭。今日先吃，文章饭后再论。",
+          "en": "I told you this place is good for talking about essays, and for eating. Today we eat first and discuss the essays afterward."
+        },
+        {
+          "who": "classmate",
+          "zh": "上回你不是说，吃到一半还在改文章？",
+          "en": "Didn't you say last time you were still revising your essay halfway through the meal?"
+        },
+        {
+          "who": "student",
+          "zh": "所以今日学聪明了。",
+          "en": "Which is why I've learned my lesson today."
+        },
+        {
+          "who": "xiaoer",
+          "zh": "上次那几样照做，还是先听听今日想吃什么？",
+          "en": "Shall we make the same as last time, or would you rather tell me what you'd like today?"
+        },
+        {
+          "who": "student",
+          "zh": "先问今日的。带他们来，是想让他们认识这家店，不是照着我们吃。",
+          "en": "Today, please. I brought them here to get to know the place, not to eat exactly what we ate."
+        }
+      ]
+    },
+    "regular_5": {
+      "when": "2-4 business days after the chef asked a complaining guest what was wrong and noted their taste: the same guest comes back.",
+      "lines": [
+        {
+          "who": "chef",
+          "zh": "今日还要上次那道？我记得你嫌那碗太淡。",
+          "en": "The same dish as last time? I remember you found that bowl too bland."
+        },
+        {
+          "who": "worker",
+          "zh": "你还记得？",
+          "en": "You remember?"
+        },
+        {
+          "who": "chef",
+          "zh": "记得。这回点之前就能说清楚。",
+          "en": "I do. This time we can get it right before you order."
+        },
+        {
+          "who": "worker",
+          "zh": "那我再吃一次。若这回对味，以后便照这个做法点。",
+          "en": "Then I'll have it again. If it's right this time, I'll order it this way from now on."
+        }
+      ]
+    },
+    "regular_5_after": {
+      "when": "After that guest's second meal, when it suits them this time.",
+      "lines": [
+        {
+          "who": "worker",
+          "zh": "你没记我的坏处，只记住了我爱吃什么。",
+          "en": "You didn't hold my complaint against me. You just remembered what I like."
+        }
+      ]
+    },
+    "portal_upgrade": {
+      "when": "Before opening on the day after reaching Level 1-3: the Time Portal upgrades for the first time.",
+      "lines": [
+        {
+          "who": "",
+          "zh": "厨师照常推门，准备去街口买菜。门框却轻轻震了一下，门缝里透出的光比平日亮，像有人在那一边点了灯。",
+          "en": "The chef pushed the door open as usual, ready to go and buy ingredients at the end of the street. But the frame gave a slight shudder, and the light through the crack was brighter than usual, as if someone had lit a lamp on the other side."
+        },
+        {
+          "who": "system",
+          "zh": "时空门第一次升级完成。从今日起，每天可以从这一边带一种食材过去，数量有限。当前可选：番茄、辣椒、土豆。",
+          "en": "First Time Portal upgrade complete. From today, you can take one kind of ingredient across from this side each day, in limited amounts. Available now: tomatoes, chilies, potatoes."
+        },
+        {
+          "who": "chef",
+          "zh": "只能带一种？",
+          "en": "Only one kind?"
+        },
+        {
+          "who": "system",
+          "zh": "一种。门每天只容得下这么多。",
+          "en": "One. That's all the door can take each day."
+        },
+        {
+          "who": "",
+          "zh": "厨师想了想，先带回一小筐番茄。小二围着筐看了半天。",
+          "en": "The chef thought it over and brought back a small basket of tomatoes first. The waiter circled the basket, staring at it for ages."
+        },
+        {
+          "who": "xiaoer",
+          "zh": "掌柜，这是什么果子？红得这样齐整。",
+          "en": "Boss, what fruit is this? They're all so evenly red."
+        },
+        {
+          "who": "chef",
+          "zh": "不是果子，是菜。今天做一道新的，你先别急着往外荐。",
+          "en": "It's not a fruit, it's a vegetable. I'm making something new today. Don't rush to recommend it to anyone just yet."
+        },
+        {
+          "who": "system",
+          "zh": "新菜已解锁：番茄炒蛋、宫保鸡丁。新菜前 20 份按‘新菜反应’判定；上架前可以先请几位客人试味。",
+          "en": "New dishes unlocked: Tomato & Egg Stir-fry, Kung Pao Chicken (simple). The first 20 servings of a new dish are judged by \"new dish reactions\". Before it goes on the menu, you can have a few guests taste it."
+        }
+      ]
+    },
+    "cola_wings": {
+      "when": "The first day the player brings cola back through the Time Portal (from Level 2).",
+      "lines": [
+        {
+          "who": "",
+          "zh": "厨师把一只深色的瓶子放在案上，拧开盖子，瓶口“嗤”地冒出一串气泡。小二吓得退了半步。",
+          "en": "The chef set a dark bottle on the counter and twisted off the cap. With a hiss, a stream of bubbles rushed up the neck. The waiter jumped back half a step."
+        },
+        {
+          "who": "xiaoer",
+          "zh": "掌柜，这水怎么自己会响？",
+          "en": "Boss, why is that water making noises all by itself?"
+        },
+        {
+          "who": "chef",
+          "zh": "是糖水，里头有气。拿它烧鸡翅，甜里带点香。",
+          "en": "It's sugar water with bubbles in it. Braise chicken wings in it and they come out sweet and fragrant."
+        },
+        {
+          "who": "xiaoer",
+          "zh": "甜的鸡？客人怕是要问半天。",
+          "en": "Sweet chicken? The guests will have plenty of questions."
+        },
+        {
+          "who": "chef",
+          "zh": "那就先请几位尝尝，别急着写上菜单。",
+          "en": "Then let's have a few of them try it first. No rush to put it on the menu."
+        },
+        {
+          "who": "system",
+          "zh": "新菜：可乐鸡翅。建议先试味。简单菜已全部解锁，获得成就：‘小摊全都会’。",
+          "en": "New dish: Cola Chicken Wings. A taste test is recommended. All simple dishes unlocked. Achievement earned: \"Street Stall Master\"."
+        }
+      ]
+    },
+    "immortal_arrive": {
+      "when": "On one of the first 1-3 business days after reaching Level 2 (and again each day until he is served well): a plainly dressed guest arrives.",
+      "lines": [
+        {
+          "who": "",
+          "zh": "升到二级后的某个营业日，店里正忙。一位衣着普通的客人独自进门，既不问价，也不问招牌菜，只挑了灶台附近的位置坐下。",
+          "en": "One busy day after the shop reached Level 2, a plainly dressed guest came in alone. He didn't ask about prices or the house specialties; he just picked a seat near the stove and sat down."
+        },
+        {
+          "who": "xiaoer",
+          "zh": "客官想吃什么？今日人多，可能要稍等。",
+          "en": "What would you like, sir? We're busy today, so there may be a short wait."
+        },
+        {
+          "who": "guest",
+          "zh": "掌柜亲手做一道便好。我不赶时间。",
+          "en": "Just one dish, made by the boss himself. I'm in no hurry."
+        },
+        {
+          "who": "system",
+          "zh": "特殊任务：招待这位客人。由玩家亲手做出一道完美的菜（高等菜不错以上）。",
+          "en": "Special quest: serve this guest. Cook one Perfect dish by hand (for an advanced dish, Good or better)."
+        }
+      ]
+    },
+    "immortal_pass": {
+      "when": "When the plainly dressed guest has been served a dish made by hand that meets the quest.",
+      "lines": [
+        {
+          "who": "",
+          "zh": "厨师做菜时，那人一直看着灶火。菜端上来，他吃得很慢，最后把碗放下。",
+          "en": "All the while the chef cooked, the man watched the stove fire. When the dish came, he ate very slowly, and at last set down his bowl."
+        },
+        {
+          "who": "guest",
+          "zh": "手上有功夫，眼里也看得见客人。只是等这间店坐满人，你一个人守着灶，未必忙得过来。",
+          "en": "Skilled hands, and eyes that see your guests. But once this place fills up, you alone at the stove may not keep up."
+        },
+        {
+          "who": "",
+          "zh": "他伸指在桌沿轻轻敲了一下。厨师听见灶里的火响了一声，再看过去，火候似乎比刚才稳了许多。",
+          "en": "He tapped the edge of the table lightly with one finger. The chef heard the fire in the stove give a crackle, and when he looked over, the flame seemed far steadier than before."
+        },
+        {
+          "who": "chef",
+          "zh": "你做了什么？",
+          "en": "What did you just do?"
+        },
+        {
+          "who": "guest",
+          "zh": "人越多，火越旺。这点法子借你用，能不能顾好一屋子的饭，仍看你自己。",
+          "en": "The more guests, the hotter the fire. I'll lend you this little trick, but whether you can feed a full house is still up to you."
+        },
+        {
+          "who": "",
+          "zh": "厨师再回头时，座位已经空了。桌上留着饭钱，数目分毫不差。",
+          "en": "When the chef turned back, the seat was empty. The money for the meal lay on the table, exact to the last coin."
+        },
+        {
+          "who": "system",
+          "zh": "特殊任务完成。获得永久能力：仙家密法。获得同名成就：‘仙家密法’。",
+          "en": "Special quest complete. Permanent ability gained: Immortal's Secret Art. Achievement of the same name earned: \"Immortal's Secret Art\"."
+        }
+      ]
+    },
+    "immortal_fail": {
+      "when": "When the plainly dressed guest's dish falls short; he pays and comes back the next business day.",
+      "lines": [
+        {
+          "who": "guest",
+          "zh": "手艺是有的，今日火候还差一点。我改日再来。",
+          "en": "You have the skill, but today the heat was just a little off. I'll come again another day."
+        }
+      ]
+    },
+    "runaway_start": {
+      "when": "From Level 2, the first time a guest heads for the door without paying.",
+      "lines": [
+        {
+          "who": "",
+          "zh": "一名客人吃完，把筷子一放，起身往门口走，脚步比进门时快。",
+          "en": "A guest finished eating, put down his chopsticks and got up, heading for the door faster than he'd come in."
+        },
+        {
+          "who": "system",
+          "zh": "有客人尚未结账，正往门外走。请在 5 秒内指派一名空闲的小二。",
+          "en": "A guest is heading out the door without paying. Send a free waiter within 5 seconds."
+        }
+      ]
+    },
+    "runaway_caught": {
+      "when": "When a waiter catches a guest who tried to leave without paying (the first line shows as a bubble).",
+      "lines": [
+        {
+          "who": "xiaoer",
+          "zh": "客官留步，这一桌的账还没结呢。",
+          "en": "Just a moment, sir. This table's bill hasn't been settled yet."
+        },
+        {
+          "who": "guest",
+          "zh": "……我还当已经给过了。",
+          "en": "...I thought I'd already paid."
+        },
+        {
+          "who": "",
+          "zh": "照价收钱。",
+          "en": "The bill is paid in full."
+        }
+      ]
+    },
+    "runaway_escaped": {
+      "when": "When no waiter is sent within 5 seconds and the guest gets away (the first line shows as a notice).",
+      "lines": [
+        {
+          "who": "system",
+          "zh": "客人已经走远了。本单未收到饭钱，已用食材不退。",
+          "en": "The guest is long gone. This bill went unpaid, and the ingredients used are lost."
+        },
+        {
+          "who": "xiaoer",
+          "zh": "下回再有人往门口走，我先盯着。",
+          "en": "Next time someone heads for the door, I'll keep an eye on them."
+        }
+      ]
+    },
+    "runaway_busy": {
+      "when": "When every waiter is busy and no one can go after the guest (the first line shows as a notice).",
+      "lines": [
+        {
+          "who": "system",
+          "zh": "店小二都在忙，没人能去追。",
+          "en": "All the waiters are busy. No one can go after him."
+        },
+        {
+          "who": "xiaoer",
+          "zh": "人钻进巷子里了……下回我先守着门口。",
+          "en": "He's slipped off into the alleys... Next time I'll watch the door first."
+        }
+      ]
+    },
+    "runaway_auto": {
+      "when": "After the third runaway guest is caught: from now on a free waiter gives chase by himself.",
+      "lines": [
+        {
+          "who": "system",
+          "zh": "店小二已熟悉追跑单：以后有空闲的小二会自动去追。",
+          "en": "The waiters have the hang of chasing runaways now: a free waiter will go after them automatically."
+        },
+        {
+          "who": "xiaoer",
+          "zh": "下回再有人想溜，我在门口就把他拦下。",
+          "en": "Next time someone tries to slip away, I'll stop him right at the door."
+        }
+      ]
+    },
+    "expansion_done": {
+      "when": "The day the upstairs hall and Private Room 1 open, the day after the expansion is built.",
+      "lines": [
+        {
+          "who": "system",
+          "zh": "扩建完成：二楼与雅间一已开放。",
+          "en": "Expansion complete: the upstairs hall and Private Room 1 are open."
+        },
+        {
+          "who": "xiaoer",
+          "zh": "楼上清静，名流和预约的客人可以往那边请了。",
+          "en": "It's quiet upstairs. We can show notable guests and reservations up there now."
+        }
+      ]
+    },
+    "invite": {
+      "when": "Just before closing on the day after reaching Level 5: a Great Tavern invites the shop to its contest.",
+      "lines": [
+        {
+          "who": "",
+          "zh": "打烊前，一位穿着体面的中年人进门。他没有点菜，先看了看墙上的题字，又望了望后厨排开的灶台。",
+          "en": "Just before closing, a well-dressed middle-aged man came in. He didn't order. He looked first at the calligraphy on the wall, then at the row of stoves in the kitchen."
+        },
+        {
+          "who": "envoy",
+          "zh": "掌柜，我是替一家正店的东家来的。城里七十二家正店，时常要在酒楼之间比一比菜。东家说，这回想请{shop}也来。",
+          "en": "Boss, I've come on behalf of the owner of a Great Tavern. The city's seventy-two Great Taverns often hold cooking contests among themselves. The owner says that this time he'd like {shop} to take part as well."
+        },
+        {
+          "who": "chef",
+          "zh": "我这里不是正店。",
+          "en": "Mine isn't a Great Tavern."
+        },
+        {
+          "who": "envoy",
+          "zh": "所以才叫‘请’。比得好，往后就不必再说这句话了。",
+          "en": "That's why it's an invitation. Do well, and you'll never have to say that again."
+        },
+        {
+          "who": "system",
+          "zh": "新目标：正店比拼。夺得第一，就是这段故事的结局。",
+          "en": "New goal: the Great Tavern Contest. Win first place, and this story reaches its end."
+        },
+        {
+          "who": "",
+          "zh": "说明：“七十二正店”出自《东京梦华录》卷二「酒楼」；正店比拼和排名是游戏虚构。",
+          "en": "Note: the \"seventy-two Great Taverns\" (zhengdian) come from Dreams of the Splendour of the Eastern Capital (Dongjing Meng Hua Lu), vol. 2, 'Wine Houses'. The contest and its rankings are made up for the game."
+        }
+      ]
+    },
+    "emperor_arrive": {
+      "when": "In every Great Tavern contest, when the special guest (the Emperor in plain clothes) walks in.",
+      "lines": [
+        {
+          "who": "system",
+          "zh": "特殊顾客到店。",
+          "en": "A special guest has arrived."
+        },
+        {
+          "who": "xiaoer",
+          "zh": "那位客官只问做法和火候，别的一句不多说。",
+          "en": "That gentleman only asks how the dishes are made and about the heat. Not a word more than that."
+        }
+      ]
+    },
+    "emperor_good": {
+      "when": "When the special guest is served a steady Good dish (an auto-cooked advanced dish, say).",
+      "lines": [
+        {
+          "who": "guest",
+          "zh": "做得稳当。这样的店，城里多几家才好。",
+          "en": "Steady work. The city could use a few more places like this."
+        },
+        {
+          "who": "",
+          "zh": "结账离开。",
+          "en": "He paid and left."
+        }
+      ]
+    },
+    "emperor_best": {
+      "when": "When the special guest is served the best dish, made by hand (Divine).",
+      "lines": [
+        {
+          "who": "",
+          "zh": "客人放下筷子，许久没有说话。随行的人低声说了句什么，他摆了摆手。",
+          "en": "The guest set down his chopsticks and said nothing for a long while. His attendant murmured something; he waved it away."
+        },
+        {
+          "who": "guest",
+          "zh": "不必声张，我只是出来走走。今日这一顿，吃得很合意。",
+          "en": "No need to make a fuss. I'm only out for a stroll. Today's meal was very much to my liking."
+        }
+      ]
+    },
+    "contest_reveal": {
+      "when": "At the contest results: the special guest's identity is revealed.",
+      "lines": [
+        {
+          "who": "system",
+          "zh": "比拼结算。方才那位特殊顾客，是当今官家微服出行。",
+          "en": "Contest results. The special guest earlier was His Majesty the Emperor, out in plain clothes."
+        }
+      ]
+    },
+    "contest_reveal_praise": {
+      "when": "Right after the reveal, if the player served the Emperor a Divine dish made by hand.",
+      "lines": [
+        {
+          "who": "system",
+          "zh": "官家临走留话：‘这一味，宫里也难得。’",
+          "en": "Before he left, His Majesty said: 'Even the palace rarely tastes anything like this.'"
+        }
+      ]
+    },
+    "contest_rush": {
+      "when": "During the contest, when two groups arrive at once (the first line shows as a notice).",
+      "lines": [
+        {
+          "who": "system",
+          "zh": "一下来了两组客人，注意排座和多人点单。",
+          "en": "Two groups have arrived at once. Mind the seating and the group orders."
+        }
+      ]
+    },
+    "contest_taste": {
+      "when": "During the contest, when a table asks to switch to mild dishes, shared (the game adds the choice).",
+      "lines": [
+        {
+          "who": "system",
+          "zh": "这桌要改成清淡、分着吃。请确认，或交给小二推荐。",
+          "en": "This table wants to switch to mild dishes, shared. Confirm it, or leave it to the waiter to suggest."
+        }
+      ]
+    },
+    "contest_win": {
+      "when": "When the player wins first place in the Great Tavern Contest.",
+      "lines": [
+        {
+          "who": "system",
+          "zh": "正店比拼第一。达成成就：‘七十二正店之首’，解锁冠军招牌。",
+          "en": "First place in the Great Tavern Contest. Achievement earned: \"First of the Seventy-Two Great Taverns\". Champion's signboard unlocked."
+        }
+      ]
+    },
+    "contest_lose": {
+      "when": "When the player does not win the contest; the line gives the player's place.",
+      "lines": [
+        {
+          "who": "system",
+          "zh": "本局排名第{rank}。备好人手和库存，可以再次挑战。",
+          "en": "You came in at number {rank} this round. Get your staff and stock ready, and you can challenge again."
+        }
+      ]
+    },
+    "ending": {
+      "when": "The morning after winning the contest: the end of the main story, after which free play continues.",
+      "lines": [
+        {
+          "who": "",
+          "zh": "结算后的第二天清早，正店管事带着两个伙计，把一块新匾抬到门口。",
+          "en": "Early on the morning after the results, a steward from the Great Taverns came with two helpers, carrying a new plaque to the door."
+        },
+        {
+          "who": "steward",
+          "zh": "七十二家正店，今年排在头一个的，是{shop}。这块匾是各家一起送的，挂上吧。",
+          "en": "Of all seventy-two Great Taverns, first this year is {shop}. This plaque is a gift from every one of them. Hang it up."
+        },
+        {
+          "who": "xiaoer",
+          "zh": "掌柜，匾挂正了。桥上的人都往这边看呢。",
+          "en": "Boss, the plaque's hanging straight. Everyone on the bridge is looking this way."
+        },
+        {
+          "who": "",
+          "zh": "熟客陆续进门：当初那三位工人、带着同窗的学生、牵着孩子的妇人。",
+          "en": "Regulars came in one after another: the three workers from the very first day, the students with their classmates, the woman leading her child by the hand."
+        },
+        {
+          "who": "worker",
+          "zh": "我早说过这里好吃，如今全城都知道了。",
+          "en": "I always said the food here was good. Now the whole city knows it."
+        },
+        {
+          "who": "",
+          "zh": "厨师走进后厨，看了一眼那扇门。门那边还是纸箱和缺漆的柜台，门这边已经坐满了人。",
+          "en": "The chef walked into the kitchen and glanced at the door. On the far side were still the cardboard boxes and the counter with its missing patch of paint. On this side, every seat was taken."
+        },
+        {
+          "who": "system",
+          "zh": "主线完成：七十二正店之首。店铺可以继续经营，名流家宴、熟客回访和时空门照常。",
+          "en": "Main story complete: First of the Seventy-Two Great Taverns. You can keep running the shop; notables' banquets, returning regulars and the Time Portal all carry on as usual."
+        }
+      ]
+    }
+  },
+  "barks": {
+    "worker": {
+      "arrive": [
+        {
+          "zh": "掌柜，下午还得回去做工。有什么热的、快些的？",
+          "en": "Boss, we've got to get back to work this afternoon. Anything hot and quick?"
+        },
+        {
+          "zh": "你先说多少钱，我们再点。干了一上午活，谁都饿了。",
+          "en": "Tell us the price first, then we'll order. We've worked all morning and we're all starving."
+        },
+        {
+          "zh": "今日还有位置吗？我们几个吃完就走。",
+          "en": "Got room today? We'll eat and be on our way."
+        },
+        {
+          "zh": "来份能吃饱的。若要等得久，先告诉我。",
+          "en": "Something filling. If it'll be a long wait, tell me first."
+        }
+      ],
+      "good": [
+        {
+          "zh": "这汤下肚，人都缓过来了。明日若还在这附近做工，我们再来。",
+          "en": "That broth brought me right back to life. If we're working around here tomorrow, we'll be back."
+        },
+        {
+          "zh": "我原想随便垫一口，倒是把碗吃得干干净净。",
+          "en": "I only meant to grab a bite, and I've wiped the bowl clean."
+        },
+        {
+          "zh": "这顿吃得踏实。下回路过，我还进来。",
+          "en": "That was a proper meal. Next time I'm passing, I'm coming in."
+        }
+      ],
+      "normal": [
+        {
+          "zh": "热是热的，就是没什么滋味。掌柜，下回做给我们吃，味道可以重一点。",
+          "en": "It's hot, all right, but it doesn't taste of much. Boss, next time you cook for us, you can make it stronger."
+        }
+      ],
+      "bad": [
+        {
+          "zh": "这个味道不行。",
+          "en": "This doesn't taste right."
+        },
+        {
+          "zh": "这个味道不行。你若有别的做法，下回我再试。",
+          "en": "This doesn't taste right. If you've got another way of making it, I'll try it next time."
+        }
+      ],
+      "late": [
+        {
+          "zh": "饭不错，可我们等得久了。下午若赶工，怕是不敢点这道。",
+          "en": "The food's fine, but we waited a long time. If we're rushing back to work, I wouldn't risk ordering this."
+        },
+        {
+          "zh": "掌柜，我们下午还有活。能不能先上做好的？",
+          "en": "Boss, we've got work this afternoon. Can you bring out whatever's ready first?"
+        }
+      ],
+      "portion_short": [
+        {
+          "zh": "这碗我两口就见底了。我们做力气活，能不能添些面？加钱也得先说清楚。",
+          "en": "Two mouthfuls and I'm at the bottom of the bowl. We do heavy work. Could we get more noodles? Tell us the extra cost first, mind."
+        },
+        {
+          "zh": "味道是好，就是我这肚子还没填满。",
+          "en": "Tastes great, but my belly's not full yet."
+        }
+      ],
+      "portion_ok": [
+        {
+          "zh": "这个分量正好。吃饱了，还有力气接着干活。",
+          "en": "Just the right amount. I'm full, and I've still got the strength to get back to work."
+        },
+        {
+          "zh": "够了够了，待会儿还得走路，吃太撑也不成。",
+          "en": "That's plenty, plenty. I've got walking to do later; can't be too stuffed."
+        }
+      ],
+      "regular": [
+        {
+          "zh": "就是这里。昨日我跟你们说的那碗饭，今日可还有？",
+          "en": "This is the place. Is that meal I told you about yesterday still on today?"
+        },
+        {
+          "zh": "上回吃的那样还不错，今日有别的可荐？",
+          "en": "What I had last time was good. Anything else you'd suggest today?"
+        },
+        {
+          "zh": "我家那小子最爱听我说河边的船。等他大些，我带他来，让他自己看看。",
+          "en": "My boy loves hearing me talk about the boats on the river. When he's bigger, I'll bring him here so he can see for himself."
+        }
+      ],
+      "leave": [
+        {
+          "zh": "再给我包一个饼带走吧。不是我没吃饱，是想带回去给还在干活的那个。",
+          "en": "Wrap me a flatbread to go, would you? Not that I'm still hungry. It's for the one still at work."
+        },
+        {
+          "zh": "{shop}，我记住了。下回带人来，至少知道怎么指路。",
+          "en": "{shop}, I'll remember that. Next time I bring people, at least I'll know how to give directions."
+        },
+        {
+          "zh": "钱放桌上了。明日若在这边做工，再来瞧瞧。",
+          "en": "Money's on the table. If we're working this way tomorrow, we'll drop by again."
+        }
+      ],
+      "flavor": [
+        {
+          "zh": "不急这一小会儿，灶上别为了赶我们弄糊了。",
+          "en": "No rush. Don't go burning anything on our account."
+        }
+      ]
+    },
+    "family": {
+      "arrive": [
+        {
+          "zh": "我刚从集上回来，想坐下好好吃一顿。有什么不用等太久的？",
+          "en": "I've just come back from the market and want to sit down to a proper meal. Anything that won't take too long?"
+        },
+        {
+          "zh": "给我来一份热的。孩子那份少放些调味，价钱先说清楚。",
+          "en": "Something hot for me, please. Go easy on the seasoning in the child's, and tell me the price first."
+        },
+        {
+          "zh": "我们想分着吃两样菜。能不能先告诉我们各是什么味道？",
+          "en": "We'd like to share two dishes. Could you tell us first what each one tastes like?"
+        },
+        {
+          "zh": "今日想换个口味。有什么新做的？",
+          "en": "I fancy something different today. Anything new?"
+        },
+        {
+          "zh": "这道若等得久，我先点别的。",
+          "en": "If this one takes long, I'll order something else first."
+        },
+        {
+          "zh": "我们坐边上就好，他看着灶台，兴许能安静些。",
+          "en": "We'll sit at the side. If he can watch the stove, he might keep quiet."
+        }
+      ],
+      "good": [
+        {
+          "zh": "菜洗得干净，汤也清爽。我下回赶集，知道该在哪儿歇脚了。",
+          "en": "The greens were washed clean and the broth was light. Next market day, I know where to rest my feet."
+        },
+        {
+          "zh": "你记得给孩子挑软和的菜，我很领情。下回我们还来。",
+          "en": "You remembered to pick something soft for the child. I appreciate that. We'll be back."
+        },
+        {
+          "zh": "这做法合我口味。下回我就照这个点。",
+          "en": "This is just how I like it. I'll order it this way next time."
+        }
+      ],
+      "normal": [
+        {
+          "zh": "这碗我吃着还行，孩子却嫌咸。下回两份还是分开做吧。",
+          "en": "Mine was fine, but the child found it too salty. Next time, better make the two separately."
+        },
+        {
+          "zh": "孩子吃不下这么多。下回点个小份，就不必剩在碗里了。",
+          "en": "That's too much for the child. Next time we'll order a small portion, so none gets left in the bowl."
+        }
+      ],
+      "bad": [
+        {
+          "zh": "我吃着太重了些。若能做清淡一点，我愿意再尝。",
+          "en": "It was a bit heavy for me. If you can make it milder, I'll gladly try it again."
+        }
+      ],
+      "late": [
+        {
+          "zh": "大人等等无妨，孩子饿了可坐不住。若要等这么久，点菜时告诉我一声。",
+          "en": "Grown-ups can wait, but a hungry child can't sit still. If it's going to take this long, tell me when I order."
+        }
+      ],
+      "portion_short": [
+        {
+          "zh": "我这一上午走了好些路，光这一碗还不够。能再添一张饼吗？",
+          "en": "I've walked a long way this morning, and one bowl isn't enough. Could I have a flatbread as well?"
+        },
+        {
+          "zh": "再添一个小份吧，这一份比我想的少。",
+          "en": "Add a small portion, please. This was less than I expected."
+        }
+      ],
+      "regular": [
+        {
+          "zh": "我不是每回来都带着家里人。今日这顿，是我忙完以后留给自己的。",
+          "en": "I don't always bring the family. Today's meal is just for me, now my work's done."
+        }
+      ],
+      "leave": [
+        {
+          "zh": "{shop}，这回我能把地方告诉邻居了。",
+          "en": "{shop}. Now I can tell the neighbors where to find it."
+        },
+        {
+          "zh": "我记下这家店了，往后路过可以来坐坐。",
+          "en": "I'll remember this place. I can stop in whenever I'm passing."
+        },
+        {
+          "zh": "慢些跑，先让掌柜把碗收了。",
+          "en": "Don't run! Let the boss clear the bowls first."
+        }
+      ]
+    },
+    "child": {
+      "arrive": [
+        {
+          "zh": "我不要那么大一碗……可我想尝一口你锅里那个香的。",
+          "en": "I don't want such a big bowl... but I want a taste of that yummy thing in your pot."
+        },
+        {
+          "zh": "这个香。它吃起来也和闻起来一样吗？",
+          "en": "This smells good. Does it taste the way it smells?"
+        }
+      ],
+      "good": [
+        {
+          "zh": "娘，我把菜也吃掉了。你别告诉外祖母我平日不吃。",
+          "en": "Mama, I ate my vegetables too. Don't tell Grandma I usually don't."
+        },
+        {
+          "zh": "我还能吃一口吗？就一口。",
+          "en": "Can I have one more bite? Just one."
+        }
+      ],
+      "normal": [
+        {
+          "zh": "我以为我能吃完的……",
+          "en": "I thought I could finish it..."
+        }
+      ],
+      "bad": [
+        {
+          "zh": "这个味道我不喜欢。我能把剩下的给娘吗？",
+          "en": "I don't like how this tastes. Can I give the rest to Mama?"
+        },
+        {
+          "zh": "我不喜欢这个。下次能换一种吗？",
+          "en": "I don't like this. Can I have something else next time?"
+        }
+      ],
+      "leave": [
+        {
+          "zh": "我能不能自己把碗送回去？我今日一滴汤都没洒。",
+          "en": "Can I take my bowl back myself? I didn't spill a single drop today."
+        }
+      ],
+      "flavor": [
+        {
+          "zh": "你扯面的时候，它怎么没有断？我回家扯一下，是不是也能做饭？",
+          "en": "When you pull the noodles, why don't they break? If I pull some at home, can I cook too?"
+        }
+      ]
+    },
+    "student": {
+      "arrive": [
+        {
+          "zh": "我们想找个能坐下谈话的地方。菜不必铺张，四个人分着吃就好。",
+          "en": "We're looking for somewhere to sit and talk. Nothing fancy; the four of us will share."
+        },
+        {
+          "zh": "若每人各点一份，怕是超了今日的打算。有没有适合合点的？",
+          "en": "If we each order a dish, we'll go over what we planned to spend. Anything good for sharing?"
+        },
+        {
+          "zh": "昨日同窗说你家的饭做得实在。他只说了这一句，没说到底好在哪儿。",
+          "en": "A classmate said yesterday that your food is honest and filling. That's all he said; he never said what was good about it."
+        },
+        {
+          "zh": "午后还要读书，今日想吃得清些。别让我们回去只记得满嘴油味。",
+          "en": "We've reading to do this afternoon, so something light today. Don't send us back with nothing but grease on our tongues."
+        },
+        {
+          "zh": "找个能说话的地方坐坐，也吃点东西。",
+          "en": "We'd like somewhere to sit and talk, and a bite to eat."
+        },
+        {
+          "zh": "我们几个人分着吃，掌柜替我们算算点多少合适。",
+          "en": "We'll share. Boss, could you work out how much we should order?"
+        }
+      ],
+      "good": [
+        {
+          "zh": "我本来在想文章里那句话该怎么改。吃到一半，才发现自己已经把整碗吃完了。",
+          "en": "I was busy thinking how to fix a line in my essay, and before I knew it, the whole bowl was gone."
+        },
+        {
+          "zh": "四个人都吃到了想吃的，价钱也事先讲明白。这桌点得好。",
+          "en": "All four of us got what we wanted, and the prices were clear up front. We ordered well."
+        },
+        {
+          "zh": "下回我带两位同窗来。他们若再说我只会夸书，不会挑饭馆，我就带他们来这里。",
+          "en": "Next time I'll bring two classmates. If they say again that I can praise books but can't pick a place to eat, I'll bring them here."
+        },
+        {
+          "zh": "原本只想坐一会儿，倒被这顿饭留住了。",
+          "en": "We only meant to sit a while, but the meal kept us here."
+        },
+        {
+          "zh": "下回同窗问起，我会记得荐这里。",
+          "en": "Next time a classmate asks, I'll remember to recommend this place."
+        }
+      ],
+      "normal": [
+        {
+          "zh": "味道并非不好，只是太重了。若我一个人来吃，或许会点清些的做法。",
+          "en": "It isn't bad, just too heavy. If I came on my own, I might order it lighter."
+        }
+      ],
+      "bad": [
+        {
+          "zh": "这道菜贵了些，分着吃又不够。下回请先问问我们有几个人。",
+          "en": "This dish was a bit pricey, and not enough to share. Next time, please ask how many of us there are first."
+        },
+        {
+          "zh": "这次不如上次。可是换了做法？",
+          "en": "Not as good as last time. Did you change the recipe?"
+        }
+      ],
+      "late": [
+        {
+          "zh": "文章都谈完一篇了。我们的菜可是忘了？",
+          "en": "We've finished discussing a whole essay. Has our order been forgotten?"
+        }
+      ],
+      "portion_short": [
+        {
+          "zh": "这份分成四人，每人只能尝几口。再添一盘吧，价钱照算。",
+          "en": "Split four ways, this is only a few bites each. Add another plate, please; charge us as usual."
+        },
+        {
+          "zh": "再添一份吧。我们刚才把人数算得太保守了。",
+          "en": "One more, please. We were too careful when we did our sums just now."
+        }
+      ],
+      "portion_ok": [
+        {
+          "zh": "原以为点少了，吃完倒刚好。还能留点钱买纸。",
+          "en": "We thought we'd ordered too little, but it was just right. We've even got money left for paper."
+        }
+      ],
+      "regular": [
+        {
+          "zh": "今日终于不必边吃边背书。掌柜，照上次的做法来，再多添一份。",
+          "en": "No reciting while we eat today, at last. Boss, the same as last time, and one extra."
+        },
+        {
+          "zh": "上次吃得清爽，今日也想要差不多的。",
+          "en": "Last time it was nice and light. Something similar today, please."
+        }
+      ],
+      "leave": [
+        {
+          "zh": "书卷拿齐了没有？上回是谁把一张纸落在这儿的？",
+          "en": "Got all your scrolls? Who was it that left a page behind last time?"
+        }
+      ],
+      "flavor": [
+        {
+          "zh": "别碰那张纸！饭钱可以重付，这篇文章我可不想重写。",
+          "en": "Don't touch that paper! I can pay for the meal twice, but I'm not rewriting that essay."
+        },
+        {
+          "zh": "这店名幸好由掌柜自己定。若让我们几个商量，一个字也能争到天黑。",
+          "en": "Good thing the boss named this place himself. If we'd had to agree on it, we'd have argued over a single word till dark."
+        },
+        {
+          "zh": "我方才还以为自己吃不下。坐在这里听了一阵锅响，倒觉得心定了些。",
+          "en": "I didn't think I could eat a thing. But sitting here listening to the wok for a while, I feel calmer."
+        },
+        {
+          "zh": "菜还没来，正好把方才那句话说完。",
+          "en": "The food's not here yet. Good, I can finish what I was saying."
+        },
+        {
+          "zh": "今日人多，我们吃完便走。改日清静些再坐。",
+          "en": "It's busy today; we'll go once we've eaten. We'll stay longer when it's quieter."
+        }
+      ]
+    },
+    "xiaoer": {
+      "arrive": [
+        {
+          "zh": "几位？想快些吃，还是坐下来慢慢用？",
+          "en": "How many of you? Something quick, or would you like to take your time?"
+        },
+        {
+          "zh": "这道做得快些；那道要等一会儿，滋味也不同。",
+          "en": "This one's quicker; that one takes a while, and tastes different too."
+        }
+      ],
+      "portion_short": [
+        {
+          "zh": "几位若分着吃，这一份恐怕少了。我替各位再算算。",
+          "en": "If you're sharing, one portion may not be enough. Let me work it out for you."
+        }
+      ],
+      "bad": [
+        {
+          "zh": "我去问清楚是哪一处不合口味，再回来告诉你。",
+          "en": "I'll go and find out what wasn't to their taste, and come back to tell you."
+        }
+      ],
+      "flavor": [
+        {
+          "zh": "靠门那桌赶时间，靠窗的客人愿意慢等。",
+          "en": "The table by the door is in a hurry; the guests by the window don't mind waiting."
+        },
+        {
+          "zh": "前堂交给我。你先把灶上这几份做好。",
+          "en": "Leave the hall to me. You finish what's on the stove."
+        }
+      ]
+    },
+    "any": {
+      "arrive": [
+        {
+          "zh": "听人提过这家店，今日恰好路过。",
+          "en": "I'd heard about this place, and today I happened to be passing."
+        },
+        {
+          "zh": "我不熟悉这里的菜，掌柜说说各有什么不同。",
+          "en": "I don't know the dishes here. Boss, what's the difference between them?"
+        },
+        {
+          "zh": "同行的人口味不一，能否荐两样适合分着吃的？",
+          "en": "My companions all like different things. Could you suggest a couple of dishes to share?"
+        },
+        {
+          "zh": "价钱先说清楚便好，我再决定点不点。",
+          "en": "Just tell me the price first, and I'll decide whether to order."
+        }
+      ],
+      "good": [
+        {
+          "zh": "这一道我记住了。",
+          "en": "I'll remember this dish."
+        },
+        {
+          "zh": "菜做得好，难怪有人肯特意提起。",
+          "en": "Well cooked. No wonder people go out of their way to mention it."
+        }
+      ],
+      "bad": [
+        {
+          "zh": "今日这道不合我的口味。下次试试别的。",
+          "en": "This one wasn't to my taste today. I'll try something else next time."
+        }
+      ],
+      "leave": [
+        {
+          "zh": "有机会再来。下次也请照常待客。",
+          "en": "I'll come again when I can. Next time, just carry on as usual."
+        }
+      ],
+      "flavor": [
+        {
+          "zh": "我不赶时间，只盼端上来的时候火候正好。",
+          "en": "I'm in no hurry. I only hope it's cooked just right when it comes."
+        }
+      ]
+    }
+  },
+  "novel_reactions": {
+    "tomato": {
+      "welcome": [
+        {
+          "zh": "酸里带甜，配着饼吃正好。这是哪里的做法？",
+          "en": "Sour with a touch of sweet, perfect with flatbread. Where is this recipe from?"
+        }
+      ],
+      "confused": [
+        {
+          "zh": "这红的是什么？味道倒不坏，就是没见过。",
+          "en": "What's this red stuff? It doesn't taste bad, I've just never seen it before."
+        }
+      ],
+      "dislike": [
+        {
+          "zh": "太酸了些。我还是吃惯了的那道吧。",
+          "en": "A bit too sour. I'll stick to my usual."
+        }
+      ]
+    },
+    "chili_first": [
+      {
+        "zh": "这辣和姜、芥的辣都不一样，舌头像着了火……再给我来一口。",
+        "en": "This heat is nothing like ginger or mustard. My tongue's on fire... give me another bite."
+      }
+    ],
+    "cola": {
+      "welcome": [
+        {
+          "zh": "甜的？倒不腻，骨头边上都入了味。",
+          "en": "Sweet? It's not cloying, though, and the flavor goes right down to the bone."
+        }
+      ],
+      "confused": [
+        {
+          "zh": "这是蜜还是糖？颜色像酱，吃着又不是酱。",
+          "en": "Is this honey or sugar? It's the color of bean paste, but it doesn't taste like it."
+        }
+      ],
+      "dislike": [
+        {
+          "zh": "肉怎么能做成甜的……我还是要咸口的。",
+          "en": "How can anyone make meat sweet... I'll stick to savory, thanks."
+        }
+      ]
+    }
+  }
+}

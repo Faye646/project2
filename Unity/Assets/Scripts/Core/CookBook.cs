@@ -30,6 +30,18 @@ namespace BianHe.Core
             return true;
         }
 
+        public IReadOnlyDictionary<string, int> Counts => counts;
+        public IEnumerable<string> AutoDishes => auto;
+
+        /// <summary>A saved game's counts and the dishes on 自动做菜.</summary>
+        public void Restore(IDictionary<string, int> c, IEnumerable<string> a)
+        {
+            counts.Clear();
+            auto.Clear();
+            if (c != null) foreach (var kv in c) counts[kv.Key] = kv.Value;
+            if (a != null) foreach (var id in a) auto.Add(id);
+        }
+
         /// <summary>The player can switch auto-cook off (and back on) per dish in the recipe page.</summary>
         public void SetAuto(Recipe r, bool on)
         {

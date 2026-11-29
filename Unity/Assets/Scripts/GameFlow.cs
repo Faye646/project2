@@ -52,6 +52,16 @@ namespace BianHe
         PortalScreen portal;
         RectTransform portalButton;
         GameObject portalDot;
+        // the story (《剧情与对话》), the 伙计 page, the 正店比拼's boards, and their HUD buttons
+        DialogueScreen dialogue;
+        StoryDirector story;
+        StaffScreen staffScreen;
+        ContestScreen contestScreen;
+        RecipeBook recipeBook;
+        MapScreen map;
+        RectTransform staffButton, contestButton, champion;
+        GameObject staffDot;
+        bool contestBoardShown, gameEntered;
         Text titleText, statusText, noticeText;
         float noticeUntil;
         Text dayText;
@@ -91,6 +101,14 @@ namespace BianHe
             bool gameDemo = System.Array.IndexOf(args, "-gamedemo") >= 0;
             bool stageDemo = System.Array.IndexOf(args, "-stagedemo") >= 0;
             session = new GameSession(firstDay || gameDemo || stageDemo ? FirstDaySeed() : null);
+            // the story plays in ordinary play; the screenshot and demo runs go as they always went (-nostory: off in play too)
+            string[] scriptedRuns = { "-shots", "-shopshot", "-buyshots", "-stoveshots", "-marketshots", "-portalshots", "-autoshots", "-uishots",
+                                      "-video", "-hallvideo", "-firstday", "-gamedemo", "-stagedemo", "-showshop", "-wok", "-nostory" };
+            bool storyRun = System.Array.IndexOf(args, "-storyshots") >= 0;
+            bool storyOn = !scriptedRuns.Any(a => System.Array.IndexOf(args, a) >= 0) || storyRun;
+            if (storyRun) SaveGame.Disabled = true;   // the test run plays a new game and saves nothing over the player's
+            if (!storyOn || storyRun) Application.runInBackground = true;   // the screenshot and demo runs go on behind other windows
+            session.Scripted = !storyOn;
             // -plaintoon: plain 三渲二, the watercolor off (WatercolorLit's _PlainToon)
             Shader.SetGlobalFloat(PlainToonId, System.Array.IndexOf(args, "-plaintoon") >= 0 ? 1f : 0f);
             if (Arg("-stage") is { } stageId)
@@ -104,9 +122,13 @@ namespace BianHe
                 else Debug.LogError($"GameFlow: no stage '{stageId}'");
             }
             if (int.TryParse(Arg("-own"), out int own)) session.Premises.Grant(own, session.Day.Day);
+            if (Arg("-stage") is { } st0 && st0 != "1_1") session.SkipChapters();   // started further on: 第一关、第二关 behind
             session.OpenPortalIfDue();   // started at 一级③ or later: the 时空门's first upgrade is behind
             if (int.TryParse(Arg("-cash"), out int cash)) session.Cash = cash * 100;
             session.OpenStoves();   // the stove blocks of the stage started at
+            // ordinary play picks up the saved game (if there is one; -newgame starts afresh)
+            if (storyOn && System.Array.IndexOf(args, "-newgame") >= 0) SaveGame.Delete();
+            if (storyOn && !storyRun && Arg("-stage") == null && SaveGame.Read() is { } saved) saved.Into(session);
             if (shops == null || shops.Length == 0) shops = new[] { level };
 
             guests = new GameObject("Guests").AddComponent<GuestViews>();
@@ -118,6 +140,30 @@ namespace BianHe
             session.Service.Notice += Notice;
             session.Service.Paid += OnPaid;
 
+            dialogue = new GameObject("Dialogue").AddComponent<DialogueScreen>();
+            story = new GameObject("Story").AddComponent<StoryDirector>();
+            dialogue.Build(s => story.Fill(s));
+            story.On = storyOn;
+            story.Setup(session, dialogue, Notice, (t, line, secs) => guests.Say(t, line, secs));
+            story.Ready = () => !building;
+            story.MarketOpen = () => market.IsOpen;
+            staffScreen = new GameObject("Staff").AddComponent<StaffScreen>();
+            staffScreen.Build(session);
+            staffScreen.Upgraded += w => story.WaiterUp(w);
+            contestScreen = new GameObject("Contest").AddComponent<ContestScreen>();
+            contestScreen.Build(session);
+            story.contest = contestScreen;
+            recipeBook = new GameObject("RecipeBook").AddComponent<RecipeBook>();
+            recipeBook.Build(session);
+            map = new GameObject("Map").AddComponent<MapScreen>();
+            map.Build(session);
+            map.Picked += id =>
+            {
+                if (id is not ("market" or "dock") || session.Day.Phase != DayPhase.BeforeOpening) return;
+                map.Close();
+                StartCoroutine(OpenMarket());
+            };
+
             cooking = new GameObject("Cooking").AddComponent<CookingScreen>();
             cooking.Build(session, cookSet);
             cooking.Closed += OnCookingClosed;
@@ -127,9 +173,10 @@ namespace BianHe
             ApplyStage();
             BuildHud();
             // the start screen (进入游戏) in play and in the stage demo; the other runs start straight in
-            string[] straightIn = { "-shots", "-shopshot", "-buyshots", "-stoveshots", "-marketshots", "-portalshots", "-autoshots", "-video",
+            string[] straightIn = { "-shots", "-shopshot", "-buyshots", "-stoveshots", "-marketshots", "-portalshots", "-autoshots", "-uishots", "-storyshots", "-video",
                                     "-hallvideo", "-firstday", "-gamedemo", "-showshop", "-wok" };
             if (!straightIn.Any(a => System.Array.IndexOf(args, a) >= 0)) BuildStartScreen();
+            else EnterGame();
 
             if (Arg("-record") is { } recordDir) StartCoroutine(RecordFrames(recordDir));
             if (Arg("-shots") is { } shots) StartCoroutine(TakeShots(shots));
@@ -138,6 +185,8 @@ namespace BianHe
             if (Arg("-stoveshots") is { } stoveShots) StartCoroutine(StoveShots(stoveShots));
             if (Arg("-marketshots") is { } marketShots) StartCoroutine(MarketShots(marketShots));
             if (Arg("-portalshots") is { } portalShots) StartCoroutine(PortalShots(portalShots));
+            if (Arg("-uishots") is { } uiShots) StartCoroutine(UiShots(uiShots));
+            if (Arg("-storyshots") is { } storyShots) StartCoroutine(PlayStoryShots(storyShots));
             if (Arg("-autoshots") is { } autoShots) StartCoroutine(AutoShots(autoShots));
             if (System.Array.IndexOf(args, "-hallvideo") >= 0) StartCoroutine(PlayHallVideo());   // stocks its own storeroom
             // the screenshot and video runs cook straight away: a storeroom with enough of everything (the first day's: a
@@ -304,7 +353,7 @@ namespace BianHe
             marketButton.pivot = new Vector2(1, 1);
             marketButton.anchoredPosition = new Vector2(-32, -244);
             marketButton.sizeDelta = new Vector2(200, 96);
-            UIKit.Button(marketButton, Loc.T("采购"), 40, UIKit.Paper, UIKit.Ink, () => { if (!building) market.Open(); });
+            UIKit.Button(marketButton, Loc.T("采购"), 40, UIKit.Paper, UIKit.Ink, () => { if (!building) StartCoroutine(OpenMarket()); });
             var mdot = UIKit.Img(marketButton, "Dot", UIKit.Circle, UIKit.Fire, new Vector2(1, 1), new Vector2(1, 1));
             mdot.rectTransform.sizeDelta = new Vector2(30, 30);
             mdot.rectTransform.anchoredPosition = new Vector2(-10, -10);
@@ -320,6 +369,34 @@ namespace BianHe
             pdot.rectTransform.sizeDelta = new Vector2(30, 30);
             pdot.rectTransform.anchoredPosition = new Vector2(-10, -10);
             portalDot = pdot.gameObject;
+
+            // 冠军招牌: once the 正店比拼 is won, a plaque under the money
+            champion = UIKit.Place(root, "Champion", 32, 250, 330, 0);
+            champion.gameObject.SetActive(false);
+
+            // 伙计, under the money: the 店小二 (a dot on it while one can go up a level, or be taken on)
+            staffButton = UIKit.Place(root, "Staff", 32, 262, 200, 96);
+            UIKit.Button(staffButton, Loc.T("伙计"), 40, UIKit.Paper, UIKit.Ink, () => { if (!building) staffScreen.Open(); });
+            var sdot = UIKit.Img(staffButton, "Dot", UIKit.Circle, UIKit.Fire, new Vector2(1, 1), new Vector2(1, 1));
+            sdot.rectTransform.sizeDelta = new Vector2(30, 30);
+            sdot.rectTransform.anchoredPosition = new Vector2(-10, -10);
+            staffDot = sdot.gameObject;
+
+            // 菜谱, under 伙计: every dish, its card, the achievements
+            var book = UIKit.Place(root, "Book", 32, 370, 200, 96);
+            UIKit.Button(book, Loc.T("菜谱"), 40, UIKit.Paper, UIKit.Ink, () => { if (!building) recipeBook.Open(); });
+
+            // 地图, under 菜谱: 《清明上河图》 as the scroll map
+            var mapButton = UIKit.Place(root, "MapButton", 32, 478, 200, 96);
+            UIKit.Button(mapButton, Loc.T("地图"), 40, UIKit.Paper, UIKit.Ink, () => { if (!building) map.Open(); });
+
+            // 开始比拼, beside 开门营业 the mornings after the invitation
+            contestButton = UIKit.Rect(root, "Contest", new Vector2(0.5f, 1), new Vector2(0.5f, 1));
+            contestButton.pivot = new Vector2(0, 1);
+            contestButton.anchoredPosition = new Vector2(450, -28);
+            contestButton.sizeDelta = new Vector2(260, 96);
+            UIKit.Button(contestButton, Loc.T("开始比拼"), 38, UIKit.Fire, Color.white, OnContestButton);
+            contestButton.gameObject.SetActive(false);
 
             var hint = UIKit.Rect(root, "Hint", new Vector2(0.5f, 0), new Vector2(0.5f, 0));
             hint.pivot = new Vector2(0.5f, 0);
@@ -376,7 +453,79 @@ namespace BianHe
                 if (opened.Count > 0) news.Add(Loc.T("新菜：") + Loc.List(opened));
             }
             if (session.Pantry.MainCount == 0) news.Add(Loc.T("库存空了，先点「采购」"));
+            var waiter = session.Staff.Waiters.FirstOrDefault(w => w.StartDay == session.Day.Day);
+            if (waiter != null) news.Add(Loc.F("{0}今天起上工", waiter.Name));
             if (news.Count > 0) Notice(string.Join(Loc.T("；"), news));
+            story.Morning();
+            contestBoardShown = false;
+            session.Save();
+        }
+
+        bool championShown;
+
+        /// <summary>The 冠军招牌 (《玩法与数值》10: hung after the 比拼 is won, for good): a gilt plaque under the money, the
+        /// HUD's buttons down the left moved below it.</summary>
+        void ShowChampion(bool on)
+        {
+            if (on == championShown) return;
+            championShown = on;
+            if (on && champion.childCount == 0)
+            {
+                champion.sizeDelta = new Vector2(330, 64);
+                UIKit.Panel(champion, UIKit.Hex("#f3d9a6"));
+                var o = champion.gameObject.AddComponent<Outline>();
+                o.effectColor = UIKit.Hex("#b8862f");
+                o.effectDistance = new Vector2(3, -3);
+                UIKit.Label(champion, Loc.T("冠军招牌·七十二正店之首"), 30, UIKit.Hex("#7a4b12"), TextAnchor.MiddleCenter, FontStyle.Bold).Fit(16);
+            }
+            champion.gameObject.SetActive(on);
+            float shift = on ? 76 : 0;
+            foreach (var name in new[] { "Staff", "Book", "MapButton" })
+                if (hud.transform.Find(name) is RectTransform rt)
+                    rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, -(name == "Staff" ? 262 : name == "Book" ? 370 : 478) - shift);
+        }
+
+        int savedState;
+
+        /// <summary>The morning's buying (food, the 时空门, tables, a 小二) is saved as it happens.</summary>
+        void AutoSave()
+        {
+            if (session.Scripted || !gameEntered || session.Day.Phase != DayPhase.BeforeOpening) return;
+            int state = session.Cash ^ (session.Pantry.Lots.Count << 20) ^ (session.Staff.Waiters.Count << 26) ^ (session.Premises.Bought.Count << 28) ^ session.Day.Day * 7919;
+            if (state == savedState) return;
+            savedState = state;
+            session.Save();
+        }
+
+        /// <summary>The start screen's 进入游戏 (or straight in): a new game asks the shop's name and plays 第一关's opening.</summary>
+        void EnterGame()
+        {
+            if (gameEntered) return;
+            gameEntered = true;
+            StartCoroutine(story.Begin());
+        }
+
+        /// <summary>采购: the first time on day one, 第一关's walk to the market comes first.</summary>
+        IEnumerator OpenMarket()
+        {
+            yield return story.BeforeMarket();
+            if (session.Day.Phase == DayPhase.BeforeOpening) market.Open();
+        }
+
+        /// <summary>开始比拼: the rivals' board first; then the 比拼 opens as the day's business.</summary>
+        void OnContestButton()
+        {
+            if (!session.ContestOpen || building || contestScreen.IsOpen) return;
+            if (session.Pantry.MainCount == 0) { Notice(Loc.T("还没买菜：先点「采购」去集市")); return; }
+            StartCoroutine(contestScreen.AskStart(go =>
+            {
+                if (!go) return;
+                market.Close();
+                portal.Close();
+                story.ContestDay();
+                session.OpenShop(contest: true);
+                Notice(Loc.T("正店比拼开始：六分钟，今天会有一位特殊顾客"));
+            }));
         }
 
         // ------------------------------------------------------------------ 添置桌椅
@@ -587,6 +736,10 @@ namespace BianHe
             var day = session.Day;
             session.Tick();
             session.TickKitchen();
+            story.ContestTick();
+            if (session.ColaJustBrought) story.AfterPortal();
+            AutoSave();
+            guests.Staffed = session.Scripted || session.Staff.OnDuty(day.Day).Any();
             guests.Sync(session.Service, now);
             if (noticeText.transform.parent.gameObject.activeSelf && Time.time > noticeUntil)
                 noticeText.transform.parent.gameObject.SetActive(false);
@@ -619,6 +772,10 @@ namespace BianHe
             buyButton.gameObject.SetActive(!settling && !building);
             bool morning = day.Phase == DayPhase.BeforeOpening;
             marketButton.gameObject.SetActive(morning && !building);
+            contestButton.gameObject.SetActive(morning && !building && session.ContestOpen);
+            ShowChampion(session.Flags.Contains(GameSession.ContestWon));
+            staffDot.SetActive(session.Staff.Waiters.Any(w => session.Staff.CantUpgrade(w, stage, day.Day, session.Cash) == null) ||
+                               session.Staff.Unlocked && session.Staff.CantHire(stage, session.Cash) == null && session.Staff.Waiters.Count == 0);
             marketDot.SetActive(session.Pantry.MainCount == 0);
             if (!morning && market.IsOpen) market.Close();
             portalButton.gameObject.SetActive(morning && !building);
@@ -631,8 +788,17 @@ namespace BianHe
                 if (settling || building) CloseShopPanel();
                 else if (session.Cash != panelCash) { panelCash = session.Cash; RefreshShopPanel(); }   // a bill came in
             }
-            if (settling && !settlement.gameObject.activeSelf) settlementText.text = SettlementText();
-            settlement.gameObject.SetActive(settling);
+            if (settling && !settlement.gameObject.activeSelf)
+            {
+                settlementText.text = SettlementText();
+                session.Save();
+                if (session.ContestToday && !contestBoardShown)
+                {
+                    contestBoardShown = true;
+                    StartCoroutine(story.ContestResult(session.LastContest));
+                }
+            }
+            settlement.gameObject.SetActive(settling && !(session.ContestToday && (story.Busy || contestScreen.IsOpen)));
             if (settling) noticeText.transform.parent.gameObject.SetActive(false);
 
             station?.SetAlert(session.AnyStoveCooking() ? Loc.T("锅里有菜！") : session.AnyWokDone ? Loc.T("可以装盘") :
@@ -680,7 +846,10 @@ namespace BianHe
             var left = session.Pantry.Lots.Where(l => data.Ingredients[l.Id].IsMain).GroupBy(l => l.Id)
                 .Select(g => $"{data.IngredientName(g.Key)} {g.Sum(l => l.Count)}").ToList();
             lines.Add(Loc.F("剩下（主料 {0}/{1}）：{2}", session.Pantry.MainCount, session.Stage.InventoryCap, (left.Count > 0 ? string.Join(Loc.T("、"), left) : Loc.T("空了，明天要采购"))));
-            if (day.Day % 10 == 0) lines.Add(Loc.T("今天发工钱"));
+            if (session.WagesPaid > 0) lines.Add(Loc.F("发工钱 {0} 文", session.WagesPaid / 100));
+            if (session.WagesOwing) lines.Add(Loc.F("钱不够发工钱：欠小二 {0} 文，有钱了再补", session.Staff.Owed / 100));
+            if (session.ContestToday && session.LastContest is { } c)
+                lines.Insert(0, Loc.F("正店比拼：{0} 分，第 {1} 名", c.Total, c.Rank));
             return string.Join("\n", lines);
         }
 
@@ -1582,12 +1751,29 @@ namespace BianHe
                 Destroy(canvas.gameObject);
                 startButton = null;
                 if (demoPointer == null) rig.InputEnabled = true;
+                EnterGame();
             });
             // under it, the other language: the game starts again in it
             var language = UIKit.Rect(canvas.transform, "Language", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             language.sizeDelta = new Vector2(240, 80);
             language.anchoredPosition = new Vector2(0, -135);
             UIKit.Button(language, Loc.English ? "中文" : "English", 34, UIKit.Paper, UIKit.Ink, SwitchLanguage);
+            // a saved game goes on with 进入游戏; 新的一局 throws it away and starts again from 第一关
+            if (!session.Scripted && SaveGame.Exists)
+            {
+                var info = UIKit.Rect(canvas.transform, "Saved", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
+                info.sizeDelta = new Vector2(900, 60);
+                info.anchoredPosition = new Vector2(0, 110);
+                UIKit.Label(info, Loc.F("接着上次：{0} · 第 {1} 天", session.ShopName, session.Day.Day), 30, UIKit.Ink).Fit(18);
+                var fresh = UIKit.Rect(canvas.transform, "NewGame", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
+                fresh.sizeDelta = new Vector2(240, 80);
+                fresh.anchoredPosition = new Vector2(0, -230);
+                UIKit.Button(fresh, Loc.T("新的一局"), 32, UIKit.Card, UIKit.InkSoft, () =>
+                {
+                    SaveGame.Delete();
+                    UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+                });
+            }
         }
 
         /// <summary>
@@ -2320,6 +2506,325 @@ namespace BianHe
             yield return Shot("7_swiped");
             portal.Close();
             yield return new WaitForSecondsRealtime(0.6f);
+            Application.Quit();
+        }
+
+        /// <summary>
+        /// -uishots dir: the pages added with the story: 伙计, 菜谱 (a Song dish's card, a later dish's, the achievements),
+        /// the scroll map (the shop, the market close up, the 正店), the 比拼's two boards, and a scene of the story with
+        /// its choice. Best at -stage 2.
+        /// </summary>
+        IEnumerator UiShots(string dir)
+        {
+            Directory.CreateDirectory(dir);
+            IEnumerator Shot(string name)
+            {
+                yield return new WaitForEndOfFrame();
+                ScreenCapture.CaptureScreenshot(Path.Combine(dir, name + ".png"));
+                yield return new WaitForSecondsRealtime(0.4f);
+            }
+            IEnumerator Wait(float s) { yield return new WaitForSecondsRealtime(s); }
+
+            yield return Wait(1.5f);
+            yield return Shot("00_hud");
+            staffScreen.Open();
+            yield return Wait(0.4f);
+            yield return Shot("01_staff");
+            staffScreen.Close();
+            recipeBook.Open();
+            yield return Wait(0.4f);
+            yield return Shot("02_book");
+            recipeBook.DemoShow("D04");
+            yield return Wait(0.3f);
+            yield return Shot("03_card_song");
+            recipeBook.DemoShow("D07");
+            yield return Wait(0.3f);
+            yield return Shot("04_card_modern");
+            recipeBook.DemoShow("D10");
+            yield return Wait(0.3f);
+            yield return Shot("05_card_locked");
+            recipeBook.DemoAchievements();
+            yield return Wait(0.3f);
+            yield return Shot("06_achievements");
+            recipeBook.Close();
+            map.Open();
+            yield return Wait(1.2f);
+            yield return Shot("07_map");
+            map.DemoView("market", 2.56f);
+            map.DemoTap("market");
+            yield return Wait(1.2f);
+            yield return Shot("08_map_market");
+            map.DemoView("zhengdian", 1.6f);
+            map.DemoTap("zhengdian");
+            yield return Wait(1.2f);
+            yield return Shot("09_map_zhengdian");
+            map.Close();
+            session.Flags.Add(GameSession.Invited);
+            StartCoroutine(contestScreen.AskStart(null));
+            yield return Wait(0.4f);
+            yield return Shot("10_contest_board");
+            contestScreen.DemoAnswer(false);
+            yield return Wait(0.3f);
+            var r = new ContestResult { Parts = new[] { 352, 150, 160, 82, 35 }, Total = 779, Rank = 1, Won = true, Paid = 45, Good = 37,
+                                        Normal = 7, Bad = 1, OnTime = 40, Gross = 69800 };
+            StartCoroutine(contestScreen.ShowResult(r));
+            yield return Wait(0.4f);
+            yield return Shot("11_contest_result");
+            contestScreen.DemoAnswer(false);
+            yield return Wait(0.3f);
+            if (dialogue.Has("ch1_arrive"))
+            {
+                session.ShopName = Loc.English ? "Bianhe Kitchen" : "汴河小馆";
+                StartCoroutine(dialogue.Play("ch1_arrive"));
+                yield return Wait(0.5f);
+                yield return Shot("12_dialogue");
+                for (int k = 0; k < 40 && !dialogue.Choosing; k++)
+                {
+                    dialogue.DemoNext();
+                    yield return Wait(0.15f);
+                    if (k == 2) yield return Shot("13_dialogue_line");
+                }
+                yield return Wait(0.3f);
+                yield return Shot("14_choice");
+                dialogue.DemoPick("A");
+                for (int k = 0; k < 30 && dialogue.Busy; k++) { dialogue.DemoNext(); yield return Wait(0.1f); }
+            }
+            yield return Wait(0.3f);
+            Application.Quit();
+        }
+
+        /// <summary>
+        /// -storyshots dir: the story played through by itself as a player would, a picture at each scene and choice:
+        /// the shop's name and 第一关 (the market, the delivery, the three workers: a dear recommendation taken back, a
+        /// dish out too soon and made again, the bill), 第二关 the next day (the students, the spilt water, the 小二 taken
+        /// on), the first regular, the 小二's first day; then on to 一级③ (the 时空门's upgrade), 二级 (the first 可乐, the
+        /// 仙人, a 跑单客 chased), 三级 (the invitation), the 正店比拼 (the emperor, the change of taste, the board) and the
+        /// ending. The kitchen is cooked by a bot through the session (no cooking screen); the clock runs 3× between scenes.
+        /// Saves nothing.
+        /// </summary>
+        IEnumerator PlayStoryShots(string dir)
+        {
+            Directory.CreateDirectory(dir);
+            int n = 0;
+            IEnumerator Shot(string name)
+            {
+                yield return new WaitForEndOfFrame();
+                ScreenCapture.CaptureScreenshot(Path.Combine(dir, $"{n++:000}_{name}.png"));
+                yield return new WaitForSecondsRealtime(0.25f);
+            }
+            IEnumerator Wait(float s) { yield return new WaitForSecondsRealtime(s); }
+            var picks = new Dictionary<string, string[]>
+            {
+                ["ch1_arrive"] = new[] { "B", "B1" }, ["ch1_taste"] = new[] { "D1" }, ["ch1_late"] = new[] { "C1" }, ["ch1_portion"] = new[] { "E1" },
+                ["ch2_arrive"] = new[] { "A" }, ["ch2_spill"] = new[] { "E1" }, ["contest_taste"] = new[] { "self" },
+            };
+            var shotScenes = new HashSet<string>();
+            // plays whatever the story has queued, line by line, a picture at the first line of each scene and at each choice
+            IEnumerator Talk(float upTo = 6f)
+            {
+                float until = Time.realtimeSinceStartup + upTo;
+                while (Time.realtimeSinceStartup < until && !story.Busy) yield return null;   // (a scene about to start)
+                int guard = 0;
+                while (story.Busy && guard++ < 4000)
+                {
+                    if (!dialogue.Busy) { yield return null; continue; }
+                    string sc = dialogue.Scene;
+                    if (sc == "name")
+                    {
+                        yield return Wait(0.3f);
+                        yield return Shot("name");
+                        dialogue.DemoName(Loc.English ? "Bianhe Kitchen" : "汴河小馆");
+                        yield return Wait(0.2f);
+                        continue;
+                    }
+                    if (shotScenes.Add(sc)) { yield return Wait(0.25f); yield return Shot(sc); }
+                    if (dialogue.Choosing)
+                    {
+                        yield return Wait(0.2f);
+                        yield return Shot(sc + "_choice");
+                        var on = dialogue.Options.ToList();
+                        string pick = picks.TryGetValue(sc, out var want) ? want.FirstOrDefault(on.Contains) : null;
+                        dialogue.DemoPick(pick ?? on.FirstOrDefault());
+                        yield return Wait(0.3f);
+                        continue;
+                    }
+                    dialogue.DemoNext();
+                    yield return Wait(0.06f);
+                }
+            }
+            // the kitchen, headless: what is ordered goes on a free stove, out in the gold (the first one too soon if
+            // asked), plated and carried out
+            bool spoilNext = false;
+            bool cooking = true;
+            IEnumerator Chef()
+            {
+                while (cooking)
+                {
+                    if (!GameSession.Paused && session.Day.Phase == DayPhase.Service)
+                    {
+                        long now = GameSession.NowMs;
+                        for (int k = 0; k < session.Stoves.Count; k++)
+                        {
+                            var s = session.Stoves[k];
+                            if (session.AutoStove[k] || s.Dish == null) continue;
+                            bool gold = CookRules.InGold(s.Dish.Difficulty, s.Needle(now));
+                            if (spoilNext && !gold && now - s.StartMs > 300) { spoilNext = false; session.TakeOut(s); session.Plate(k); continue; }
+                            if (gold && !spoilNext) { session.TakeOut(s); session.Plate(k); }
+                        }
+                        for (int i = 0; i < GameSession.TrayCount; i++)
+                            if (session.Trays[i] != null) session.ServeTray(i, discard: true);
+                        foreach (var dish in session.OrdersAhead().Distinct().ToList())
+                        {
+                            int k = Enumerable.Range(0, session.Stoves.Count).Where(j => session.Stoves[j].Unlocked && session.Stoves[j].Dish == null &&
+                                session.InWok[j] == null && !session.AutoStove[j] && CookRules.CanCook(session.Stoves[j].Tier, dish.Difficulty)).DefaultIfEmpty(-1).First();
+                            if (k < 0) break;
+                            if (session.StartDish(k, dish, out _) != Stove.StartResult.Ok) session.Pantry.Fill(new[] { dish }, 2);
+                        }
+                    }
+                    yield return null;
+                }
+            }
+            IEnumerator Until(System.Func<bool> done, float upTo)
+            {
+                float until = Time.realtimeSinceStartup + upTo;
+                while (!done() && Time.realtimeSinceStartup < until)
+                {
+                    if (story.Busy) { Time.timeScale = 1f; yield return Talk(0f); }
+                    Time.timeScale = 3f;
+                    yield return null;
+                }
+                Time.timeScale = 1f;
+            }
+            IEnumerator Buy()
+            {
+                var need = session.OpenRecipes().SelectMany(r => r.Ingredients.Concat(r.Seasonings)).Where(kv => kv.Value > 0).Select(kv => kv.Key).Distinct();
+                var order = need.Select(id => new OrderLine { Id = id, Grade = Grade.Normal, Qty = session.Data.Ingredients[id].IsMain ? 6 : 8 }).ToList();
+                if (session.BuyFood(order) == null) session.StockForDemo();
+                yield return Talk();
+            }
+            IEnumerator Close(string tag)
+            {
+                session.Service.CloseDoor();
+                yield return Until(() => session.CanCloseEarly || session.Day.Phase == DayPhase.Settlement, 240f);
+                if (session.Day.Phase == DayPhase.Service) session.CloseShop();
+                yield return Wait(0.6f);
+                yield return Talk(1.5f);
+                yield return Shot(tag + "_settlement");
+            }
+            IEnumerator Morning(string tag)
+            {
+                NextDay();
+                yield return Wait(0.8f);
+                yield return Talk(2f);
+                yield return Shot(tag + "_morning");
+            }
+            void JumpTo(string stage)
+            {
+                var st = session.Data.Stages.First(x => x.Id == stage);
+                session.Xp = Mathf.Max(session.Xp, st.Xp);
+                session.Premises.Grant(st.TableCap, session.Day.Day);
+                session.Cash = Mathf.Max(session.Cash, 300000);
+            }
+
+            yield return Wait(1.2f);
+            StartCoroutine(Chef());
+            // ---- 第一关
+            yield return Talk();                                   // the name, 第一关's opening
+            yield return Shot("day1_hud");
+            StartCoroutine(OpenMarket());                          // 第一关's walk to the market, then the page
+            yield return Talk();
+            yield return Until(() => market.IsOpen, 10f);
+            yield return Wait(0.6f);
+            yield return Shot("day1_market");
+            market.Close();
+            yield return Buy();                                    // the delivery looked over
+            OnDayButton();
+            spoilNext = true;                                      // the first dish out too soon: 没熟, made again
+            yield return Until(() => session.Flags.Contains(GameSession.Chapter1Done) && !story.Busy, 200f);
+            yield return Wait(0.5f);
+            yield return Shot("day1_hall");
+            yield return Close("day1");
+            // ---- 第二关, the first regular, the 小二 taken on
+            yield return Morning("day2");
+            yield return Buy();
+            OnDayButton();
+            yield return Until(() => session.Flags.Contains(GameSession.Chapter2Done) && !story.Busy, 200f);
+            yield return Until(() => session.Service.Parties.Any(p => p.Script == "regular_1" && p.Done), 120f);
+            yield return Shot("day2_hall");
+            yield return Close("day2");
+            // ---- the 小二's first day
+            yield return Morning("day3");
+            session.StockForDemo();
+            OnDayButton();
+            yield return Until(() => session.Flags.Contains("seen_waiter_first") && !story.Busy, 120f);
+            yield return Until(() => session.Service.Parties.Any(p => p.State == PartyState.Dining), 60f);
+            yield return Wait(1.5f);
+            yield return Shot("day3_waiter");
+            staffScreen.Open();
+            yield return Wait(0.3f);
+            yield return Shot("day3_staff");
+            staffScreen.Close();
+            yield return Close("day3");
+            // ---- 一级③: the 时空门's first upgrade the next morning
+            JumpTo("1_3");
+            yield return Morning("portal");
+            portal.Open();
+            yield return Wait(0.6f);
+            yield return Shot("portal_open");
+            portal.Close();
+            session.StockForDemo();
+            OnDayButton();
+            yield return Until(() => session.Service.GuestsPaid >= 4, 120f);
+            yield return Close("1_3");
+            // ---- 二级: the first 可乐, the 仙人, a 跑单客
+            JumpTo("2");
+            yield return Morning("level2");
+            session.ImmortalDay = session.Day.Day;
+            session.ImmortalArrivesToday = true;
+            session.BringThroughPortal("cola", 4);
+            yield return Wait(0.3f);
+            yield return Talk();                                   // 可乐鸡翅试菜
+            session.StockForDemo();
+            OnDayButton();
+            session.Service.Plan(new PartyPlan { Type = "worker", Size = 1, Runner = true, AtMs = 20_000 });
+            yield return Until(() => session.Service.Parties.Any(p => p.Runner && p.State == PartyState.Running), 150f);
+            yield return Talk(1f);
+            yield return Wait(0.2f);
+            yield return Shot("runaway_prompt");
+            story.Chase();
+            yield return Until(() => session.Service.Parties.Any(p => p.Script == "immortal" && p.Done) && !story.Busy, 200f);
+            yield return Wait(0.5f);
+            yield return Shot("level2_hall");
+            yield return Close("level2");
+            // ---- 三级: the invitation, then the 比拼
+            JumpTo("3");
+            yield return Morning("level3");
+            session.Pantry.Fill(session.OpenRecipes(), 90);      // (a 比拼 day's worth: 54 guests)
+            OnContestButton();
+            yield return Wait(0.6f);
+            yield return Shot("contest_board");
+            contestScreen.DemoAnswer(true);
+            yield return Wait(0.3f);
+            yield return Until(() => session.Day.Phase == DayPhase.Settlement, 260f);
+            yield return Wait(0.5f);
+            for (int k = 0; k < 6 && (story.Busy || contestScreen.IsOpen); k++)
+            {
+                yield return Talk(1f);
+                if (contestScreen.IsOpen)
+                {
+                    yield return Wait(0.3f);
+                    yield return Shot("contest_result");
+                    contestScreen.DemoAnswer(false);
+                    yield return Wait(0.3f);
+                }
+            }
+            yield return Shot("contest_settlement");
+            yield return Morning("after_contest");                 // the ending, if it was won
+            recipeBook.Open();
+            recipeBook.DemoAchievements();
+            yield return Wait(0.3f);
+            yield return Shot("achievements");
+            cooking = false;
             Application.Quit();
         }
 

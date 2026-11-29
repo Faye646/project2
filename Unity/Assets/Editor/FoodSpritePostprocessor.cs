@@ -25,6 +25,18 @@ namespace BianHe.EditorTools
                 c.textureCompression = TextureImporterCompression.Uncompressed;
                 return;
             }
+            if (assetPath.StartsWith("Assets/Resources/Map/"))   // 《清明上河图》 in tiles (Unity/Tools/map_tiles.py): the scroll map
+            {
+                var m = (TextureImporter)assetImporter;
+                m.textureType = TextureImporterType.Default;
+                m.npotScale = TextureImporterNPOTScale.None;            // 2048 × 1800 each, as cut
+                m.mipmapEnabled = true;                                 // (the scroll is mostly seen smaller than its pixels)
+                m.wrapMode = TextureWrapMode.Clamp;
+                m.filterMode = FilterMode.Trilinear;
+                m.maxTextureSize = 2048;
+                m.textureCompression = TextureImporterCompression.Compressed;
+                return;
+            }
             if (assetPath.StartsWith("Assets/Art/Textures/"))   // painted patches for WatercolorLit: tile mirrored
             {
                 var t = (TextureImporter)assetImporter;

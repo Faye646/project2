@@ -94,6 +94,15 @@ namespace BianHe.Core
             if (o.Kind == OfferKind.Expansion) ExpansionDay = day;
         }
 
+        /// <summary>A saved game's tables and 二楼, as they were.</summary>
+        public void Restore(IEnumerable<int> tables, int expansionDay)
+        {
+            bought.Clear();
+            foreach (var n in tables) bought.Add(n);
+            if (bought.Count == 0) bought.Add(1);
+            ExpansionDay = expansionDay;
+        }
+
         /// <summary>
         /// For starting further on (the -stage and -own switches): the first `count` tables in the order they are bought,
         /// as if bought on earlier days, so that the 二楼 among them is open on `day`.

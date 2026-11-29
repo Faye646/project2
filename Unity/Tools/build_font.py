@@ -1,7 +1,7 @@
 """Builds Assets/Resources/Fonts/BianHeSans-{Regular,Bold}.ttf from Noto Sans SC (SIL OFL 1.1).
 
 The variable font is pinned to weight 400 and 700, then subset to GB2312 level 1 plus every
-character in the design data and the C# sources. Rerun this after adding text that uses rarer characters.
+character in the design data, the C# sources and the JSON under Resources (the story, the recipe cards, the English). Rerun this after adding text that uses rarer characters.
     pip install fonttools
     curl -L -o NotoSansSC.ttf "https://github.com/google/fonts/raw/main/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf"
     python Unity/Tools/build_font.py NotoSansSC.ttf
@@ -28,6 +28,7 @@ for hi in list(range(0xA1, 0xAA)) + list(range(0xB0, 0xD8)):  # GB2312 symbols +
             pass
 sources = glob.glob(os.path.join(REPO, '*.json'))
 sources += glob.glob(os.path.join(UNITY, 'Assets', '**', '*.cs'), recursive=True)
+sources += glob.glob(os.path.join(UNITY, 'Assets', 'Resources', '**', '*.json'), recursive=True)   # the story, the cards, en.json
 for p in sources:
     chars |= set(open(p, encoding='utf-8').read())
 chars |= set('·「」『』…—～！？，。、：；（）《》【】％')

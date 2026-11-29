@@ -39,6 +39,7 @@ namespace BianHe
             public readonly Dictionary<Plate, GameObject> Served = new();
             public readonly Dictionary<Plate, Vector3> ServedSeat = new();
             public Bubble Bubble;
+            public Bubble Speech;                                       // a guest's words, over the table bubble
         }
 
         Camera cam;
@@ -77,6 +78,7 @@ namespace BianHe
                 spot.Top = Top(table);
                 MeasureTable(spot);
                 spot.Bubble = MakeBubble($"TableBubble_{n}", spot.Top + Vector3.up * 1.35f);
+                spot.Speech = MakeSpeech($"TableSpeech_{n}", spot.Top + Vector3.up * 2.05f);
                 tables.Add(spot);
             }
             // queue spots are empties in the white model (Spot_Queue_1…4, on the stepping stones)
@@ -105,6 +107,7 @@ namespace BianHe
                 foreach (var go in t.Served.Values)
                     if (go) Destroy(go);
                 if (t.Bubble?.Rt) Destroy(t.Bubble.Rt.gameObject);
+                if (t.Speech?.Rt) Destroy(t.Speech.Rt.gameObject);
             }
             tables.Clear();
             doorSpots.Clear();
@@ -177,6 +180,15 @@ namespace BianHe
             tables[table].Bubble.FlashUntil = Time.time + 2.5f;
         }
 
+        /// <summary>What a guest at the table says, in a speech bubble over it for a few seconds.</summary>
+        public void Say(int table, string line, float seconds = 4f)
+        {
+            if (table < 0 || table >= tables.Count || string.IsNullOrEmpty(line)) return;
+            var b = tables[table].Speech;
+            b.Flash = line;
+            b.FlashUntil = Time.time + seconds;
+        }
+
         public void Sync(Service service, long now)
         {
             var atTable = new Party[tables.Count];
@@ -213,6 +225,13 @@ namespace BianHe
             {
                 SyncDishes(tables[t], atTable[t]);
                 SyncTableBubble(tables[t].Bubble, atTable[t], now);
+                var sp = tables[t].Speech;
+                if (sp != null)
+                {
+                    bool on = Time.time < sp.FlashUntil;
+                    if (sp.Rt.gameObject.activeSelf != on) sp.Rt.gameObject.SetActive(on);
+                    if (on && sp.Text.text != sp.Flash) sp.Text.text = sp.Flash;
+                }
             }
             int waiting = atDoor.Sum(p => p.Guests.Count);
             ShowBubble(doorBubble, waiting > 0 ? Loc.F("门口 {0} 位在等", waiting) : null, UIKit.Paper, UIKit.Ink, -1);
@@ -278,7 +297,7 @@ namespace BianHe
             // the bubbles face the camera and keep about the same size on screen, a little smaller when zoomed out
             // over a shop with many tables, so that neighbours' bubbles don't run into each other
             float k = 0.0042f * Mathf.Clamp(cam.orthographicSize / 4f, 0.6f, tables.Count > 2 ? 1.25f : 1.6f);
-            foreach (var b in tables.Select(t => t.Bubble).Append(doorBubble))
+            foreach (var b in tables.Select(t => t.Bubble).Concat(tables.Select(t => t.Speech)).Append(doorBubble))
             {
                 if (b?.Rt == null || !b.Rt.gameObject.activeSelf) continue;
                 b.Rt.rotation = cam.transform.rotation;
@@ -618,6 +637,10 @@ namespace BianHe
         readonly HashSet<Plate> seen = new();
         int serveTable = -1;
 
+        /// <summary>A 小二 is at work (from the day after 第二关): he carries the dishes out. Without one the chef brings them
+        /// himself, out of sight, and they are on the table as soon as they are served.</summary>
+        public bool Staffed = true;
+
         /// <summary>The 小二 still has dishes to take out (the demo waits for him before the meals end).</summary>
         public bool Delivering => toServe.Count > 0 || carrying.Count > 0;
 
@@ -812,7 +835,20 @@ namespace BianHe
             var livePlates = new HashSet<Plate>(atTable.Where(p => p != null).SelectMany(p => p.Plates));
             toServe.RemoveAll(x => !livePlates.Contains(x.plate));
             carrying.RemoveAll(x => !livePlates.Contains(x.plate));
-            if (waiter != null)
+            if (!Staffed)
+            {
+                foreach (var (_, pl) in toServe.Concat(carrying)) delivered.Add(pl);
+                toServe.Clear();
+                carrying.Clear();
+                if (waiter != null)
+                {
+                    waiter.P.Hold(null);
+                    waiter.At = home;
+                    waiter.Act = Act.Wait;
+                    waiter.P.Show(false);
+                }
+            }
+            else if (waiter != null)
             {
                 if (waiter.Act == Act.Wait && carrying.Count == 0 && toServe.Count > 0)
                 {
@@ -829,7 +865,7 @@ namespace BianHe
                 }
             }
 
-            foreach (var f in figures.Values.Concat(going).Append(waiter).Where(f => f != null).ToList()) Step(f, now, dt);
+            foreach (var f in figures.Values.Concat(going).Append(Staffed ? waiter : null).Where(f => f != null).ToList()) Step(f, now, dt);
             foreach (var f in going.Where(f => f.Act == Act.Gone).ToList())
             {
                 f.P.Destroy();
@@ -980,6 +1016,23 @@ namespace BianHe
                 return o;
             }
             return null;
+        }
+
+        /// <summary>A speech bubble: white paper, a few lines of a guest's words.</summary>
+        Bubble MakeSpeech(string name, Vector3 at)
+        {
+            var go = new GameObject(name, typeof(Canvas));
+            go.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
+            var b = new Bubble { Rt = (RectTransform)go.transform };
+            b.Rt.SetParent(transform, false);
+            b.Rt.sizeDelta = new Vector2(620, 150);
+            b.Rt.position = at;
+            var bg = UIKit.Rect(b.Rt, "Bg", Vector2.zero, Vector2.one);
+            b.Bg = UIKit.Panel(bg, Color.white);
+            var txt = UIKit.Rect(bg, "Text", Vector2.zero, Vector2.one, new Vector2(10, 4), new Vector2(-10, -4));
+            b.Text = UIKit.Label(txt, "", 30, UIKit.Ink, TextAnchor.MiddleCenter).Fit(16);
+            b.Rt.gameObject.SetActive(false);
+            return b;
         }
 
         Bubble MakeBubble(string name, Vector3 at)
