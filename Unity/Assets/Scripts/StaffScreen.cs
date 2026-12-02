@@ -34,30 +34,28 @@ namespace BianHe
             var page = UIKit.Rect(canvas.transform, "Page", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             page.sizeDelta = new Vector2(1500, 920);
             UIKit.Panel(page, UIKit.Paper);
+            var tab = UIKit.Window(page);
             var t = UIKit.Rect(page, "Title", new Vector2(0, 1), new Vector2(1, 1), new Vector2(40, -110), new Vector2(-40, -20));
-            UIKit.Label(t, Loc.T("伙计"), 52, UIKit.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
-            var close = UIKit.Rect(page, "Close", new Vector2(1, 1), new Vector2(1, 1));
-            close.pivot = new Vector2(1, 1);
-            close.anchoredPosition = new Vector2(-24, -24);
-            close.sizeDelta = new Vector2(150, 80);
-            UIKit.Button(close, Loc.T("关上"), 34, UIKit.Card, UIKit.Ink, Close);
+            UIKit.Title(tab, t, Loc.T("伙计"), 52);
+            UIKit.CloseButton(page, Close);
             var sum = UIKit.Rect(page, "Summary", new Vector2(0, 1), new Vector2(1, 1), new Vector2(60, -200), new Vector2(-60, -112));
             summary = UIKit.Label(sum, "", 28, UIKit.InkSoft, TextAnchor.MiddleLeft).Fit(18);
             list = UIKit.Rect(page, "List", new Vector2(0, 1), new Vector2(1, 1), new Vector2(60, -760), new Vector2(-60, -210));
 
             var hire = UIKit.Rect(page, "Hire", new Vector2(0, 0), new Vector2(0, 0));
             hire.pivot = new Vector2(0, 0);
-            hire.anchoredPosition = new Vector2(60, 40);
+            hire.anchoredPosition = new Vector2(UIKit.HasKit ? 290 : 60, 40);   // (right of the frame's hills)
             hire.sizeDelta = new Vector2(380, 100);
             hireButton = UIKit.Button(hire, Loc.T("招一名小二"), 36, UIKit.Accent, Color.white, Hire);
             hireLabel = hire.GetComponentInChildren<Text>();
-            var hn = UIKit.Rect(page, "HireNote", new Vector2(0, 0), new Vector2(1, 0), new Vector2(470, 40), new Vector2(-60, 140));
+            var hn = UIKit.Rect(page, "HireNote", new Vector2(0, 0), new Vector2(1, 0), new Vector2(UIKit.HasKit ? 700 : 470, 40), new Vector2(-60, 140));
             hireNote = UIKit.Label(hn, "", 28, UIKit.InkSoft, TextAnchor.MiddleLeft).Fit(18);
             canvas.gameObject.SetActive(false);
         }
 
         public void Open()
         {
+            Sound.Play("page");
             Refresh();
             canvas.gameObject.SetActive(true);
         }

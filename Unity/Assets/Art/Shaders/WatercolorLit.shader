@@ -85,6 +85,16 @@ Shader "BianHe/WatercolorLit"
         // painted patch blurred to its broad colours, no dappled light, little pooling, lighter shadows, paler and less
         // saturated, a darker and heavier ink line like the figures' own. Global, so no material changes; 0 = as before.
         float _Storybook;
+        // the cook set's fires (CookingScreen, 2026-11-30): up to four warm lights in the stove's fireboxes, xyz where, w how
+        // bright (0: out, as everywhere outside the kitchen), lighting what faces them within half a metre: the firebox's
+        // sooty walls and floor, the hearth stone, the floor in front of the stove. No shadows: a firebox's walls face away
+        // from the next one's fire. Globals, so no material changes.
+        float4 _FireLights[4];
+        float4 _FireLightColor;
+        // how deep the cast shadows go in 淡彩 (0: the old 0.55) and how warm the sun makes what it shines on (0: not at
+        // all); set for each camera (CookingScreen: the hall's sun and the kitchen's, through its window)
+        float _CastDepth;
+        float _SunWarm;
         ENDHLSL
 
         Pass
@@ -316,8 +326,23 @@ Shader "BianHe/WatercolorLit"
                 // the cast shadow: one flat colour, well under half as bright as the paint and cooler (food: its own colour,
                 // deep), never lighter than the shade already there
                 half3 castCol = lerp(base * half3(0.42, 0.4, 0.54), Vibrant(base * 0.5, 1.4, 0.0), _Vivid);
-                castCol = lerp(castCol, lerp(base, castCol, 0.55), _Storybook);   // 淡彩: a lighter cast shadow
+                castCol = lerp(castCol, lerp(base, castCol, _CastDepth > 0 ? _CastDepth : 0.55), _Storybook);   // 淡彩: a lighter cast shadow
                 col = lerp(col, min(col, castCol), cast);
+                // where the sun itself falls (facing it, not in a shadow), a warm brightening: sunlight, beside the shadows
+                half sunlit = (1 - cast) * smoothstep(0.3, 0.5, dot(n0, light.direction)) * _SunWarm;
+                col = lerp(col, col * half3(1.3, 1.18, 0.98) + half3(0.08, 0.06, 0.02), sunlit);
+
+                // firelight: the fireboxes' fires on what faces them, falling off with the square of the distance
+                half fire = 0;
+                UNITY_UNROLL
+                for (int f = 0; f < 4; f++)
+                {
+                    float3 d = _FireLights[f].xyz - i.positionWS;
+                    float r2 = max(dot(d, d), 1e-6);
+                    half fall = _FireLights[f].w * saturate(1 - r2 * 4) / (1 + r2 * 30);
+                    fire += fall * saturate(dot(n0, d * rsqrt(r2)));
+                }
+                col += _FireLightColor.rgb * fire * (base + 0.15);
 
                 // pigment pooling: SSAO if present, and a little toward the floor
                 half occl = 0;

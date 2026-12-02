@@ -27,6 +27,8 @@ namespace BianHe
         public struct Pose
         {
             public float Sway, Bob, Lean, Head, ArmL, ArmR, HandL, HandR, Hem, StepL, StepR, LiftL, LiftR, Sit, Breath;
+            public float ForeL, ForeR;   // the forearms, bent at the elbow (a figure with fore_l / fore_r pieces)
+            public bool ForeFront;       // the far forearm and hand over everything (eating: the hand may cover the mouth)
         }
 
         class Figure
@@ -41,12 +43,15 @@ namespace BianHe
         static readonly Dictionary<string, Figure> Figures = new();
 
         public Transform Root, Hip, Torso, TorsoFront, Head, ArmL, ArmR, HandL, HandR, FootL, FootR, Shadow, Holding;
+        public Transform ForeL, ForeR;   // null: that arm has no elbow
         Figure fig;
         Mesh skirt;
         Vector2[] rest;
         Vector3[] now;
         Vector2 footL, footR;
         Vector3 hipOffset;
+        (SpriteRenderer r, int normal, int front)[] frontOrders;   // pieces drawn in front of the body while eating
+        bool frontNow;
 
         static Vector2 Joint(Figure f, string k) => new((float)f.J["pieces"][k]["pivot"][0], (float)f.J["pieces"][k]["pivot"][1]);
 
@@ -79,6 +84,35 @@ namespace BianHe
             return f;
         }
 
+        static Material figureMaterial;
+        static bool figureMaterialTried;
+
+        /// <summary>The pieces' material: drawn as sprites are, and casting the sun's shadow of their cut-out shapes
+        /// (Resources/Shaders/PaperFigure; the user, 2026-11-30: "人物也要有影子"); null in a copy without the shader, where
+        /// the pieces keep the default sprite material and only the round shadow at the feet.</summary>
+        static Material FigureMaterial
+        {
+            get
+            {
+                if (!figureMaterialTried)
+                {
+                    figureMaterialTried = true;
+                    var sh = Resources.Load<Shader>("Shaders/PaperFigure");
+                    if (sh) figureMaterial = new Material(sh) { name = "PaperFigure" };
+                }
+                return figureMaterial;
+            }
+        }
+
+        /// <summary>A piece drawn with the figure material, casting the sun's shadow (not taking any).</summary>
+        static void Casts(Renderer r, Material m)
+        {
+            if (!FigureMaterial) return;
+            r.sharedMaterial = m;
+            r.shadowCastingMode = ShadowCastingMode.On;
+            r.receiveShadows = false;
+        }
+
         /// <summary>A figure of the look `id` under `parent`, its round shadow beside it (not part of the card).</summary>
         public static PaperPuppet Make(string id, string name, Transform parent, Sprite shadow)
         {
@@ -93,6 +127,7 @@ namespace BianHe
             p.Hip.SetParent(p.Root, false);
             p.hipOffset = Rel(Joint(f, "torso"), f.Foot);
             Material spriteMat = null;
+            var front = new List<(SpriteRenderer, int, int)>();
             Transform Piece(string k, Transform under, Vector2 underJoint)
             {
                 var t = new GameObject(k).transform;
@@ -101,7 +136,9 @@ namespace BianHe
                 var sr = t.gameObject.AddComponent<SpriteRenderer>();
                 sr.sprite = f.Sprites[k];
                 sr.sortingOrder = (int)f.J["pieces"][k]["order"];
-                spriteMat ??= sr.sharedMaterial;
+                if (f.J["pieces"][k]["order_front"] is { } up) front.Add((sr, sr.sortingOrder, (int)up));
+                spriteMat ??= FigureMaterial ? FigureMaterial : sr.sharedMaterial;
+                Casts(sr, spriteMat);
                 return t;
             }
             p.Torso = Piece("torso", p.Hip, Joint(f, "torso"));
@@ -110,9 +147,15 @@ namespace BianHe
             p.ArmL = Piece("arm_l", p.Torso, Joint(f, "torso"));
             p.ArmR = Piece("arm_r", p.Torso, Joint(f, "torso"));
             p.HandL = Piece("hand_l", p.ArmL, Joint(f, "arm_l"));    // behind its sleeve, the cuff over the wrist
-            p.HandR = Piece("hand_r", p.ArmR, Joint(f, "arm_r"));
+            if (f.Sprites.ContainsKey("fore_r"))
+            {   // the far arm with an elbow (Unity/Tools/puppet_far_hand.py): the forearm on the upper arm, the hand on it
+                p.ForeR = Piece("fore_r", p.ArmR, Joint(f, "arm_r"));
+                p.HandR = Piece("hand_r", p.ForeR, Joint(f, "fore_r"));
+            }
+            else p.HandR = Piece("hand_r", p.ArmR, Joint(f, "arm_r"));
             p.FootL = Piece("foot_l", p.Hip, Joint(f, "torso"));
             p.FootR = Piece("foot_r", p.Hip, Joint(f, "torso"));
+            p.frontOrders = front.ToArray();
             p.footL = Joint(f, "foot_l") - Joint(f, "torso");
             p.footR = Joint(f, "foot_r") - Joint(f, "torso");
             // the skirt: a grid over its picture, bent every frame
@@ -150,19 +193,21 @@ namespace BianHe
                 var mr = go.AddComponent<MeshRenderer>();
                 mr.sharedMaterial = new Material(spriteMat) { mainTexture = tex };
                 mr.sortingOrder = (int)f.J["pieces"][key]["order"];
-                mr.shadowCastingMode = ShadowCastingMode.Off;
                 mr.receiveShadows = false;
+                mr.shadowCastingMode = FigureMaterial ? ShadowCastingMode.On : ShadowCastingMode.Off;   // (the skirt's shape in the figure's shadow)
             }
             SkirtLayer("skirt", f.SkirtTex);
             if (f.SkirtFrontTex) SkirtLayer("skirt_front", f.SkirtFrontTex);
             // what it carries (a dish), by its near hand
             p.Holding = new GameObject("holding").transform;
             p.Holding.SetParent(p.ArmL, false);
-            p.Holding.gameObject.AddComponent<SpriteRenderer>().sortingOrder = 35;
+            var held = p.Holding.gameObject.AddComponent<SpriteRenderer>();
+            held.sortingOrder = 35;
+            Casts(held, spriteMat);
             p.Holding.gameObject.SetActive(false);
             var sh = new GameObject(name + "_shadow").AddComponent<SpriteRenderer>();
             sh.sprite = shadow;
-            sh.color = new Color(0.2f, 0.12f, 0.13f, 0.6f);
+            sh.color = new Color(0.3f, 0.18f, 0.14f, 0.45f);   // (soft and warm, as the 淡彩 scene's shade)
             sh.sortingOrder = -100;                                          // under every figure
             sh.transform.SetParent(parent, false);
             p.Shadow = sh.transform;
@@ -227,6 +272,14 @@ namespace BianHe
             ArmR.localRotation = Quaternion.Euler(0, 0, q.ArmR * reach);
             HandL.localRotation = Quaternion.Euler(0, 0, q.HandL);
             HandR.localRotation = Quaternion.Euler(0, 0, q.HandR * reach);
+            if (ForeR) ForeR.localRotation = Quaternion.Euler(0, 0, q.ForeR);
+            if (ForeL) ForeL.localRotation = Quaternion.Euler(0, 0, q.ForeL);
+            if (q.ForeFront != frontNow && frontOrders != null)
+            {   // eating: the far forearm and its hand come round in front of the body (the user, 2026-12-01: "前半截小臂
+                // 部分在吃饭的时候可以在身前"), the upper arm staying behind it
+                frontNow = q.ForeFront;
+                foreach (var (r, normal, up) in frontOrders) r.sortingOrder = frontNow ? up : normal;
+            }
             for (int i = 0; i < rest.Length; i++)
             {
                 var b = Bend(rest[i], q, false);
@@ -296,7 +349,7 @@ namespace BianHe
                               Hem = 2.5f * Mathf.Sin(2 * Mathf.PI * (t + k) / 1.8f - 0.8f) };
         }
 
-        const float StepT = 0.55f;
+        const float StepT = 0.4f;   // (quicker steps for the quicker walk: strides stay about half a metre)
 
         /// <summary>A step with each foot per turn; the arms one forward one back, against the feet: the far arm (the
         /// drawing's right) forward, and back under the body; the near arm back, and only a little forward, never across
@@ -336,17 +389,21 @@ namespace BianHe
                               ArmR = Mathf.Lerp(0f, 40f, sit), ArmL = Mathf.Lerp(0f, 5f, sit), HandR = Mathf.Lerp(0f, -10f, sit) };
         }
 
-        /// <summary>Sitting and eating: a nod now and then, the hand on the table still.</summary>
+        /// <summary>Sitting and eating, every second and a half: a nod over the dish and, if the far arm has an elbow, its
+        /// hand up to the mouth and down; the arms otherwise down at the sides (the user, 2026-12-01: "吃的时候手不用放在
+        /// 上面了，只需要点头就行" (the hand had been up on the table); then, of a worker whose far hand came with a strip
+        /// of the trousers on it, a clean copy of the near hand for it, an elbow, rounded, "可以吃饭").</summary>
         public static Pose Eat(float t, float k, float sit = 1f)
         {
             t = Stepped(t);
-            float u = (t + k) % 2.0f;
-            float nod = u < 0.6f ? Mathf.Sin(u / 0.6f * Mathf.PI) : 0f;
+            float u = (t + k) % 1.5f;
+            float nod = u < 0.55f ? Mathf.Sin(u / 0.55f * Mathf.PI) : 0f;
             float b = 0.5f - 0.5f * Mathf.Cos(2 * Mathf.PI * (t + k) / 1.8f);
+            float lift = u < 0.8f ? Mathf.Sin(u / 0.8f * Mathf.PI) : 0f;   // the far hand up to the mouth and down
             return new Pose
             {
-                Sit = sit, Breath = b, Head = -2f - 7f * nod, ArmR = Mathf.Lerp(0f, 68f, sit), ArmL = Mathf.Lerp(0f, 5f, sit),
-                HandR = Mathf.Lerp(0f, -20f, sit), Hem = 1.5f * Mathf.Sin(2 * Mathf.PI * (t + k) / 1.8f),
+                Sit = sit, Breath = b, Head = -2f - 10f * nod, ArmR = Mathf.Lerp(0f, 5f, sit), ArmL = Mathf.Lerp(0f, 5f, sit),
+                ForeR = -160f * lift * sit, ForeFront = sit > 0.5f, Hem = 1.5f * Mathf.Sin(2 * Mathf.PI * (t + k) / 1.8f),
             };
         }
 

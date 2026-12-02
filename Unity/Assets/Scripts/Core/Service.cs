@@ -83,15 +83,18 @@ namespace BianHe.Core
     public static class ServiceRules
     {
         public const long DoorWaitMs = 10_000;
-        public const long LeaveAfterLateMs = 15_000;
+        public const long LeaveAfterLateMs = 20_000;
         public const long ExplainWaitMs = 10_000;
 
-        /// <summary>耐心 = 基础 (by the hardest dish: 25/35/45 s) + 5 s per extra guest.</summary>
+        /// <summary>耐心 = 基础 (by the hardest dish: 45/55/70 s) + 8 s per extra guest. Longer than the design data's
+        /// 25/35/45 + 5 (rules.service.patience; the user, 2026-12-01, after a playtest: "30s挺紧急的"): three workers on
+        /// simple dishes wait 61 s, not 35. A late table leaves 20 s after (the data: 15).</summary>
         public static long PatienceMs(int hardestDifficulty, int guests) =>
-            (hardestDifficulty switch { 1 => 25_000, 2 => 35_000, _ => 45_000 }) + 5_000L * Math.Max(0, guests - 1);
+            (hardestDifficulty switch { 1 => 45_000, 2 => 55_000, _ => 70_000 }) + 8_000L * Math.Max(0, guests - 1);
 
-        /// <summary>用餐时长 by the hardest dish: 30/40/50 s.</summary>
-        public static long DiningMs(int hardestDifficulty) => hardestDifficulty switch { 1 => 30_000, 2 => 40_000, _ => 50_000 };
+        /// <summary>用餐时长 by the hardest dish: 10/15/20 s (the design data's 30/40/50; the user, 2026-12-01, after playtests:
+        /// "他们咋吃这么久啊", then "吃饭速度再快几秒最好").</summary>
+        public static long DiningMs(int hardestDifficulty) => hardestDifficulty switch { 1 => 10_000, 2 => 15_000, _ => 20_000 };
 
         public static (double good, double normal, double bad) BaseOdds(Quality q) => q switch
         {
@@ -206,6 +209,7 @@ namespace BianHe.Core
 
         readonly GameData data;
         readonly Random rng;
+        readonly Random seatRng;              // which free table a party takes (its own, so the guests' draws keep their order)
         StageInfo stage;
         readonly List<int> tables = new();   // the tables guests may sit at (0-based), filled in this order
         readonly List<PartyPlan> plans = new();
@@ -220,10 +224,11 @@ namespace BianHe.Core
         public int Planned => planned;
         public int Revenue, Xp, GuestsPaid, GuestsLeft, Good, Normal, Bad, Wasted, OnTime, Escaped, Caught;
 
-        public Service(GameData data, Random rng)
+        public Service(GameData data, Random rng, Random seating = null)
         {
             this.data = data;
             this.rng = rng;
+            seatRng = seating ?? new Random();
         }
 
         /// <summary>The day opens with the first n tables of the shop (no more than the stage's cap).</summary>
@@ -250,6 +255,9 @@ namespace BianHe.Core
 
         /// <summary>The story's tables for today, brought in as they fall due (added after StartDay).</summary>
         public void Plan(PartyPlan p) => plans.Add(p);
+
+        /// <summary>None more of the day's own arrivals (a recording's tables only: GameFlow -eatclose).</summary>
+        public void EndArrivals() => planned = arrived;
 
         /// <summary>Tables still to come today by plan.</summary>
         public IReadOnlyList<PartyPlan> Plans => plans;
@@ -368,13 +376,13 @@ namespace BianHe.Core
         /// <summary>No more guests today than have come already (the hall video's last minute).</summary>
         public void CloseDoor() => planned = Math.Min(planned, arrived);
 
-        /// <summary>A free table for this party: the emperor, kept waiting for one, goes first when one frees.</summary>
+        /// <summary>A free table for this party, any of them (guests sit where they like: the user's ask, 2026-11-28); the
+        /// emperor, kept waiting for one, goes first when one frees.</summary>
         int FreeTable(Party who)
         {
             if (!who.WaitsForTable && Parties.Any(o => o != who && o.WaitsForTable && o.State == PartyState.AtDoor)) return -1;
-            foreach (int t in tables)
-                if (!Parties.Any(p => p.Table == t && p.State is PartyState.Waiting or PartyState.Dining or PartyState.Running)) return t;
-            return -1;
+            var free = tables.Where(t => !Parties.Any(p => p.Table == t && p.State is PartyState.Waiting or PartyState.Dining or PartyState.Running)).ToList();
+            return free.Count == 0 ? -1 : free.Count == 1 ? free[0] : free[seatRng.Next(free.Count)];
         }
 
         /// <summary>Who comes in: 普通工人 40%, 妇女与儿童 30% (from 一级②), 国子监学生 30% (after 第二关), out of those who come yet.</summary>

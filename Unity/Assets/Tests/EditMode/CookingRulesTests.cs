@@ -58,11 +58,12 @@ namespace BianHe.Tests
         [Test]
         public void NeedleSwingsBackAndForth()
         {
+            Assert.AreEqual(3000, CookRules.SwingPeriodMs(1));          // slowed after a playtest (was 1.6 s)
             Assert.AreEqual(0.0, CookRules.Needle(1, 0), 1e-9);        // starts on the left
-            Assert.AreEqual(0.5, CookRules.Needle(1, 400), 1e-9);      // a quarter of the 1.6 s swing
-            Assert.AreEqual(1.0, CookRules.Needle(1, 800), 1e-9);      // right end
-            Assert.AreEqual(0.5, CookRules.Needle(1, 1200), 1e-9);     // on its way back
-            Assert.AreEqual(0.0, CookRules.Needle(1, 1600), 1e-9);
+            Assert.AreEqual(0.5, CookRules.Needle(1, 750), 1e-9);      // a quarter of the 3 s swing
+            Assert.AreEqual(1.0, CookRules.Needle(1, 1500), 1e-9);     // right end
+            Assert.AreEqual(0.5, CookRules.Needle(1, 2250), 1e-9);     // on its way back
+            Assert.AreEqual(0.0, CookRules.Needle(1, 3000), 1e-9);
             Assert.Less(CookRules.SwingPeriodMs(3), CookRules.SwingPeriodMs(1));   // harder dishes swing faster
             Assert.Less(CookRules.GoldHalfWidth(3), CookRules.GoldHalfWidth(1));   // … with a narrower band
         }
@@ -103,12 +104,12 @@ namespace BianHe.Tests
             Assert.AreEqual(Stove.StartResult.Busy, s.Start(Dish(1), 1000));   // one portion at a time
             Assert.AreEqual(StoveState.Cooking, s.State(7000));                 // limit = 3 s + 3 s
             Assert.AreEqual(StoveState.Burning, s.State(7001));
-            Assert.AreEqual(Quality.Perfect, s.TakeOut(1000 + 400));            // needle mid-swing, in the gold
-            Assert.AreEqual(StoveState.Idle, s.State(1400));
+            Assert.AreEqual(Quality.Perfect, s.TakeOut(1000 + 750));            // needle mid-swing, in the gold
+            Assert.AreEqual(StoveState.Idle, s.State(1750));
             s.Start(Dish(1), 0);
-            Assert.AreEqual(Quality.Underdone, s.TakeOut(800));                 // needle at the right end
+            Assert.AreEqual(Quality.Underdone, s.TakeOut(1500));                // needle at the right end
             s.Start(Dish(1), 0);
-            Assert.AreEqual(Quality.Burnt, s.TakeOut(6000 + 1600 * 3 + 400));   // in the gold but too late
+            Assert.AreEqual(Quality.Burnt, s.TakeOut(6000 + 3000 * 2 + 750));   // in the gold but too late
         }
 
         [Test]

@@ -1,0 +1,271 @@
+{
+ "_note": "The museum tour on the scroll map (MapScreen): the five places of 《清明上河图》 that explainers cover most (24 pages read on 2026-11-28: the Palace Museum, Wikipedia, the Hong Kong Education Bureau, Columbia's Asia for Educators, People's Daily, The Paper, Wu Gou and others), in the scroll's own order, right to left. box: x0, y0, x1, y1 in the pixels of Wikimedia Commons File:Alongtheriver_QingMing.jpg (38414 x 1800), the image the map's tiles are cut from. text: the card; source: its short line; links: where it comes from. replica: the print the camera alignment is made for (Unity/Tools/museum_align.py).",
+ "replica": {
+  "zh": "故宫文创高仿手卷（18×385cm）",
+  "en": "the Palace Museum print (18×385 cm)",
+  "about": "A scaled-down, proportional reproduction of the Palace Museum's Northern Song Zhang Zeduan scroll (the same painting as our Commons file): 18 × 385 cm, high-fidelity micro-inkjet print ('高仿微喷'). Per the listing, the scan was made on a German CRUSE flatbed scanner and Palace Museum experts colour-checked it against the original. The deal post is dated 2021-05-28 and lists it at 730 yuan. 18:385 is about 1:21.4, the same shape as our 38,414 × 1,800 px image (about 1:21.3), so the whole print maps onto the image with one homography. Cheaper official option: 故宫出版社《清明上河图 手卷》(1st edition September 2015, 135 yuan, size listed as about 140 × 7200 mm), on the Palace Museum's own site. Its page gives no scale or print method, and its shape (about 1:51) means it holds more than the painting alone or uses a different layout, so check before relying on it. Older large print: 人民美术出版社《清明上河图》(东方博古丛书, 2009), one sheet 29 × 1450 cm folded to 29 × 29 cm, marked 北京故宫博物院藏; it may be out of print.",
+  "links": [
+   {
+    "title": "什么值得买 2021-05-28：故宫 清明上河图简装版 便携高仿装饰画 故宫官方 18*385cm（天猫 故宫博物院文创旗舰店）",
+    "url": "https://www.smzdm.com/p/33789999/"
+   },
+   {
+    "title": "故宫博物院：《清明上河图 手卷》（故宫出版社，2015年9月，135元，约140*7200mm）",
+    "url": "https://www.dpm.org.cn/journal_detail/239215.html"
+   }
+  ]
+ },
+ "spots": [
+  {
+   "id": "grain_boats",
+   "box": [
+    22300,
+    250,
+    28500,
+    1650
+   ],
+   "name": {
+    "zh": "汴河漕船",
+    "en": "Grain Boats on the Bian River"
+   },
+   "text": {
+    "zh": "从郊外进入汴河，岸边泊着一排大货船，搬运工正把一包包货物扛上岸（有学者认为是粮食），旁边有人清点记录。汴河连通江淮与京城，是运粮进京的漕运要道，有学者统计北宋时每年约有六千艘漕船往来；也有学者认为，画的正是清明前后汴河开河、漕船进京的时节。",
+    "en": "Past the countryside, big cargo boats are moored along the Bian River; porters carry sacks ashore (some scholars think grain) while a man keeps tally. The Bian linked the capital with the Yangtze-Huai region and carried its grain: one scholar counts about 6,000 grain boats a year. Others think the painter caught the time around Qingming when the river reopened and grain boats headed for the capital."
+   },
+   "source": {
+    "zh": "香港教育局《清明上河图与宋代城市》；张临生，澎湃新闻 2015；吴钩 2024",
+    "en": "Hong Kong Education Bureau; Zhang Linsheng, The Paper (2015); Wu Gou (2024)"
+   },
+   "links": [
+    {
+     "title": "香港教育局：《清明上河图》与宋代城市（码头、搬运、纤夫；约六千艘漕船；清明汴河开航）",
+     "url": "https://www.edb.gov.hk/attachment/sc/curriculum-development/kla/pshe/references-and-resources/chinese-history/ancient_artifacts/Chapter11_sc.pdf"
+    },
+    {
+     "title": "搜狐（经授权转载自澎湃新闻）2018：从《清明上河图》看开封因运河而成全球第一兴盛城市（王子奇：漕船卸麻包、跳板、老人统计）",
+     "url": "https://m.sohu.com/a/230859384_556504"
+    },
+    {
+     "title": "澎湃新闻 2015 张临生：《清明上河图》如何反映汴京城市经济（万石船、二十多艘船、冬后漕运重开）",
+     "url": "https://www.thepaper.cn/newsDetail_forward_1391144"
+    },
+    {
+     "title": "儒家网 吴钩 2024：《清明上河图》很可能绘于宋神宗时代，而非徽宗时代（汴河漕运、清明开河）",
+     "url": "https://www.rujiazg.com/article/29200"
+    },
+    {
+     "title": "维基百科：清明上河圖（汴河为南北交通枢纽、码头）",
+     "url": "https://zh.wikipedia.org/wiki/清明上河圖"
+    },
+    {
+     "title": "Wikipedia: Along the River During the Qingming Festival (boats, men pulling the larger ships)",
+     "url": "https://en.wikipedia.org/wiki/Along_the_River_During_the_Qingming_Festival"
+    }
+   ]
+  },
+  {
+   "id": "bridge",
+   "box": [
+    18100,
+    100,
+    20600,
+    1250
+   ],
+   "name": {
+    "zh": "虹桥",
+    "en": "The Rainbow Bridge"
+   },
+   "text": {
+    "zh": "画卷正中横跨汴河的这座大木拱桥，形状像一道飞虹，俗称“虹桥”，是水陆交通的交汇点。《东京梦华录》说它“其桥无柱，皆以巨木虚架”。桥上车马、行人、小贩挤得满满当当；桥下一艘漕船正放倒桅杆要穿过桥洞，船工们紧张忙碌，引来许多人围观。",
+    "en": "At the centre of the scroll, a great wooden arch spans the Bian River like a rainbow: the Rainbow Bridge, where road and river traffic met. A Song-era account says it had no piers, only huge timbers spanning the water. Carts, walkers and peddlers crowd the deck, while below a grain boat lowers its mast to squeeze under, its crew straining as onlookers gather."
+   },
+   "source": {
+    "zh": "故宫博物院藏品页；《东京梦华录》卷一「河道」；哥伦比亚大学 Asia for Educators",
+    "en": "Palace Museum collection page; Dongjing Menghua Lu, vol. 1; Columbia University, Asia for Educators"
+   },
+   "links": [
+    {
+     "title": "故宫博物院：张择端清明上河图卷（藏品页，新00087177）",
+     "url": "https://www.dpm.org.cn/collection/paint/228226.html"
+    },
+    {
+     "title": "维基文库：東京夢華錄/卷一（河道：虹橋“其橋無柱，皆以巨木虛架，飾以丹雘，宛如飛虹”）",
+     "url": "https://zh.wikisource.org/wiki/東京夢華錄/卷一"
+    },
+    {
+     "title": "Asia for Educators, Columbia University: The Rainbow Bridge",
+     "url": "https://afe.easia.columbia.edu/songdynasty-module/cities-bridge.html"
+    },
+    {
+     "title": "Wikipedia: Along the River During the Qingming Festival",
+     "url": "https://en.wikipedia.org/wiki/Along_the_River_During_the_Qingming_Festival"
+    },
+    {
+     "title": "香港教育局：《清明上河图》与宋代城市（中国历史教材，虹桥与桥下险情）",
+     "url": "https://www.edb.gov.hk/attachment/sc/curriculum-development/kla/pshe/references-and-resources/chinese-history/ancient_artifacts/Chapter11_sc.pdf"
+    },
+    {
+     "title": "凤凰网 2018：如何用科技“复活”传统文化？《清明上河图》的大胆尝试（故宫《清明上河图3.0》虹桥球幕影院）",
+     "url": "https://tech.ifeng.com/c/7eXTkVqrQUH"
+    },
+    {
+     "title": "Asian Art Newspaper 2024: Along the River During the Qingming Festival",
+     "url": "https://asianartnewspaper.com/along-the-river-during-qingming-festival/"
+    }
+   ]
+  },
+  {
+   "id": "shiqian_tavern",
+   "box": [
+    16650,
+    420,
+    17700,
+    1800
+   ],
+   "name": {
+    "zh": "十千脚店",
+    "en": "The Shiqian Tavern"
+   },
+   "text": {
+    "zh": "虹桥左下方桥头，这家门前搭着高高“彩楼欢门”的酒店，灯箱上写着“十千”“脚店”。“十千”出自《将进酒》“斗酒十千”，是美酒的代称，门前“天之”“美禄”两块招牌合起来也指美酒。宋代“脚店”不能自己酿酒，要从官府酒务或正店买酒来卖；它和正店的区别在酒的来路，不在店的大小。",
+    "en": "Below the left end of the bridge stands a tavern with a tall decorated frame and lantern signs reading 'Shiqian' and 'Jiaodian'. 'Shiqian' (ten thousand coins) comes from a line about costly wine in the poem 'Bring in the Wine' and meant fine wine, as do the door signs 'Tianzhi' and 'Meilu' read together. A Song jiaodian could not brew its own wine and bought it from the state wine office or a main tavern: the difference was where the wine came from, not the size of the shop."
+   },
+   "source": {
+    "zh": "香港教育局；吴钩《梦华录：宋朝酒店知多少》2022；《东京梦华录》卷二",
+    "en": "Hong Kong Education Bureau; Wu Gou (2022); Dongjing Menghua Lu, vol. 2"
+   },
+   "links": [
+    {
+     "title": "香港教育局：《清明上河图》与宋代城市（十千脚店：《将进酒》典故、“天之”“美禄”招牌；虹桥左下方）",
+     "url": "https://www.edb.gov.hk/attachment/sc/curriculum-development/kla/pshe/references-and-resources/chinese-history/ancient_artifacts/Chapter11_sc.pdf"
+    },
+    {
+     "title": "儒家网 吴钩 2022：梦华录：宋朝酒店知多少（十千=美酒；脚店向官府酒务或正店批酒；高高的彩楼欢门）",
+     "url": "https://www.rujiazg.com/article/23479"
+    },
+    {
+     "title": "儒家网 吴钩 2015：看《清明上河图》，这些细节不容错过（虹桥附近，灯箱写“十千”“脚店”）",
+     "url": "https://www.rujiazg.com/article/6273"
+    },
+    {
+     "title": "中国城市报（人民网）2015-10-19：图解《清明上河图》（脚店不能自酿，区别在进货渠道而非大小）",
+     "url": "https://paper.people.com.cn/zgcsb/html/2015-10/19/content_1623618.htm"
+    },
+    {
+     "title": "澎湃新闻 2023 对谈｜如何走进北宋《清明上河图》中的世界（十千脚店灯箱广告）",
+     "url": "https://www.thepaper.cn/newsDetail_forward_23508581"
+    },
+    {
+     "title": "维基文库：東京夢華錄/卷二（“其餘皆謂之腳店”）",
+     "url": "https://zh.wikisource.org/wiki/東京夢華錄/卷二"
+    }
+   ]
+  },
+  {
+   "id": "city_gate",
+   "box": [
+    5800,
+    0,
+    7750,
+    1550
+   ],
+   "name": {
+    "zh": "城门楼",
+    "en": "The City Gate Tower"
+   },
+   "text": {
+    "zh": "画卷左段这座高大的城门楼，是进入汴京城内的关口。故宫博物院称它为“东角子门”，但画中匾额字迹模糊，究竟是哪座城门学者仍有争论。一支骆驼队正穿过城门，有学者认为是西来的胡商。城门口不见守兵：故宫研究馆员余辉认为这暗示城防松懈，也有学者认为这正说明东京城的开放。",
+    "en": "Toward the left end, this tall gate tower marks the way into the capital. The Palace Museum calls it the Dongjiaozi Gate, but its name board is blurred and scholars still disagree about which gate it is. A camel caravan, perhaps traders from the west, is passing through. No soldiers guard it: Palace Museum researcher Yu Hui sees lax defences, while others see a capital open to trade."
+   },
+   "source": {
+    "zh": "故宫博物院藏品页；余辉，人民日报海外版 2014、中新网 2025；吴钩 2024",
+    "en": "Palace Museum collection page; Yu Hui (People's Daily Overseas 2014; China News 2025); Wu Gou (2024)"
+   },
+   "links": [
+    {
+     "title": "故宫博物院：张择端清明上河图卷（“高大的城门楼名东角子门，位于汴京内城东南”；驼队）",
+     "url": "https://www.dpm.org.cn/collection/paint/228226.html"
+    },
+    {
+     "title": "儒家网 吴钩 2024：《清明上河图》很可能绘于宋神宗时代，而非徽宗时代（原载《同舟共进》；匾额模糊、城门洞开）",
+     "url": "https://www.rujiazg.com/article/29200"
+    },
+    {
+     "title": "搜狐（经授权转载自澎湃新闻）2018：从《清明上河图》看开封因运河而成全球第一兴盛城市（王子奇讲座：城门下的驼队、城楼考证为上善东水门）",
+     "url": "https://m.sohu.com/a/230859384_556504"
+    },
+    {
+     "title": "香港教育局：《清明上河图》与宋代城市（胡人与骆驼，应由西方而来）",
+     "url": "https://www.edb.gov.hk/attachment/sc/curriculum-development/kla/pshe/references-and-resources/chinese-history/ancient_artifacts/Chapter11_sc.pdf"
+    },
+    {
+     "title": "人民日报海外版 2014-02-14 余辉：《清明上河图》：宋徽宗咋就没看懂？（城门无人把守）",
+     "url": "https://paper.people.com.cn/rmrbhwb/html/2014-02/14/content_1390784.htm"
+    },
+    {
+     "title": "中新网 2025-01-02 东西问·余辉：《清明上河图》中隐藏了哪些文化密码？（城门不设防）",
+     "url": "https://www.chinanews.com.cn/dxw/2025/01-02/10346759.shtml"
+    },
+    {
+     "title": "儒家网 吴钩 2025：《清明上河图》描绘的是繁华，还是危机？（城门与税务所反映东京城的开放）",
+     "url": "https://www.rujiazg.com/article/30991"
+    },
+    {
+     "title": "澎湃新闻 2015 张临生：《清明上河图》如何反映汴京城市经济（驼队出城、城门旁的税务所）",
+     "url": "https://www.thepaper.cn/newsDetail_forward_1391144"
+    }
+   ]
+  },
+  {
+   "id": "sunyang_tavern",
+   "box": [
+    3700,
+    0,
+    5750,
+    1250
+   ],
+   "name": {
+    "zh": "孙羊正店",
+    "en": "The Sun Yang Main Tavern"
+   },
+   "text": {
+    "zh": "进城不远，这座门前扎着高大“彩楼欢门”的酒楼就是“孙羊正店”，是画中最豪华的酒店。宋代“正店”是官府许可、能自己酿酒的大酒店，《东京梦华录》说京城有正店七十二户，其余都叫“脚店”。门前的“孙羊”“正店”灯箱说明它入夜还营业；店边成排的酒桶，学者推测是批发给小酒店的酒。",
+    "en": "Not far inside the gate, the tavern with a towering decorated gateway is the Sun Yang Main Tavern, the grandest in the painting. A Song main tavern (zhengdian) was licensed to brew its own wine; a Song-era record counts 72 in the capital and calls all the others jiaodian. Its lantern signs, 'Sun Yang' and 'Main Tavern', show it stayed open after dark, and the barrels stacked beside it are thought to be wine sold wholesale to smaller taverns."
+   },
+   "source": {
+    "zh": "《东京梦华录》卷二「酒楼」；中国城市报 2015；吴钩 2020、2022",
+    "en": "Dongjing Menghua Lu, vol. 2; China City Daily (2015); Wu Gou (2020, 2022)"
+   },
+   "links": [
+    {
+     "title": "中国城市报（人民网）2015-10-19：为纪念故宫博物院90华诞《清明上河图》迎来10年内首展（图解：孙羊正店、十千脚店）",
+     "url": "https://paper.people.com.cn/zgcsb/html/2015-10/19/content_1623618.htm"
+    },
+    {
+     "title": "维基文库：東京夢華錄/卷二（酒樓：“凡京師酒店，門首皆縛彩樓歡門”“在京正店七十二戶……其餘皆謂之腳店”）",
+     "url": "https://zh.wikisource.org/wiki/東京夢華錄/卷二"
+    },
+    {
+     "title": "澎湃新闻 2023 对谈｜如何走进北宋《清明上河图》中的世界（余辉、张震：孙记正店、彩楼欢门、灯箱）",
+     "url": "https://www.thepaper.cn/newsDetail_forward_23508581"
+    },
+    {
+     "title": "儒家网 吴钩 2022：梦华录：宋朝酒店知多少（正店酿酒权、门首酒桶为批发之酒）",
+     "url": "https://www.rujiazg.com/article/23479"
+    },
+    {
+     "title": "儒家网 吴钩 2020：你知道宋朝时候的民宿、市集、快餐外卖是怎么样的吗？（画中最豪华的酒店、灯箱说明入夜营业）",
+     "url": "https://www.rujiazg.com/article/17955"
+    },
+    {
+     "title": "香港教育局：《清明上河图》与宋代城市（“孙羊”“正店”灯箱，营业至夜晚）",
+     "url": "https://www.edb.gov.hk/attachment/sc/curriculum-development/kla/pshe/references-and-resources/chinese-history/ancient_artifacts/Chapter11_sc.pdf"
+    },
+    {
+     "title": "36氪 2018：从看文物到沉浸式体验，《清明上河图3.0》如何打破次元（孙羊店互动剧场）",
+     "url": "https://www.36kr.com/p/1722974552065"
+    }
+   ]
+  }
+ ]
+}

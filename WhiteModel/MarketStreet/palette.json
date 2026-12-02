@@ -1,0 +1,299 @@
+{
+ "toon": {
+  "Timber": {
+   "lit": "#b47b47",
+   "shade": "#85552d",
+   "emission": 0.0
+  },
+  "Wood": {
+   "lit": "#d29a5c",
+   "shade": "#a87240",
+   "emission": 0.0
+  },
+  "WoodFloor": {
+   "lit": "#d9a05e",
+   "shade": "#b67d42",
+   "emission": 0.0
+  },
+  "Plaster": {
+   "lit": "#f2dfb2",
+   "shade": "#d9c191",
+   "emission": 0.0
+  },
+  "Paper": {
+   "lit": "#fff4d6",
+   "shade": "#f0dcae",
+   "emission": 0.25
+  },
+  "Stone": {
+   "lit": "#cfc8bd",
+   "shade": "#a9a196",
+   "emission": 0.0
+  },
+  "Tile": {
+   "lit": "#c8c3b2",
+   "shade": "#a9a391",
+   "emission": 0.0
+  },
+  "Brick": {
+   "lit": "#bdb5a6",
+   "shade": "#968e80",
+   "emission": 0.0
+  },
+  "Cloth": {
+   "lit": "#5d88b6",
+   "shade": "#416992",
+   "emission": 0.0
+  },
+  "Cushion": {
+   "lit": "#bccca2",
+   "shade": "#96a87d",
+   "emission": 0.0
+  },
+  "Leaf": {
+   "lit": "#8fae5e",
+   "shade": "#63813d",
+   "emission": 0.0
+  },
+  "Flower": {
+   "lit": "#f2d262",
+   "shade": "#d2ab41",
+   "emission": 0.0
+  },
+  "Veg": {
+   "lit": "#8fbb5f",
+   "shade": "#62903c",
+   "emission": 0.0
+  },
+  "Chili": {
+   "lit": "#d9573b",
+   "shade": "#a8392a",
+   "emission": 0.0
+  },
+  "Ceramic": {
+   "lit": "#e6ebec",
+   "shade": "#bcc6cb",
+   "emission": 0.0
+  },
+  "Glaze": {
+   "lit": "#5e80b4",
+   "shade": "#46639a",
+   "emission": 0.0
+  },
+  "Iron": {
+   "lit": "#55504b",
+   "shade": "#35312e",
+   "emission": 0.0
+  },
+  "Water": {
+   "lit": "#8cc2d8",
+   "shade": "#6399b4",
+   "emission": 0.0
+  },
+  "Fire": {
+   "lit": "#ffb347",
+   "shade": "#ff8a2a",
+   "emission": 1.0
+  },
+  "Straw": {
+   "lit": "#dcc07a",
+   "shade": "#b89a55",
+   "emission": 0.0
+  },
+  "Roof": {
+   "lit": "#8c8a88",
+   "shade": "#64625f",
+   "emission": 0.0
+  },
+  "RoofDark": {
+   "lit": "#6c6967",
+   "shade": "#4b4846",
+   "emission": 0.0
+  },
+  "Lattice": {
+   "lit": "#c99560",
+   "shade": "#99673b",
+   "emission": 0.0
+  },
+  "StoneFloor": {
+   "lit": "#d9d2c6",
+   "shade": "#b6ada0",
+   "emission": 0.0
+  },
+  "Paving": {
+   "lit": "#c9c4bc",
+   "shade": "#a5a097",
+   "emission": 0.0
+  },
+  "Ground": {
+   "lit": "#efe3cc",
+   "shade": "#d9caae",
+   "emission": 0.0
+  },
+  "ClothRed": {
+   "lit": "#e98d86",
+   "shade": "#c4655f",
+   "emission": 0.0
+  },
+  "ClothGreen": {
+   "lit": "#a9c98a",
+   "shade": "#7fa262",
+   "emission": 0.0
+  },
+  "ClothBlue": {
+   "lit": "#7c96c8",
+   "shade": "#5872a6",
+   "emission": 0.0
+  },
+  "ClothCream": {
+   "lit": "#f6ead0",
+   "shade": "#ddcba7",
+   "emission": 0.0
+  },
+  "ClothPink": {
+   "lit": "#f2a9b2",
+   "shade": "#d27f8b",
+   "emission": 0.0
+  },
+  "ClothOrange": {
+   "lit": "#f3b267",
+   "shade": "#d38a3d",
+   "emission": 0.0
+  },
+  "Banner": {
+   "lit": "#f6e6c4",
+   "shade": "#dcc79d",
+   "emission": 0.0
+  },
+  "Emblem": {
+   "lit": "#c9705e",
+   "shade": "#a44f3f",
+   "emission": 0.0
+  },
+  "Lantern": {
+   "lit": "#f7cf76",
+   "shade": "#e5a94a",
+   "emission": 0.0
+  },
+  "LanternRed": {
+   "lit": "#e8714f",
+   "shade": "#c25034",
+   "emission": 0.0
+  },
+  "Meat": {
+   "lit": "#e07a72",
+   "shade": "#b9574f",
+   "emission": 0.0
+  },
+  "Fat": {
+   "lit": "#f6ddd2",
+   "shade": "#dfbdb0",
+   "emission": 0.0
+  },
+  "Carrot": {
+   "lit": "#f0913c",
+   "shade": "#cc6b20",
+   "emission": 0.0
+  },
+  "Radish": {
+   "lit": "#f5f1e6",
+   "shade": "#d8d1c0",
+   "emission": 0.0
+  },
+  "Eggplant": {
+   "lit": "#7b4f9e",
+   "shade": "#58337a",
+   "emission": 0.0
+  },
+  "Mushroom": {
+   "lit": "#c99a6a",
+   "shade": "#9f7248",
+   "emission": 0.0
+  },
+  "Potato": {
+   "lit": "#d8b27a",
+   "shade": "#b08754",
+   "emission": 0.0
+  },
+  "Melon": {
+   "lit": "#a4cf73",
+   "shade": "#78a84d",
+   "emission": 0.0
+  },
+  "Pumpkin": {
+   "lit": "#e6a84a",
+   "shade": "#c2832b",
+   "emission": 0.0
+  },
+  "Gourd": {
+   "lit": "#f2d27a",
+   "shade": "#d4ad4f",
+   "emission": 0.0
+  },
+  "Garlic": {
+   "lit": "#f1ebdd",
+   "shade": "#d3c9b3",
+   "emission": 0.0
+  },
+  "Grain": {
+   "lit": "#f2e6c8",
+   "shade": "#d6c59e",
+   "emission": 0.0
+  },
+  "Spice": {
+   "lit": "#c9773f",
+   "shade": "#a15527",
+   "emission": 0.0
+  },
+  "Porcelain": {
+   "lit": "#eef1f4",
+   "shade": "#bcc9d4",
+   "emission": 0.0
+  },
+  "JarDark": {
+   "lit": "#6b4a3a",
+   "shade": "#4b3125",
+   "emission": 0.0
+  },
+  "JarCloth": {
+   "lit": "#d85a44",
+   "shade": "#b03f2c",
+   "emission": 0.0
+  },
+  "Bottle": {
+   "lit": "#a7c59a",
+   "shade": "#7e9f71",
+   "emission": 0.0
+  },
+  "Basket": {
+   "lit": "#d8b06a",
+   "shade": "#ae8746",
+   "emission": 0.0
+  },
+  "Bun": {
+   "lit": "#f7efe0",
+   "shade": "#ddd0b8",
+   "emission": 0.0
+  },
+  "Egg": {
+   "lit": "#f3e4cc",
+   "shade": "#d6c2a2",
+   "emission": 0.0
+  },
+  "GateRed": {
+   "lit": "#c4553f",
+   "shade": "#9a3b29",
+   "emission": 0.0
+  },
+  "Boat": {
+   "lit": "#9a6a42",
+   "shade": "#734a2a",
+   "emission": 0.0
+  },
+  "Matting": {
+   "lit": "#c9a46a",
+   "shade": "#a27e48",
+   "emission": 0.0
+  }
+ }
+}

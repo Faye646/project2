@@ -87,13 +87,153 @@ namespace BianHe
             if (doorSpots.Count == 0)
                 doorSpots.Add(tables.Count > 0 ? tables[0].Top + new Vector3(0, -tables[0].Top.y, -3f) : Vector3.zero);
             doorBubble = MakeBubble("DoorBubble", doorSpots[0] + Vector3.up * 2.1f);
+            curtains = CurtainCloth.Build(level);   // (first: the strips come out of the walls' meshes the colliders are made from)
+            BuildColliders(level);
             SetupFloor(level, Named);
         }
+
+        // ------------------------------------------------------------------ collision (the user's ask, 2026-11-28)
+
+        /// <summary>The shop's colliders and the figures' bodies: on the Ignore Raycast layer, so that a tap on the 案台 or a
+        /// table for sale goes through them as before; the figures' own rays and casts ask for that layer by name.</summary>
+        const int EnvLayer = 2;
+        const int EnvMask = 1 << EnvLayer;
+
+        /// <summary>A level whose colliders are made already.</summary>
+        class Collided : MonoBehaviour { }
+
+        List<CurtainSheet> curtains = new();
+        readonly RaycastHit[] hits = new RaycastHit[24];
+        readonly HashSet<Collider> bodies = new();
+
+        /// <summary>Every part of the shop a figure can touch gets a collider of its own shape (a mesh collider on a child,
+        /// on the Ignore Raycast layer, with nothing drawn): the steps and the plinth, the floors, the walls, the
+        /// furniture, the railings. The figures walk on them (Ground) and slide along them (PathClear).</summary>
+        static void BuildColliders(Transform level)
+        {
+            if (level.GetComponent<Collided>()) return;
+            level.gameObject.AddComponent<Collided>();
+            foreach (var mf in level.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var mesh = mf.sharedMesh;
+                if (!mesh || !mesh.isReadable || !mf.GetComponent<MeshRenderer>()) continue;
+                var go = new GameObject("Collider");
+                go.layer = EnvLayer;
+                go.transform.SetParent(mf.transform, false);
+                go.AddComponent<MeshCollider>().sharedMesh = mesh;
+            }
+        }
+
+        /// <summary>A figure's body: an upright capsule as tall and wide as its paper figure (measured from its pictures the
+        /// first time it is shown), drawn by nothing. It keeps the figure off what it walks past and parts the curtains.</summary>
+        CapsuleCollider MakeBody(string name)
+        {
+            var go = new GameObject(name + "Body");
+            go.layer = EnvLayer;
+            go.transform.SetParent(transform, false);
+            var c = go.AddComponent<CapsuleCollider>();
+            c.direction = 1;
+            c.radius = 0.18f;
+            c.height = 1.3f;
+            c.center = new Vector3(0, 0.65f, 0);
+            bodies.Add(c);
+            return c;
+        }
+
+        void DropBody(Figure f)
+        {
+            if (f?.Body == null) return;
+            bodies.Remove(f.Body);
+            Destroy(f.Body.gameObject);
+            f.Body = null;
+        }
+
+        /// <summary>Each body where its figure stands (or sits); sized to the figure once its pictures are up; the curtains
+        /// told when the set of bodies changes.</summary>
+        void PlaceBodies()
+        {
+            foreach (var f in figures.Values.Concat(going).Append(waiter))
+            {
+                if (f?.Body == null || f.P == null) continue;
+                bool shown = f.P.Root && f.P.Root.gameObject.activeInHierarchy && (f.G != null || Staffed);
+                if (f.Body.enabled != shown) f.Body.enabled = shown;
+                if (!shown) continue;
+                if (!f.Measured)
+                {
+                    var rs = f.P.Root.GetComponentsInChildren<SpriteRenderer>();
+                    if (rs.Length > 0 && rs.Any(r => r.enabled))
+                    {
+                        var b = rs.Where(r => r.enabled).Select(r => r.bounds).Aggregate((a, x) => { a.Encapsulate(x); return a; });
+                        float hgt = Mathf.Clamp(b.max.y - f.P.Root.position.y, 0.6f, 2.2f);
+                        f.Body.height = hgt;
+                        f.Body.radius = Mathf.Clamp(Mathf.Min(b.size.x, b.size.z) * 0.5f, 0.12f, 0.24f);
+                        f.Body.center = new Vector3(0, hgt / 2, 0);
+                        f.Measured = true;
+                    }
+                }
+                f.Body.transform.position = f.P.Root.position;
+            }
+            if (curtains.Count > 0) CurtainCloth.Rest(curtains, bodies.OfType<CapsuleCollider>());   // straight down till brushed
+        }
+
+        /// <summary>The ground under a walking figure, from the shop's colliders: each step's tread on the way up and down
+        /// (no longer through the steps), the plinth, the floors. Out in the street, where nothing is under it, the route's
+        /// own height. Its feet follow the ground at a step's pace, not in a jump.</summary>
+        float Ground(Figure f, Vector3 at, float dt)
+        {
+            var from = new Vector3(at.x, at.y + 0.45f, at.z);
+            int n = Physics.RaycastNonAlloc(from, Vector3.down, hits, 1.4f, EnvMask, QueryTriggerInteraction.Ignore);
+            float best = float.NegativeInfinity;
+            for (int i = 0; i < n; i++)
+            {
+                var h = hits[i];
+                if (bodies.Contains(h.collider) || h.normal.y < 0.6f || h.point.y > at.y + 0.32f) continue;   // (people, walls, a stool's top)
+                if (h.point.y > best) best = h.point.y;
+            }
+            if (float.IsNegativeInfinity(best)) { f.Foot = at.y; return at.y; }
+            f.Foot = Mathf.MoveTowards(float.IsNaN(f.Foot) ? best : f.Foot, best, 1.8f * dt);
+            return f.Foot;
+        }
+
+        /// <summary>The way from `from` to `to` is open (its body would pass nothing of the shop above the ankles: walls, posts,
+        /// railings, the furniture; the table it is sitting down at doesn't count). Blocked, it slides along what it met
+        /// (`slide`), or stops for the moment; after a second stuck it walks its route regardless for a while.</summary>
+        bool PathClear(Figure f, Vector3 from, Vector3 to, out Vector3 slide)
+        {
+            slide = to;
+            if (f.Body == null || Time.time < f.Ghost) return true;
+            var d = new Vector3(to.x - from.x, 0, to.z - from.z);
+            float len = d.magnitude;
+            if (len < 1e-4f) return true;
+            float r = Mathf.Min(f.Body.radius, 0.16f);
+            var p1 = from + Vector3.up * (0.5f + r);
+            var p2 = from + Vector3.up * Mathf.Max(0.5f + r, f.Body.height - r);
+            int n = Physics.CapsuleCastNonAlloc(p1, p2, r, d / len, hits, len, EnvMask, QueryTriggerInteraction.Ignore);
+            // the table it is going to (a guest to sit down, the 小二 to serve) and its stools are not in its way
+            int goal = f.After == Act.SitDown ? f.Table : f == waiter && f.After == Act.Serve ? serveTable : -1;
+            Transform own = goal >= 0 && goal < tables.Count ? tables[goal].Table : null;
+            for (int i = 0; i < n; i++)
+            {
+                var h = hits[i];
+                if (bodies.Contains(h.collider) || h.distance <= 0f) continue;   // (people give way by themselves; already inside: let go)
+                if (own && (h.collider.transform.IsChildOf(own) || tables[goal].Stools.Any(s => h.collider.transform.IsChildOf(s)))) continue;
+                var nrm = new Vector3(h.normal.x, 0, h.normal.z).normalized;
+                var along = d - nrm * Vector3.Dot(d, nrm);
+                slide = from + along * 0.8f;
+                return false;
+            }
+            return true;
+        }
+
 
         void Clear()
         {
             foreach (var f in figures.Values.Concat(going).Append(waiter))
+            {
                 f?.P?.Destroy();
+                DropBody(f);
+            }
+            bodies.RemoveWhere(c => !c);
             figures.Clear();
             going.Clear();
             waiter = null;
@@ -172,6 +312,15 @@ namespace BianHe
             }
         }
 
+        /// <summary>Which stool the i-th guest of a party takes: the table's stools in an order of the party's own, so that
+        /// guests sit wherever they like (the user's ask, 2026-11-28), not always on the first stools; the same every frame.</summary>
+        static int SeatOf(Party p, int i, int n)
+        {
+            var rnd = new System.Random(p.Id * 7919 + 17);
+            var order = Enumerable.Range(0, n).OrderBy(_ => rnd.Next()).ToList();
+            return order[i % n];
+        }
+
         /// <summary>The bill flashed over the table that paid.</summary>
         public void Flash(int table, string msg)
         {
@@ -206,7 +355,7 @@ namespace BianHe
                 var p = atTable[t];
                 if (p == null) continue;
                 int n = tables[t].Seats.Count;
-                for (int i = 0; i < p.Guests.Count; i++) live.Add((p.Guests[i], t, n > 0 ? i % n : 0, Vector3.zero, i * 1.3f));
+                for (int i = 0; i < p.Guests.Count; i++) live.Add((p.Guests[i], t, n > 0 ? SeatOf(p, i, n) : 0, Vector3.zero, i * 1.3f));
             }
             int q = 0;
             foreach (var p in atDoor)
@@ -308,7 +457,7 @@ namespace BianHe
         static Sprite blob;
 
         /// <summary>A round shadow with a soft rim, 1 m across (each figure's is scaled to it), white for tinting.</summary>
-        static Sprite BlobShadow
+        public static Sprite BlobShadow
         {
             get
             {
@@ -595,6 +744,10 @@ namespace BianHe
             public bool Leaving, AtDoor;
             public Vector3 DoorSpot;
             public Act After = Act.Wait;          // what it does where the route ends
+            public CapsuleCollider Body;          // its collision body (not drawn)
+            public bool Measured;                 // the body sized to its pictures
+            public float Foot = float.NaN;        // the ground it stands on, followed at a step's pace
+            public float Stuck, Ghost;            // blocked by the shop this long; until when it walks through regardless
         }
 
         /// <summary>The looks of each kind of guest (人物.psd: each drawn, most of them recoloured), taken in turn so that the
@@ -618,7 +771,8 @@ namespace BianHe
             var pool = Looks[type];
             return pool[k % pool.Length];
         }
-        const float GuestSpeed = 0.75f, WaiterSpeed = 0.9f, SitSeconds = 0.6f, ServeSeconds = 0.7f;
+        // a brisk town walk (the user, 2026-11-30: "角色走路速度太慢了"; it was 0.75 and 0.9), the 小二 brisker still
+        const float GuestSpeed = 1.25f, WaiterSpeed = 1.5f, SitSeconds = 0.6f, ServeSeconds = 0.7f;
 
         readonly Dictionary<Guest, Figure> figures = new();
         readonly List<Figure> going = new();     // guests on their way out
@@ -646,6 +800,12 @@ namespace BianHe
 
         /// <summary>Guests still walking out.</summary>
         public bool Leaving => going.Count > 0;
+
+        /// <summary>Where guests wait at the door (the foot of the steps), for the screenshot runs.</summary>
+        public Vector3 DoorSpot => doorSpots.Count > 0 ? doorSpots[0] : Vector3.zero;
+
+        /// <summary>The shop's curtains, now cloth (for the screenshot runs).</summary>
+        public IReadOnlyList<CurtainSheet> Curtains => curtains;
 
         /// <summary>Where the 小二 waits, by the door from the kitchen.</summary>
         public Vector3 Home => home;
@@ -716,6 +876,7 @@ namespace BianHe
                          : new Vector3(hall.min.x + 0.7f, floorY, hall.center.z);
             home = grid.At(grid.NearestFree(grid.CellOf(home)));
             waiter = new Figure { P = PaperPuppet.Make("xiaoer", "Xiaoer", transform, BlobShadow), Id = nextId++, At = home, Act = Act.Wait };
+            waiter.Body = MakeBody("Xiaoer");
         }
 
         Vector3 Approach(int table, int seat)
@@ -794,6 +955,7 @@ namespace BianHe
                     f = new Figure { P = PaperPuppet.Make(NextLook(g.Type), "Guest", transform, BlobShadow), G = g, Id = nextId++, At = start,
                                      Phase = Random.value * 3f, Hold = setOff };
                     if (f.P == null) continue;
+                    f.Body = MakeBody("Guest");
                     figures[g] = f;
                     f.Table = -2;                                            // (so the first target below counts as new)
                 }
@@ -869,8 +1031,10 @@ namespace BianHe
             foreach (var f in going.Where(f => f.Act == Act.Gone).ToList())
             {
                 f.P.Destroy();
+                DropBody(f);
                 going.Remove(f);
             }
+            PlaceBodies();
         }
 
         /// <summary>Where the 小二 stands to put a table's dishes down: by the corner of the table nearest him.</summary>
@@ -932,8 +1096,19 @@ namespace BianHe
                             var b = f.Route[f.Leg];
                             var rem = new Vector3(b.x - f.At.x, 0, b.z - f.At.z);
                             float r = rem.magnitude;
-                            if (r <= move) { f.At = new Vector3(b.x, f.At.y, b.z); move -= r; f.Leg++; }
-                            else { f.At += rem / r * move; move = 0; }
+                            var next = r <= move ? new Vector3(b.x, f.At.y, b.z) : f.At + rem / r * move;
+                            if (!PathClear(f, f.At, next, out var slide))
+                            {
+                                // something of the shop in the way: along it; a second without getting on, the route regardless
+                                f.Stuck += dt;
+                                if (f.Stuck > 1f) f.Ghost = Time.time + 2f;
+                                if (PathClear(f, f.At, slide, out _)) f.At = new Vector3(slide.x, f.At.y, slide.z);
+                                move = 0;
+                                break;
+                            }
+                            f.Stuck = 0;
+                            if (r <= move) { f.At = next; move -= r; f.Leg++; }
+                            else { f.At = next; move = 0; }
                             // up or down the steps: on the treads (climbing early, coming down late)
                             float len = Vector2.Distance(new Vector2(a.x, a.z), new Vector2(b.x, b.z));
                             float s = len > 1e-4f ? 1f - Vector2.Distance(new Vector2(f.At.x, f.At.z), new Vector2(b.x, b.z)) / len : 1f;
@@ -941,6 +1116,7 @@ namespace BianHe
                                 Mathf.Lerp(a.y, b.y, b.y > a.y ? Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.1f, 0.4f, s)) : Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.6f, 0.9f, s)));
                         }
                     }
+                    f.At.y = Ground(f, f.At, dt);   // on the treads of the steps, not through them
                     if (dist > 1e-3f) f.Dir = dir;
                     bool mirror = Vector3.Dot(f.Dir, Right) < 0;
                     var pose = f.G == null && carrying.Count > 0 ? PaperPuppet.Carry(t) : PaperPuppet.Walk(t);
@@ -1045,7 +1221,7 @@ namespace BianHe
             b.Rt.position = at;
             var bg = UIKit.Rect(b.Rt, "Bg", Vector2.zero, Vector2.one);
             b.Bg = UIKit.Panel(bg, UIKit.Paper);
-            var txt = UIKit.Rect(bg, "Text", new Vector2(0, 0.3f), Vector2.one);
+            var txt = UIKit.Rect(bg, "Text", new Vector2(0, 0.3f), Vector2.one, new Vector2(10, 0), new Vector2(-10, 0));
             b.Text = UIKit.Label(txt, "", 40, UIKit.Ink, TextAnchor.MiddleCenter, FontStyle.Bold).Fit(22);
             var barBg = UIKit.Rect(bg, "Bar", new Vector2(0, 0), new Vector2(1, 0), new Vector2(20, 12), new Vector2(-20, 30));
             UIKit.Panel(barBg, new Color(0, 0, 0, 0.12f), false);

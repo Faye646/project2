@@ -106,7 +106,13 @@ namespace BianHe
         /// <summary>A new game: the shop's name, then 第一关's opening (before the first morning's buying).</summary>
         public IEnumerator Begin()
         {
-            if (!On || Seen("ch1_intro")) yield break;
+            if (!On) yield break;
+            // the chef's own name first (the user, 2026-12-01: "厨师的昵称也可以自己取"; a game saved before there was one is
+            // asked too, once): the story says it where it said 厨师
+            if (string.IsNullOrEmpty(session.ChefName))
+                yield return dialogue.AskName(Loc.T("厨师"), n => session.ChefName = n, Loc.T("昵称"), Loc.T("你叫什么名字？"),
+                                              Loc.T("系统和客人会这样叫你"), "chef_name");
+            if (Seen("ch1_intro")) yield break;
             if (string.IsNullOrEmpty(session.ShopName))
                 yield return dialogue.AskName(Loc.T("汴河小馆"), n => session.ShopName = n);
             Queue("ch1_intro");
@@ -333,8 +339,9 @@ namespace BianHe
             prompt.anchoredPosition = new Vector2(0, -150);
             prompt.sizeDelta = new Vector2(900, 120);
             UIKit.Panel(prompt, UIKit.Fire);
-            var text = UIKit.Rect(prompt, "Text", Vector2.zero, Vector2.one, new Vector2(24, 0), new Vector2(-300, 0));
-            promptText = UIKit.Label(text, "", 32, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold).Fit(18);
+            // (on the kit's yellow plaque: dark words, clear of its curled left end)
+            var text = UIKit.Rect(prompt, "Text", Vector2.zero, Vector2.one, new Vector2(UIKit.HasKit ? 64 : 24, 0), new Vector2(-300, 0));
+            promptText = UIKit.Label(text, "", 32, UIKit.HasKit ? UIKit.Ink : Color.white, TextAnchor.MiddleLeft, FontStyle.Bold).Fit(18);
             var go = UIKit.Rect(prompt, "Chase", new Vector2(1, 0.5f), new Vector2(1, 0.5f));
             go.pivot = new Vector2(1, 0.5f);
             go.anchoredPosition = new Vector2(-16, 0);
@@ -435,6 +442,15 @@ namespace BianHe
         int rank;
 
         /// <summary>{shop} and {rank} in the story's lines.</summary>
-        public string Fill(string s) => s.Replace("{shop}", session?.ShopName ?? "").Replace("{rank}", rank.ToString());
+        public string Fill(string s)
+        {
+            s = s.Replace("{shop}", session?.ShopName ?? "").Replace("{rank}", rank.ToString());
+            // the chef by the player's name for them, where the story says 厨师 / the chef (as it was if they kept that)
+            if (session?.CustomChefName is { } name)
+                s = Loc.English
+                    ? s.Replace("The chef's", name + "'s").Replace("the chef's", name + "'s").Replace("The chef", name).Replace("the chef", name)
+                    : s.Replace("厨师", name);
+            return s;
+        }
     }
 }

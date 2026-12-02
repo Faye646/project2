@@ -16,8 +16,9 @@ namespace BianHe.EditorTools
 
         public override uint GetVersion() => 4;   // 2: outline normals from the geometry; 3: food meshes readable; 4: shops readable
 
-        /// <summary>The level model and the food models.</summary>
-        static bool IsOurs(string path) => path.StartsWith("Assets/Art/Models/") || path.StartsWith("Assets/Resources/FoodModels/");
+        /// <summary>The level model, the food models and the market street.</summary>
+        static bool IsOurs(string path) => path.StartsWith("Assets/Art/Models/") || path.StartsWith("Assets/Resources/FoodModels/") ||
+                                           path.StartsWith("Assets/Resources/Market/");
 
         void OnPreprocessModel()
         {
@@ -33,7 +34,8 @@ namespace BianHe.EditorTools
             // the food is fitted into the wok, the trays and onto the table at run time from its vertices and the table's
             // (CookingScreen, GuestViews), so those meshes stay readable
             importer.isReadable = assetPath.StartsWith("Assets/Resources/FoodModels/") || assetPath.EndsWith("SM_Level1.fbx") ||
-                                  assetPath.StartsWith("Assets/Art/Models/SM_Shop");
+                                  assetPath.StartsWith("Assets/Art/Models/SM_Shop") ||
+                                  assetPath.StartsWith("Assets/Resources/Market/");   // (the street's ground: colliders, MarketStreet)
             importer.meshCompression = ModelImporterMeshCompression.Off;
         }
 

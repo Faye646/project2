@@ -14,6 +14,9 @@ namespace BianHe
     /// the view. On it the places of the game: the market by the 虹桥 and the dock on the river (where the buying is done:
     /// a tap there before opening goes to 采购), the shop (where it stands is the game's own, not a shop of the painting),
     /// and the 正店 by the city gate (孙羊店, its 彩楼欢门).
+    /// 博物馆导览 (the user's ask, 2026-11-28): the five places of the painting that museum guides explain most, each a
+    /// frame on the painting with its number, its card (what is there, why it matters) and where that comes from
+    /// (Resources/Map/museum.json, read in the painting's own order, right to left as a handscroll is unrolled).
     /// </summary>
     public class MapScreen : MonoBehaviour
     {
@@ -25,8 +28,8 @@ namespace BianHe
         int[] widths;
         int width, height = 1800, tileWidth = 2048;
         float zoom = 1f;
-        Text infoText;
-        RectTransform info;
+        Text infoText, sourceText;
+        RectTransform info, sourceRt;
         readonly List<(RectTransform rt, Vector2 at)> markers = new();
 
         /// <summary>A place on the painting was tapped: "market", "dock", "shop", "zhengdian".</summary>
@@ -94,8 +97,8 @@ namespace BianHe
             UIKit.Panel(bar, UIKit.Paper, false);
             var title = UIKit.Rect(bar, "Title", new Vector2(0, 0), new Vector2(0, 1), new Vector2(36, 0), new Vector2(560, 0));
             UIKit.Label(title, Loc.T("卷轴地图 · 清明上河图"), 40, UIKit.Ink, TextAnchor.MiddleLeft, FontStyle.Bold).Fit(22);
-            var src = UIKit.Rect(bar, "Source", new Vector2(0, 0), new Vector2(1, 1), new Vector2(580, 0), new Vector2(-560, 0));
-            UIKit.Label(src, Loc.T("北宋 张择端《清明上河图》（维基共享资源，公有领域）。拖动浏览，点地点"), 24, UIKit.InkSoft, TextAnchor.MiddleLeft).Fit(14);
+            sourceRt = UIKit.Rect(bar, "Source", new Vector2(0, 0), new Vector2(1, 1), new Vector2(580, 0), new Vector2(-560, 0));
+            sourceText = UIKit.Label(sourceRt, Loc.T("北宋 张择端《清明上河图》（维基共享资源，公有领域）。拖动浏览，点地点"), 24, UIKit.InkSoft, TextAnchor.MiddleLeft).Fit(14);
             Btn(bar, "ZoomOut", "－", new Vector2(-400, 0), () => SetZoom(zoom / 1.6f));
             Btn(bar, "ZoomIn", "＋", new Vector2(-290, 0), () => SetZoom(zoom * 1.6f));
             var close = UIKit.Rect(bar, "Close", new Vector2(1, 0.5f), new Vector2(1, 0.5f));
@@ -111,7 +114,171 @@ namespace BianHe
             UIKit.Panel(info, new Color(UIKit.Paper.r, UIKit.Paper.g, UIKit.Paper.b, 0.96f));
             infoText = UIKit.Label(info, "", 30, UIKit.Ink).Fit(18);
             info.gameObject.SetActive(false);
+            BuildTour(bar);
             canvas.gameObject.SetActive(false);
+        }
+
+        // ------------------------------------------------------------------ 博物馆导览
+
+        /// <summary>One stop of the museum's tour: its box on the painting (painting pixels, x from the left end, y from the
+        /// top) and its words in both languages; drawn as a frame over the painting with its number on it.</summary>
+        class Spot
+        {
+            public string Id;
+            public Rect Box;
+            public JToken Name, Text, Source;
+            public RectTransform Frame;
+            public Image Fill;
+            public Image[] Edges;
+        }
+
+        readonly List<Spot> spots = new();
+        bool touring;
+        int spotAt = -1;
+        RectTransform tourCard;
+        Text cardTitle, cardBody, cardSource, tourLabel;
+        JToken replica;
+        const float CardRoom = 380;   // what the card covers of the view, from its foot
+
+        /// <summary>The museum's tour is on: its spots on the painting instead of the game's places.</summary>
+        public bool Touring => touring;
+
+        /// <summary>How many spots the tour has (0: no museum.json, no tour).</summary>
+        public int SpotCount => spots.Count;
+
+        static string Tr(JToken t) => t == null ? "" : (string)t[Loc.English ? "en" : "zh"] ?? (string)t["zh"] ?? "";
+
+        static readonly string[] Circled = { "①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧" };
+
+        /// <summary>The tour's spots, its button in the bar and its card, from museum.json (no file: no tour).</summary>
+        void BuildTour(RectTransform bar)
+        {
+            var data = Resources.Load<TextAsset>("Map/museum");
+            if (data == null) return;
+            var j = JObject.Parse(data.text);
+            replica = j["replica"];
+            foreach (var s in j["spots"])
+            {
+                var b = s["box"].Select(v => (float)v).ToArray();   // x0, y0, x1, y1
+                var spot = new Spot { Id = (string)s["id"], Box = Rect.MinMaxRect(b[0], b[1], b[2], b[3]), Name = s["name"], Text = s["text"], Source = s["source"] };
+                int k = spots.Count;
+                spot.Frame = UIKit.Rect(content, "Spot_" + spot.Id, new Vector2(0, 1), new Vector2(0, 1));
+                spot.Frame.pivot = new Vector2(0, 1);
+                spot.Fill = UIKit.Img(spot.Frame, "Fill", null, Color.clear, Vector2.zero, Vector2.one);
+                spot.Edges = new[]
+                {
+                    Edge(spot.Frame, new Vector2(0, 1), new Vector2(1, 1)), Edge(spot.Frame, new Vector2(0, 0), new Vector2(1, 0)),
+                    Edge(spot.Frame, new Vector2(0, 0), new Vector2(0, 1)), Edge(spot.Frame, new Vector2(1, 0), new Vector2(1, 1)),
+                };
+                // its number and name inside its top edge: a tap there opens it
+                var tag = UIKit.Rect(spot.Frame, "Tag", new Vector2(0, 1), new Vector2(0, 1));
+                tag.pivot = new Vector2(0, 1);
+                tag.anchoredPosition = new Vector2(10, -10);
+                tag.sizeDelta = new Vector2(Loc.English ? 460 : 340, 64);   // (the spots' English names are long)
+                UIKit.Button(tag, $"{Circled[k % Circled.Length]} {Tr(spot.Name)}", 30, UIKit.Paper, UIKit.Ink, () => ShowSpot(k));
+                spot.Frame.gameObject.SetActive(false);
+                spots.Add(spot);
+            }
+            if (spots.Count == 0) return;
+
+            // the button in the bar, left of the zoom (the source line gives it room)
+            sourceRt.offsetMax = new Vector2(-800, 0);
+            var tb = UIKit.Rect(bar, "Tour", new Vector2(1, 0.5f), new Vector2(1, 0.5f));
+            tb.pivot = new Vector2(1, 0.5f);
+            tb.anchoredPosition = new Vector2(-520, 0);
+            tb.sizeDelta = new Vector2(260, 84);
+            UIKit.Button(tb, Loc.T("博物馆导览"), 32, UIKit.Accent, Color.white, () => SetTour(!touring));
+            tourLabel = tb.GetComponentInChildren<Text>();
+
+            // the card: the spot's name, what is there, where that is from; the next one and the one before
+            tourCard = UIKit.Rect(canvas.transform, "TourCard", new Vector2(0.5f, 0), new Vector2(0.5f, 0));
+            tourCard.pivot = new Vector2(0.5f, 0);
+            tourCard.anchoredPosition = new Vector2(0, 24);
+            tourCard.sizeDelta = new Vector2(1680, CardRoom - 40);
+            UIKit.Panel(tourCard, new Color(UIKit.Paper.r, UIKit.Paper.g, UIKit.Paper.b, 0.97f));
+            // the spot's number and name: on the kit's cloud title tab, or at the card's top left
+            var tab = UIKit.Window(tourCard, hills: false);   // (words fill the card)
+            if (tab != null)
+            {
+                cardTitle = UIKit.Label(tab, "", 38, UIKit.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+                cardTitle.gameObject.AddComponent<TabTitle>();   // (one line on the tab, the tab bigger for the English names)
+            }
+            else
+            {
+                var head = UIKit.Rect(tourCard, "Title", new Vector2(0, 1), new Vector2(1, 1), new Vector2(24, -78), new Vector2(-340, -12));
+                cardTitle = UIKit.Label(head, "", 40, UIKit.Ink, TextAnchor.MiddleLeft, FontStyle.Bold).Fit(22);
+            }
+            var body = UIKit.Rect(tourCard, "Body", new Vector2(0, 0), new Vector2(1, 1), new Vector2(48, 74), new Vector2(-340, tab != null ? -44 : -80));
+            cardBody = UIKit.Label(body, "", 29, UIKit.Ink, TextAnchor.UpperLeft).Fit(16);
+            cardBody.lineSpacing = 1.1f;
+            var src = UIKit.Rect(tourCard, "Source", new Vector2(0, 0), new Vector2(1, 0), new Vector2(tab != null ? 48 : 24, 30), new Vector2(-340, 72));   // (clear of the frame's foot)
+            cardSource = UIKit.Label(src, "", 22, UIKit.InkSoft, TextAnchor.MiddleLeft).Fit(13);
+            var prev = UIKit.Rect(tourCard, "Prev", new Vector2(1, 0.5f), new Vector2(1, 0.5f));
+            prev.pivot = new Vector2(1, 0.5f);
+            prev.anchoredPosition = new Vector2(-176, 0);
+            prev.sizeDelta = new Vector2(144, 100);
+            UIKit.Button(prev, Loc.T("上一处"), 30, UIKit.Card, UIKit.Ink, () => ShowSpot(spotAt - 1));
+            var next = UIKit.Rect(tourCard, "Next", new Vector2(1, 0.5f), new Vector2(1, 0.5f));
+            next.pivot = new Vector2(1, 0.5f);
+            next.anchoredPosition = new Vector2(-20, 0);
+            next.sizeDelta = new Vector2(144, 100);
+            UIKit.Button(next, Loc.T("下一处"), 30, UIKit.Fire, Color.white, () => ShowSpot(spotAt + 1));
+            tourCard.gameObject.SetActive(false);
+        }
+
+        static Image Edge(RectTransform frame, Vector2 a0, Vector2 a1)
+        {
+            var img = UIKit.Img(frame, "Edge", null, UIKit.Fire, a0, a1);
+            img.rectTransform.sizeDelta = a0.y == a1.y ? new Vector2(0, 6) : new Vector2(6, 0);
+            img.rectTransform.anchoredPosition = Vector2.zero;
+            return img;
+        }
+
+        /// <summary>The tour on (its spots, its card, the first spot or the last one seen) or off (the game's places).</summary>
+        public void SetTour(bool on)
+        {
+            touring = on && spots.Count > 0;
+            foreach (var (rt, _) in markers) rt.gameObject.SetActive(!touring);
+            foreach (var s in spots) s.Frame.gameObject.SetActive(touring);
+            if (tourCard) tourCard.gameObject.SetActive(touring);
+            info.gameObject.SetActive(false);
+            if (tourLabel) tourLabel.text = touring ? Loc.T("回到地图") : Loc.T("博物馆导览");
+            sourceText.text = touring && replica != null ? Loc.F("对照复制品：{0}", Tr(replica))
+                : Loc.T("北宋 张择端《清明上河图》（维基共享资源，公有领域）。拖动浏览，点地点");
+            if (touring) ShowSpot(Mathf.Max(0, spotAt));
+        }
+
+        /// <summary>The k-th spot (round the five): its frame lit (the others quiet), its card, the view on it above the card.</summary>
+        public void ShowSpot(int k)
+        {
+            if (spots.Count == 0) return;
+            spotAt = (k % spots.Count + spots.Count) % spots.Count;
+            var s = spots[spotAt];
+            for (int i = 0; i < spots.Count; i++)
+            {
+                bool on = i == spotAt;
+                foreach (var e in spots[i].Edges) e.color = on ? UIKit.Fire : new Color(UIKit.Ink.r, UIKit.Ink.g, UIKit.Ink.b, 0.4f);
+                spots[i].Fill.color = on ? new Color(1f, 0.86f, 0.5f, 0.12f) : Color.clear;
+                if (on) spots[i].Frame.SetAsLastSibling();
+            }
+            cardTitle.text = $"{Circled[spotAt % Circled.Length]} {Tr(s.Name)}";
+            // (best fit cannot break a line of Chinese, which has no spaces: it would always take the smallest size; the
+            // Chinese is shorter and fits at a set size)
+            cardBody.resizeTextForBestFit = Loc.English;
+            cardBody.fontSize = Loc.English ? 29 : 30;
+            cardBody.verticalOverflow = Loc.English ? VerticalWrapMode.Truncate : VerticalWrapMode.Overflow;
+            cardBody.SetWrapped(Tr(s.Text));
+            cardSource.text = Loc.F("出处：{0}", Tr(s.Source));
+            // as near as the box still fits above the card and across the view: zoomed in, its height above the card;
+            // zoomed out (the painting then lies along the top of the view, shorter than it), its foot above the card
+            var v = viewport.rect;
+            float perZoom = v.height / height;   // canvas units per painting pixel at zoom 1
+            float room = v.height - CardRoom, across = v.width / (s.Box.width * perZoom);
+            float fit = Mathf.Min(room / (s.Box.height * perZoom), across);
+            if (fit < 1f) fit = Mathf.Min(room / (s.Box.yMax * perZoom), across);
+            zoom = Mathf.Clamp(fit * 0.95f, 0.45f, 2.56f);
+            Layout();
+            CentreOn(new Vector2(s.Box.center.x, s.Box.center.y + CardRoom / 2 / Scale));
         }
 
         void Btn(RectTransform bar, string name, string label, Vector2 at, UnityEngine.Events.UnityAction act)
@@ -127,7 +294,7 @@ namespace BianHe
         {
             var rt = UIKit.Rect(content, "Place_" + id, new Vector2(0, 1), new Vector2(0, 1));
             rt.pivot = new Vector2(0.5f, 0);
-            rt.sizeDelta = new Vector2(220, 120);
+            rt.sizeDelta = new Vector2(Loc.English ? 300 : 220, 120);   // ("Rainbow Bridge" on one line)
             bool ours = id == "shop";
             var pin = UIKit.Img(rt, "Pin", UIKit.Circle, ours ? UIKit.Fire : UIKit.Accent, new Vector2(0.5f, 0), new Vector2(0.5f, 0));
             pin.rectTransform.sizeDelta = new Vector2(34, 34);
@@ -165,7 +332,9 @@ namespace BianHe
 
         public void Open(string centreOn = "shop")
         {
+            Sound.Play("page");
             canvas.gameObject.SetActive(true);
+            SetTour(false);
             info.gameObject.SetActive(false);
             Layout();
             var at = Places.FirstOrDefault(p => p.id == centreOn).at;
@@ -223,6 +392,11 @@ namespace BianHe
             {
                 rt.anchoredPosition = new Vector2(at.x * s, -at.y * s);
                 rt.localScale = Vector3.one * Mathf.Lerp(1f, 1.25f, (zoom - 1f) / 1.56f);
+            }
+            foreach (var sp in spots)
+            {
+                sp.Frame.anchoredPosition = new Vector2(sp.Box.xMin * s, -sp.Box.yMin * s);
+                sp.Frame.sizeDelta = new Vector2(sp.Box.width * s, sp.Box.height * s);
             }
         }
 

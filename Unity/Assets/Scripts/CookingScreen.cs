@@ -50,6 +50,10 @@ namespace BianHe
         RectTransform boardLayer;
         readonly List<(Image dish, Text label, Image badge, Text badgeText)> trays = new();
         readonly List<(RectTransform card, Image img, Text text)> orderViews = new();
+        readonly Recipe[] orderDish = new Recipe[6];   // the dish each order row stands for (a tap picks it: its recipe up)
+
+        /// <summary>How many times a dish has been picked from the order slip (the tutorial waits for one).</summary>
+        public int OrderPicks { get; private set; }
         Text orderNote, gaugeHint, resultText, cookButtonText;
         Image needle, cookButton;
         readonly Image[] gaugeZones = new Image[5];
@@ -66,6 +70,14 @@ namespace BianHe
         readonly Dictionary<string, RectTransform> pickerRts = new();
         RectTransform pickerPanel;
         float trayArmedUntil;
+        RectTransform gaugeRt;
+
+        // the recipe card: what the chosen dish needs, ticked as each goes into its wok (the user, 2026-12-01, after a
+        // playtest: "我希望做饭的时候可以看到食材需要啥")
+        RectTransform recipeRt, recipeGrid;
+        Text recipeTitle, recipeFoot;
+        readonly List<(string id, Image icon, Text name, Text tick)> recipeRows = new();
+        Recipe recipeFor;
 
         static readonly Color Gold = UIKit.Hex("#f2b53a");
         static readonly Color Raw = UIKit.Hex("#dfe8c8");
@@ -117,7 +129,10 @@ namespace BianHe
             public int Index;
             public Vector3 Spot;                 // over the wok (cook_set.json woks[k])
             public float Scale = 1f;             // the finished dish's scale there
-            public Vector3 Fire;                 // its fire mouth
+            public Vector3 Fire;                 // its fire mouth (the middle of the stove's front over it)
+            public Vector3 Hearth;               // where its fire burns, on the logs in its firebox (cook_set.json hearths[k])
+            public bool InBox;                   // the set has fireboxes (an older one: a painted fire mouth on the front)
+            public Renderer[] Flames = new Renderer[0], Embers = new Renderer[0];   // its modelled flames (no particles); its coals
             public Vector3 Axis;                 // the middle of its wok's inside, at the bottom
             public float K = 1f;                 // its wok over the one WokProfile describes
             public Renderer[] Wok = new Renderer[0], Lid = new Renderer[0];
@@ -132,6 +147,8 @@ namespace BianHe
             public readonly HashSet<string> Prep = new();   // … and what of it is in already
             public Image Glow, CardBg, Gold, Tick;
             public RectTransform WokRt;          // the tap area on its wok
+            public ParticleSystem[] FireFx = new ParticleSystem[0], SmokeFx = new ParticleSystem[0];   // its fire, its 锅气
+            public float[] FireRates, SmokeRates;                                                     // their own emission rates
             public RectTransform NameTag;        // its dish's name, for the video
             public Text NameText;
             public Outline CardEdge;
@@ -156,6 +173,10 @@ namespace BianHe
             setRoot = cookSet;
             mpb = new MaterialPropertyBlock();
             LoadSet();
+            // the blue towel over the counter's left end: taken out (the user, 2026-11-29; build_cook_view.py no longer makes it).
+            // In CookSet.fbx it is the object "Towel" (its material M_Card_Towel)
+            foreach (var t in cookSet ? cookSet.GetComponentsInChildren<Transform>(true) : new Transform[0])
+                if (t.name.StartsWith("Towel") || t.name.StartsWith("Card_Towel")) t.gameObject.SetActive(false);
             canvas = UIKit.Canvas("CookingScreen", 10);
             canvas.transform.SetParent(transform, false);
             group = canvas.gameObject.AddComponent<CanvasGroup>();
@@ -171,6 +192,7 @@ namespace BianHe
             BuildBoard(pinLayer);
             BuildStove(art, root);
             BuildTop(root);
+            BuildRecipeCard(root);
             BuildPicker(root);
 
             var toastRt = UIKit.Rect(root, "Toast", new Vector2(0.3f, 0.62f), new Vector2(0.7f, 0.62f), new Vector2(0, -50), new Vector2(0, 50));
@@ -200,6 +222,15 @@ namespace BianHe
             markers.Offset = o;
             var fires = markers.Has("fires") ? markers.Vecs("fires").ToList() : new List<Vector3> { markers.Vec("fire") };
             foreach (var b in burners) b.Fire = fires[Mathf.Min(b.Index, fires.Count - 1)];
+            if (markers.Has("hearths"))
+            {
+                var hearths = markers.Vecs("hearths").ToList();
+                foreach (var b in burners)
+                {
+                    b.Hearth = hearths[Mathf.Min(b.Index, hearths.Count - 1)];
+                    b.InBox = true;
+                }
+            }
 
             var cam = markers.Obj("camera");
             var go = new GameObject("CookCamera");
@@ -209,6 +240,7 @@ namespace BianHe
             go.transform.SetPositionAndRotation(o + cam.Vec("pos"), Quaternion.LookRotation(cam.Vec("forward"), cam.Vec("up")));
             camHome = go.transform.position;
             MeasureSet();
+            BuildFx(cam.Vec("forward"));
             setCam.usePhysicalProperties = true;
             setCam.focalLength = cam.Num("focal");
             setCam.sensorSize = new Vector2(cam.Num("sensor"), cam.Num("sensor") * 9f / 16f);
@@ -219,6 +251,104 @@ namespace BianHe
             setCam.farClipPlane = 9f;   // the set is within a few metres: the shadow map spans only that, sharp
             setCam.depth = 5;
             setCam.enabled = false;
+            SetUpSun();
+            if (markers.Has("window")) BuildShaft(markers.Vecs("window").ToList());
+        }
+
+        /// <summary>The sunbeam seen in the air (Resources/Shaders/LightShaft): the four sides of the beam from the window's
+        /// opening (cook_set.json window: its corners low and high) along the kitchen's sun down to the stove top's height,
+        /// a faint warm glow; where the beam meets the counter and the stove, the light on them is the sun's own (its
+        /// shadows: the window's bars, the curtain, the woks).</summary>
+        void BuildShaft(List<Vector3> window)
+        {
+            var shader = Resources.Load<Shader>("Shaders/LightShaft");
+            if (!shader || window.Count < 2) return;
+            var d = kitchenSun * Vector3.forward;   // the sun's way
+            if (d.y > -0.05f) return;
+            Vector3 lo = window[0], hi = window[1];
+            var a = new[] { new Vector3(lo.x, lo.y, lo.z), new Vector3(hi.x, lo.y, lo.z), new Vector3(hi.x, hi.y, lo.z), new Vector3(lo.x, hi.y, lo.z) };
+            float footY = setRoot.position.y + 0.96f;   // the stove top
+            Vector3 Foot(Vector3 p) => p + d * ((p.y - footY) / -d.y);
+            var vs = new List<Vector3>();
+            var uv = new List<Vector2>();
+            var tri = new List<int>();
+            for (int k = 0; k < 4; k++)
+            {
+                Vector3 p = a[k], q = a[(k + 1) % 4];
+                int o = vs.Count;
+                vs.AddRange(new[] { p, q, Foot(q), Foot(p) });
+                uv.AddRange(new[] { new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1) });
+                tri.AddRange(new[] { o, o + 1, o + 2, o, o + 2, o + 3 });
+            }
+            var mesh = new Mesh { name = "SunShaft" };
+            mesh.SetVertices(vs);
+            mesh.SetUVs(0, uv);
+            mesh.SetTriangles(tri, 0);
+            mesh.RecalculateBounds();
+            var go = new GameObject("SunShaft") { layer = setRoot.gameObject.layer };   // (its corners are in the world)
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = new Material(shader) { name = "SunShaft" };
+            mr.sharedMaterial.SetColor("_Color", new Color(1f, 0.86f, 0.62f, 0.17f));
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+        }
+
+        // ------------------------------------------------------------------ the kitchen's light
+
+        // The sun is set for the hall: it casts from high above, so that each shadow falls under what casts it (ShadeLight).
+        // Seen through the kitchen's camera, which looks at a wall, that hid every shadow behind its thing (the user,
+        // 2026-11-30: "给厨房那些都要做影子，符合物理引擎的阴影"). So while the kitchen's camera draws, the sun comes from where
+        // the painted light comes from (the upper left, on the camera's side), lower: each thing casts its shadow back onto
+        // the wall, the shelf, the counter or the stove top behind it, to the right and down, as the light on it says.
+        // 2026-11-30, the user: "灶台哪里的阳光呢" — the kitchen's sun now shines in at its window, from behind and the left,
+        // low: a beam of sunlight across the counter's end and the stove's top, the window's bars and curtain in it, what
+        // stands in it casting its shadow out toward the room; the rest of the room in the wall's shade, lit by the day
+        // (the painted light)
+        static readonly Vector3 KitchenSunAlong = new Vector3(0.8f, 0f, -0.6f);   // in through the window, onto the stove top
+        const float KitchenSunElevation = 35f;   // (high enough that the counter and the stove top face it fully)
+        const float HallCastDepth = 1f, HallSunWarm = 0.35f, KitchenCastDepth = 0.65f, KitchenSunWarm = 1f;   // (the room in a light shade, the beam warm in it)
+        static readonly int CastDepthId = Shader.PropertyToID("_CastDepth"), SunWarmId = Shader.PropertyToID("_SunWarm");
+        Light sun;
+        Quaternion hallSun, kitchenSun;
+
+        void SetUpSun()
+        {
+            sun = RenderSettings.sun;
+            if (!sun) sun = FindObjectsByType<Light>(FindObjectsInactive.Exclude).FirstOrDefault(l => l.type == LightType.Directional);
+            if (!sun) return;
+            hallSun = sun.transform.rotation;
+            kitchenSun = ShadeLight.ShadowSun(KitchenSunAlong, KitchenSunElevation);
+            UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += BeforeCamera;
+        }
+
+        /// <summary>The sun turned for the camera about to draw: the kitchen's or the hall's.</summary>
+        void BeforeCamera(UnityEngine.Rendering.ScriptableRenderContext context, Camera cam)
+        {
+            bool kitchen = cam == setCam;
+            if (sun) sun.transform.rotation = kitchen ? kitchenSun : hallSun;
+            Shader.SetGlobalFloat(CastDepthId, kitchen ? KitchenCastDepth : HallCastDepth);
+            Shader.SetGlobalFloat(SunWarmId, kitchen ? KitchenSunWarm : HallSunWarm);
+        }
+
+        void OnDestroy()
+        {
+            UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= BeforeCamera;
+            if (sun) sun.transform.rotation = hallSun;
+            Shader.SetGlobalVectorArray(FireLightsId, new Vector4[4]);
+        }
+
+        // the firelight in each firebox (WatercolorLit's _FireLights: where, how bright), on its sooty walls, its floor, the
+        // hearth stone and the floor in front of the stove; out while the screen is closed
+        static readonly int FireLightsId = Shader.PropertyToID("_FireLights");
+        static readonly int FireLightColorId = Shader.PropertyToID("_FireLightColor");
+        readonly Vector4[] fireLights = new Vector4[4];
+
+        void SetFireLights(bool on)
+        {
+            if (!on) System.Array.Clear(fireLights, 0, fireLights.Length);
+            Shader.SetGlobalColor(FireLightColorId, new Color(1f, 0.56f, 0.24f));
+            Shader.SetGlobalVectorArray(FireLightsId, fireLights);
         }
 
         void Pin(RectTransform rt, Vector3 world, Vector2 halfMetres)
@@ -262,7 +392,7 @@ namespace BianHe
         {
             var rt = UIKit.Rect(parent, "Plaque_" + text, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             UIKit.Panel(rt, PlaqueWood).raycastTarget = false;
-            UIKit.Label(rt, text, 28, UIKit.Ink, TextAnchor.MiddleCenter, FontStyle.Bold).Fit(14);
+            UIKit.Label(rt, text, 28, UIKit.Ink, TextAnchor.MiddleCenter, FontStyle.Bold).Fit(12).Between(0.6f);   // (between its curled ends)
             return rt;
         }
 
@@ -282,7 +412,7 @@ namespace BianHe
                 hit.color = Color.clear;
                 var b = t.gameObject.AddComponent<Button>();
                 b.transition = Selectable.Transition.None;
-                b.onClick.AddListener(() => TapTray(idx));
+                b.Clicks().onClick.AddListener(() => TapTray(idx));
                 var dish = UIKit.Img(t, "Dish", null, Color.white, new Vector2(0.02f, 0.05f), new Vector2(0.98f, 1.35f), preserveAspect: true);
                 var lab = UIKit.Rect(t, "Label", new Vector2(-0.05f, -0.34f), new Vector2(1.05f, -0.04f));
                 var labBg = UIKit.Panel(lab, new Color(UIKit.Ink.r, UIKit.Ink.g, UIKit.Ink.b, 0.75f), false);
@@ -355,7 +485,7 @@ namespace BianHe
             it.Ring = UIKit.Img(it.Cell, "Glow", UIKit.Circle, new Color(1f, 0.86f, 0.45f, 0.3f), new Vector2(0.02f, 0.02f), new Vector2(0.98f, 0.98f), preserveAspect: true);
             var nameRt = UIKit.Rect(it.Cell, "Name", new Vector2(0.1f, -0.02f), new Vector2(0.9f, 0.16f));
             UIKit.Panel(nameRt, new Color(1f, 0.97f, 0.9f, 0.85f), false).raycastTarget = false;
-            it.Name = UIKit.Label(nameRt, session.Data.IngredientName(id), 18, UIKit.Ink, TextAnchor.MiddleCenter, FontStyle.Bold).Fit(9);
+            it.Name = UIKit.Label(nameRt, session.Data.IngredientName(id), 18, UIKit.Ink, TextAnchor.MiddleCenter, FontStyle.Bold).Fit(8).Between(0.45f);
             var nameBox = (RectTransform)it.Name.transform;              // the pill's width (LineRoom gives it a line's height)
             nameBox.offsetMin = new Vector2(2, nameBox.offsetMin.y);
             nameBox.offsetMax = new Vector2(-2, nameBox.offsetMax.y);
@@ -377,7 +507,7 @@ namespace BianHe
 
             // 火候 gauge above the stove: stacked half rings, each filled from the left up to its end, so
             // the gold band (and the 仙味 core for 高等菜) sits in the middle: raw | gold | core | gold | raw
-            var gauge = UIKit.Rect(art, "Gauge", new Vector2(0.745f, 0.64f), new Vector2(0.945f, 0.855f));
+            var gauge = gaugeRt = UIKit.Rect(art, "Gauge", new Vector2(0.745f, 0.64f), new Vector2(0.945f, 0.855f));
             controls.Add(gauge);
             // a solid face, so the shelf jars and the chili string behind the dial don't show through the ring
             UIKit.Img(gauge, "Face", UIKit.HalfDisc, new Color(UIKit.Paper.r, UIKit.Paper.g, UIKit.Paper.b, 0.95f), new Vector2(-0.03f, -0.03f), new Vector2(1.03f, 1.06f));
@@ -401,10 +531,10 @@ namespace BianHe
             needle.color = UIKit.Ink;
             needle.raycastTarget = false;
             UIKit.Img(pivot, "Hub", UIKit.Circle, UIKit.Ink, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f)).rectTransform.sizeDelta = new Vector2(28, 28);
-            var hint = UIKit.Rect(art, "GaugeHint", new Vector2(0.72f, 0.585f), new Vector2(0.97f, 0.63f));
+            var hint = UIKit.Rect(art, "GaugeHint", new Vector2(Loc.English ? 0.68f : 0.72f, 0.585f), new Vector2(0.97f, 0.63f));   // (the English is longer)
             controls.Add(hint);
             UIKit.Panel(hint, new Color(UIKit.Paper.r, UIKit.Paper.g, UIKit.Paper.b, 0.92f), false);
-            gaugeHint = UIKit.Label(hint, "", 22, UIKit.Ink).Fit(14);
+            gaugeHint = UIKit.Label(hint, "", 22, UIKit.Ink).Fit(14).Between(0.6f);
             var bar = UIKit.Rect(hint, "TimeLeft", new Vector2(0, 0), new Vector2(1, 0), new Vector2(8, 3), new Vector2(-8, 9));
             timeBar = UIKit.Panel(bar, Green, false);
             timeBar.type = Image.Type.Filled;
@@ -446,7 +576,7 @@ namespace BianHe
             hit.color = Color.clear;
             var btn = wok.gameObject.AddComponent<Button>();
             btn.transition = Selectable.Transition.None;
-            btn.onClick.AddListener(() => TapBurner(k));
+            btn.Clicks().onClick.AddListener(() => TapBurner(k));
             for (int i = 0; i < 3; i++)
                 b.Steam.Add(UIKit.Img(wok, "Steam" + i, UIKit.Circle, new Color(1, 1, 1, 0), new Vector2(0.22f + i * 0.2f, 0.5f), new Vector2(0.38f + i * 0.2f, 0.95f), preserveAspect: true));
 
@@ -457,9 +587,11 @@ namespace BianHe
             b.CardBg.raycastTarget = true;
             var cardBtn = card.gameObject.AddComponent<Button>();
             cardBtn.transition = Selectable.Transition.None;
-            cardBtn.onClick.AddListener(() => TapBurner(k));
+            cardBtn.Clicks().onClick.AddListener(() => TapBurner(k));
             b.CardEdge = card.gameObject.AddComponent<Outline>();
-            b.CardText = UIKit.Label(UIKit.Rect(card, "Text", Vector2.zero, Vector2.one), "", 22, UIKit.Ink, TextAnchor.MiddleCenter, FontStyle.Bold).Fit(12);
+            // (between the plaque's curled ends; best fit alone: one smaller line rather than two cut short)
+            b.CardText = UIKit.Label(UIKit.Rect(card, "Text", new Vector2(UIKit.HasKit ? 0.13f : 0.04f, 0), new Vector2(UIKit.HasKit ? 0.87f : 0.96f, 1)), "", 22, UIKit.Ink,
+                                     TextAnchor.MiddleCenter, FontStyle.Bold).Fit(7);
             // the 火候 bar: the needle's way across, the gold band in its middle, a tick where the needle is
             b.Bar = UIKit.Rect(card, "Bar", new Vector2(0.08f, 0.14f), new Vector2(0.92f, 0.36f));
             UIKit.Img(b.Bar, "Raw", null, Raw, Vector2.zero, Vector2.one);
@@ -471,7 +603,7 @@ namespace BianHe
             b.NameTag = UIKit.Rect(art, "NameTag" + k, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             Pin(b.NameTag, b.Spot + new Vector3(0, -0.05f, -0.28f), new Vector2(0.21f, 0.042f));
             UIKit.Panel(b.NameTag, new Color(UIKit.Paper.r, UIKit.Paper.g, UIKit.Paper.b, 0.9f), false).raycastTarget = false;
-            b.NameText = UIKit.Label(b.NameTag, "", 24, UIKit.Ink, TextAnchor.MiddleCenter, FontStyle.Bold).Fit(12);
+            b.NameText = UIKit.Label(b.NameTag, "", 24, UIKit.Ink, TextAnchor.MiddleCenter, FontStyle.Bold).Fit(9).Between(0.4f);
             b.NameTag.gameObject.SetActive(false);
         }
 
@@ -485,27 +617,180 @@ namespace BianHe
             var chip = UIKit.Rect(head, "Chip", new Vector2(0.38f, 0.12f), new Vector2(0.97f, 0.88f));
             UIKit.Panel(chip, UIKit.Paper, false).raycastTarget = false;
             headerDish = UIKit.Img(chip, "Pic", null, Color.white, new Vector2(0.02f, 0.02f), new Vector2(0.3f, 0.98f), preserveAspect: true);
+            headerDish.enabled = false;   // (no white square before a dish is picked)
             headerName = UIKit.Label(UIKit.Rect(chip, "Name", new Vector2(0.28f, 0), Vector2.one), Loc.T("选菜 ▾"), 30, UIKit.Ink, TextAnchor.MiddleCenter, FontStyle.Bold).Fit(16);
             headerName.resizeTextForBestFit = true;   // the longer names smaller, on two lines
             headerName.resizeTextMinSize = 16;
             headerName.resizeTextMaxSize = 30;
             headerName.verticalOverflow = VerticalWrapMode.Truncate;
+            headerName.gameObject.AddComponent<OneLine>().Least = 0.55f;   // ("Hu Flatbread ▾" on one line, smaller, not on two)
+            if (UIKit.HasKit) headerName.rectTransform.offsetMax = new Vector2(-30, headerName.rectTransform.offsetMax.y);   // (off the chip's curl)
 
             // orders: a paper slip under the header
             var left = ordersRt = UIKit.Rect(root, "Orders", new Vector2(0.015f, 0.56f), new Vector2(0.2f, 0.86f));
             UIKit.Panel(left, new Color(UIKit.Paper.r, UIKit.Paper.g, UIKit.Paper.b, 0.9f));
             for (int i = 0; i < 6; i++)
             {
+                int row = i;
                 var card = UIKit.Rect(left, "Order" + i, new Vector2(0, 1 - (i + 1) / 6.6f), new Vector2(1, 1 - i / 6.6f), new Vector2(10, 2), new Vector2(-10, -2));
                 var img = UIKit.Panel(card, UIKit.Paper, false);
-                var txt = UIKit.Label(card, "", 22, UIKit.Ink, TextAnchor.MiddleLeft).Fit(14);
+                var txt = UIKit.Label(card, "", 22, UIKit.Ink, TextAnchor.MiddleLeft).Fit(14).Between();
+                txt.raycastTarget = false;
+                // a dish someone ordered, tapped: it is the one cooked now, its recipe up (the user, 2026-12-01: "我要求点一点
+                // 别人点的菜，我就要看到菜谱")
+                var b = card.gameObject.AddComponent<Button>();
+                b.targetGraphic = img;
+                b.onClick.AddListener(() =>
+                {
+                    if (orderDish[row] is not { } dish) return;
+                    Sound.Click();
+                    Select(dish);
+                    ShowPicker(false);
+                    OrderPicks++;
+                });
                 orderViews.Add((card, img, txt));
             }
-            orderNote = UIKit.Label(UIKit.Rect(left, "Note", Vector2.zero, new Vector2(1, 0.1f)), "", 18, UIKit.InkSoft, TextAnchor.MiddleLeft);
+            orderNote = UIKit.Label(UIKit.Rect(left, "Note", Vector2.zero, new Vector2(1, 0.1f), new Vector2(UIKit.HasKit ? 22 : 8, UIKit.HasKit ? 18 : 2), new Vector2(UIKit.HasKit ? -22 : -8, 0)),
+                                    "", 18, UIKit.InkSoft, TextAnchor.MiddleLeft).Fit(12);   // (inside the frame's rim)
 
             var back = backRt = UIKit.Rect(root, "Back", new Vector2(0.85f, 0.895f), new Vector2(0.985f, 0.975f));
             controls.Add(back);
             UIKit.Button(back, Loc.T("返回前堂"), 30, UIKit.Accent, Color.white, Close);
+        }
+
+        /// <summary>The recipe card, on the wall beside the order slip: the chosen dish's ingredients and seasonings, each
+        /// with its picture, how many, and a tick once it is in the wok (缺 in red when the storeroom is short of it); under
+        /// them how far along the putting in is.</summary>
+        void BuildRecipeCard(Transform root)
+        {
+            var card = recipeRt = UIKit.Rect(root, "Recipe", new Vector2(0.207f, 0.56f), new Vector2(0.372f, 0.86f));
+            controls.Add(card);
+            UIKit.Panel(card, new Color(UIKit.Paper.r, UIKit.Paper.g, UIKit.Paper.b, 0.94f));
+            float rim = UIKit.HasKit ? 22 : 10;   // (inside the frame's rim)
+            recipeTitle = UIKit.Label(UIKit.Rect(card, "Title", new Vector2(0, 0.83f), new Vector2(1, 1), new Vector2(rim, 0), new Vector2(-rim, -rim * 0.6f)),
+                                      "", 25, UIKit.Ink, TextAnchor.MiddleCenter, FontStyle.Bold).Fit(14);
+            recipeGrid = UIKit.Rect(card, "Grid", new Vector2(0, 0.15f), new Vector2(1, 0.83f), new Vector2(rim, 0), new Vector2(-rim, 0));
+            recipeFoot = UIKit.Label(UIKit.Rect(card, "Foot", new Vector2(0, 0), new Vector2(1, 0.15f), new Vector2(rim, rim * 0.6f), new Vector2(-rim, 0)),
+                                     "", 19, UIKit.InkSoft, TextAnchor.MiddleCenter).Fit(11);
+        }
+
+        /// <summary>The recipe card's rows for a dish: in two columns when it needs more than four things.</summary>
+        void LayOutRecipe(Recipe r)
+        {
+            recipeFor = r;
+            foreach (Transform c in recipeGrid) Destroy(c.gameObject);
+            recipeRows.Clear();
+            if (r == null) return;
+            var ids = Needs(r).ToList();
+            int cols = ids.Count > 4 ? 2 : 1, rows = Mathf.Max(3, (ids.Count + cols - 1) / cols);
+            for (int k = 0; k < ids.Count; k++)
+            {
+                int row = k / cols, col = k % cols;
+                var cell = UIKit.Rect(recipeGrid, "Need_" + ids[k], new Vector2(col / (float)cols, 1 - (row + 1) / (float)rows),
+                                      new Vector2((col + 1) / (float)cols, 1 - row / (float)rows), new Vector2(2, 2), new Vector2(-2, -2));
+                var icon = UIKit.Img(cell, "Icon", DishSprite(ids[k]), Color.white, new Vector2(0, 0.02f), new Vector2(cols == 1 ? 0.2f : 0.34f, 0.98f), preserveAspect: true);
+                icon.raycastTarget = false;
+                int n = NeedOf(r, ids[k]);
+                var name = UIKit.Label(UIKit.Rect(cell, "Name", new Vector2(cols == 1 ? 0.22f : 0.36f, 0), new Vector2(0.84f, 1)),
+                                       session.Data.IngredientName(ids[k]) + (n > 1 ? (Loc.English ? " x" : " ×") + n : ""),
+                                       cols == 1 ? 24 : 20, UIKit.Ink, TextAnchor.MiddleLeft, FontStyle.Bold).Fit(11);
+                var tick = UIKit.Label(UIKit.Rect(cell, "Tick", new Vector2(0.8f, 0), new Vector2(1, 1)), "", 28, Green, TextAnchor.MiddleCenter, FontStyle.Bold).Fit(12);
+                tick.gameObject.AddComponent<Outline>().effectColor = Color.white;
+                recipeRows.Add((ids[k], icon, name, tick));
+            }
+        }
+
+        /// <summary>The recipe card this frame: ticks for what is in the wok (`inWok`), 缺 for what the storeroom lacks.</summary>
+        void UpdateRecipe(HashSet<string> inWok, long now)
+        {
+            recipeRt.gameObject.SetActive(!DemoQuiet);
+            if (selected != recipeFor) LayOutRecipe(selected);
+            if (selected == null)
+            {
+                recipeTitle.text = Loc.T("要用的食材");
+                recipeFoot.text = Loc.T("先点左上角选菜");
+                return;
+            }
+            foreach (var (id, icon, name, tick) in recipeRows)
+            {
+                bool added = inWok.Contains(id);
+                bool gone = !added && session.Pantry.Count(id) < NeedOf(selected, id);
+                tick.text = added ? "✓" : gone ? Loc.T("缺料") : "";
+                tick.color = added ? Green : Burn;
+                name.color = gone ? Burn : added ? UIKit.InkSoft : UIKit.Ink;
+                icon.color = added ? new Color(1f, 1f, 1f, 0.5f) : Color.white;
+            }
+            recipeTitle.text = Loc.F("{0}要用", selected.Name);
+            var s = ActiveStove;
+            bool thisCooking = s.Dish == selected && s.State(now) is StoveState.Cooking or StoveState.Burning;
+            recipeFoot.text = thisCooking ? Loc.T("下锅了：指针进金色就点「出锅」")
+                                          : Loc.F("放进锅里 {0}/{1}·放齐自动开火", recipeRows.Count(rr => inWok.Contains(rr.id)), recipeRows.Count);
+        }
+
+        // ------------------------------------------------------------------ the keyboard
+
+        /// <summary>The keyboard (GameFlow.HandleKeys; not in the lesson's steps, which take their own): E or Enter puts the
+        /// next thing the dish needs into the wok, Space 出锅 / 装盘, 1–4 a wok, Q 选菜 (then a number for the dish), F serves
+        /// the first tray someone is waiting for (or throws out a burnt one), A 自动装盘, Esc back to the hall.</summary>
+        public void Keys()
+        {
+            if (!IsOpen) return;
+            if (PickerOpen)
+            {
+                int d = KeyInput.Number();
+                if (d >= 0 && d < pickerCards.Count) { Sound.Click(); Select(pickerCards[d].r); ShowPicker(false); }
+                else if (KeyInput.Back || KeyInput.Down(UnityEngine.InputSystem.Key.Q)) ShowPicker(false);
+                return;
+            }
+            int w = KeyInput.Number();
+            if (w >= 0) { if (w < burners.Count) TapBurner(w); return; }
+            if (KeyInput.Down(UnityEngine.InputSystem.Key.Space)) { TapCook(); return; }
+            if (KeyInput.Down(UnityEngine.InputSystem.Key.E) || KeyInput.Down(UnityEngine.InputSystem.Key.Enter) || KeyInput.Down(UnityEngine.InputSystem.Key.NumpadEnter))
+            {
+                var next = StillNeeded().FirstOrDefault();
+                if (next != null) TapItem(next);
+                else if (selected == null) ShowPicker(true);
+                else Toast(Loc.T("锅都占着，先出锅或装盘"), UIKit.Ink);
+                return;
+            }
+            if (KeyInput.Down(UnityEngine.InputSystem.Key.Q)) { ShowPicker(true); return; }
+            if (KeyInput.Down(UnityEngine.InputSystem.Key.F))
+            {
+                for (int i = 0; i < trays.Count; i++)
+                    if (session.Trays[i] is { } t && (t.q == Quality.Burnt || session.PendingCount(t.dish) > 0)) { TapTray(i); return; }
+                Toast(Loc.T("放置区没有要端的菜"), UIKit.Ink);
+                return;
+            }
+            if (KeyInput.Down(UnityEngine.InputSystem.Key.A)) { session.AutoPlate = !session.AutoPlate; Sound.Click(); return; }
+            if (KeyInput.Back) Close();
+        }
+
+        // ------------------------------------------------------------------ for the tutorial (Tutorial)
+
+        /// <summary>Open and faded in.</summary>
+        public bool Ready => IsOpen && fade >= 1f;
+        public Recipe Selected => selected;
+        public bool PickerOpen => picker && picker.gameObject.activeSelf;
+        public int PickedStove => stoveIndex;
+        public RectTransform OrdersRect => ordersRt;
+        public RectTransform BackRect => backRt;
+        public RectTransform RecipeRect => recipeRt;
+        public RectTransform HeaderRect => headerRt;
+        public RectTransform GaugeRect => gaugeRt;
+        public RectTransform CookButtonRect => cookButton ? cookButton.rectTransform : null;
+        public RectTransform ItemRect(string id) => items.FirstOrDefault(it => it.Id == id)?.Cell;
+        public RectTransform TrayRect(int i) => i >= 0 && i < trayRts.Count ? trayRts[i] : null;
+        public RectTransform PickerCardRect(string id) => id != null && pickerRts.TryGetValue(id, out var r) ? r : null;
+
+        /// <summary>What the chosen dish still needs in the wok it would go into (in the board's order), none while every
+        /// wok is busy.</summary>
+        public IEnumerable<string> StillNeeded()
+        {
+            if (selected == null) return Enumerable.Empty<string>();
+            var into = Target();
+            if (into == null) return Enumerable.Empty<string>();
+            var inWok = into.PrepDish == selected ? into.Prep : new HashSet<string>();
+            return Needs(selected).Where(id => !inWok.Contains(id)).ToList();
         }
 
         void BuildPicker(Transform root)
@@ -575,6 +860,7 @@ namespace BianHe
             if (!IsOpen) return;
             IsOpen = false;
             setCam.enabled = false;
+            SetFireLights(false);
             ShowPicker(false);
             canvas.gameObject.SetActive(false);
             Closed?.Invoke();
@@ -591,6 +877,7 @@ namespace BianHe
         {
             selected = r;
             headerDish.sprite = DishSprite(r.Id);
+            headerDish.enabled = headerDish.sprite != null;
             headerName.text = r.Name + " ▾";
             LayOutBoard(r);
         }
@@ -628,6 +915,7 @@ namespace BianHe
             stoveIndex = b.Index;
             if (b.PrepDish != selected) { b.Prep.Clear(); b.PrepDish = selected; }
             b.Prep.Add(id);
+            Sound.Play("chop");
             session.Preparing[b.Index] = true;   // 自动做菜 leaves this wok alone
             if (Needs(selected).All(b.Prep.Contains))
             {
@@ -689,6 +977,7 @@ namespace BianHe
             if (session.InWok[stoveIndex] != null)
             {
                 if (!session.Plate(stoveIndex)) Toast(Loc.T("放置区满了，先把菜端出去"), UIKit.Ink);
+                else Sound.Play("clink", 0.6f, 1.15f);
                 return;
             }
             var s = ActiveStove;
@@ -741,8 +1030,15 @@ namespace BianHe
         {
             toast.text = msg;
             toastBg.color = new Color(bg.r, bg.g, bg.b, 0.93f);
-            toast.transform.parent.gameObject.SetActive(true);
-            toastUntil = Time.time + 1.8f;
+            var box = (RectTransform)toast.transform.parent;
+            box.gameObject.SetActive(true);
+            // as tall as its words need (a long English one runs to three lines: it went over its box, 2026-12-01), and up
+            // long enough to be read
+            float half = Mathf.Max(50f, (toast.preferredHeight + 12f + 24f) / 2f);
+            box.offsetMin = new Vector2(box.offsetMin.x, -half);
+            box.offsetMax = new Vector2(box.offsetMax.x, half);
+            bool cjk = msg.Any(c => c >= 0x3400 && c <= 0x9fff);
+            toastUntil = Time.time + Mathf.Clamp(msg.Length * (cjk ? 0.09f : 0.045f), 1.8f, 4.5f);
         }
 
         // ------------------------------------------------------------------ for the screenshot run
@@ -931,7 +1227,6 @@ namespace BianHe
             float t = Time.time;
             if (fade < 1) { fade = Mathf.Min(1, fade + Time.deltaTime / 0.18f); group.alpha = fade; }
             if (toast.transform.parent.gameObject.activeSelf && t > toastUntil) toast.transform.parent.gameObject.SetActive(false);
-            if (UnityEngine.InputSystem.Keyboard.current?.escapeKey.wasPressedThisFrame == true) Close();
             long now = GameSession.NowMs;
 
             UpdateOrders(now);
@@ -950,6 +1245,7 @@ namespace BianHe
             var into = selected != null ? Target() : null;
             var needs = into != null ? Needs(selected).ToHashSet() : new HashSet<string>();
             var inWok = into != null && into.PrepDish == selected ? into.Prep : new HashSet<string>();
+            UpdateRecipe(inWok, now);
             foreach (var it in items)
             {
                 int have = session.Pantry.Count(it.Id);
@@ -997,6 +1293,7 @@ namespace BianHe
 
             // every block: what is in its wok, its fire and lid, the steam, its card
             foreach (var b in burners) UpdateBurner(b, now, t);
+            SetFireLights(true);
             UpdateFlight();
 
             // the picked block: the gauge and the button
@@ -1028,7 +1325,8 @@ namespace BianHe
             foreach (var r in b.Lid) r.enabled = !open;
             if (b.FireCard)
             {
-                float lit = !open ? 0.32f : cooking ? 1f : 0.78f;
+                // with the particle flames the painted fire is the dark mouth behind them, its logs glowing dimly
+                float lit = b.FireFx.Length > 0 ? (!open ? 0.2f : cooking ? 0.5f : 0.4f) : !open ? 0.32f : cooking ? 1f : 0.78f;
                 b.FireCard.GetPropertyBlock(mpb);
                 mpb.SetColor(TintId, new Color(lit, lit, lit, 1f));
                 mpb.SetFloat(FlickerId, cooking ? 1f : open ? 0.35f : 0f);
@@ -1049,10 +1347,31 @@ namespace BianHe
             UpdateRaw(b, raw, cooking, st == StoveState.Burning, t);
             UpdateDone(b, done, t);
 
-            b.Glow.color = new Color(1f, 0.62f, 0.2f, cooking ? 0.14f + 0.06f * Mathf.Sin(t * 9f + b.Index) : 0f);
+            // the firebox: the coals glow while the block is open, the modelled flames burn only without the particle fire,
+            // and the firelight wavers in it, low while the block only stands open, high while it cooks
+            foreach (var r in b.Flames) r.enabled = open && b.FireFx.Length == 0;
+            foreach (var r in b.Embers) r.enabled = open;
+            if (b.InBox && b.Index < fireLights.Length)
+            {
+                float heat = !open ? 0f : cooking ? 1f : 0.5f;
+                heat *= 0.75f + 0.25f * Mathf.PerlinNoise(t * 7f, b.Index * 3.7f);
+                var at = b.Hearth + Vector3.up * 0.1f;
+                fireLights[b.Index] = new Vector4(at.x, at.y, at.z, heat * 1.6f);
+            }
+            b.Glow.color = new Color(1f, 0.62f, 0.2f, cooking && b.FireFx.Length == 0 && !b.InBox ? 0.14f + 0.06f * Mathf.Sin(t * 9f + b.Index) : 0f);   // (the flat glow only on a painted mouth without the particle fire)
             b.Glow.transform.localScale = Vector3.one * (cooking ? 1.1f + 0.08f * Mathf.Sin(t * 13f + b.Index) : 1f);
             bool puff = done != null && t - b.DoneSince < 0.8f;   // a burst of steam as the dish comes out
-            for (int i = 0; i < b.Steam.Count; i++)
+            // the particles: the fire low while the block only stands open, high while it cooks; the 锅气 while it cooks,
+            // thick and dark as it burns, a burst at 出锅
+            Rate(b.FireFx, b.FireRates, !open ? 0f : cooking ? 1f : 0.35f);
+            Rate(b.SmokeFx, b.SmokeRates, st == StoveState.Burning ? 1.7f : puff ? 1.4f : cooking ? 0.85f : done != null ? 0.25f : 0f);
+            foreach (var ps in b.SmokeFx)
+            {
+                var m = ps.main;
+                m.startColor = st == StoveState.Burning ? new Color(0.3f, 0.28f, 0.27f, 0.9f) : new Color(1f, 0.98f, 0.95f, 0.75f);
+            }
+            for (int i = 0; i < b.Steam.Count && b.SmokeFx.Length > 0; i++) b.Steam[i].color = Color.clear;   // (the 2D steam, kept for a copy without the FX)
+            for (int i = 0; i < b.Steam.Count && b.SmokeFx.Length == 0; i++)
             {
                 float ph = (t * (puff ? 1.4f : 0.6f) + i / 3f + b.Index * 0.29f) % 1f;
                 float a = puff ? 0.6f : done != null ? 0.18f : !cooking ? 0 : st == StoveState.Burning ? 0.55f : 0.35f;
@@ -1067,7 +1386,6 @@ namespace BianHe
                 bool result = t < b.ResultUntil;
                 b.NameText.text = result ? b.Result : dishName;
                 b.NameText.color = result ? b.ResultColor : UIKit.Ink;
-                b.NameText.fontSize = Mathf.RoundToInt(Mathf.Clamp(b.NameTag.rect.height * 0.5f, 16f, 34f));
             }
         }
 
@@ -1084,7 +1402,7 @@ namespace BianHe
             Color bg = UIKit.Paper, fg = UIKit.Ink;
             bool bar = false;
             bool auto = session.AutoStove[b.Index];
-            if (!stove.Unlocked) { text = Loc.F("「{0}」开", OpensAt(b.Index)); bg = UIKit.Locked; fg = UIKit.InkSoft; }
+            if (!stove.Unlocked) { text = Loc.F("「{0}」开", Loc.English ? OpensAt(b.Index).Replace("Level ", "Lv ") : OpensAt(b.Index)); bg = UIKit.Locked; fg = UIKit.InkSoft; }   // ("From Lv 1-2" on the small card)
             else if (auto && done is { } ad) { text = Loc.F("自动·{0}·等托盘", ad.dish.Name); bg = UIKit.Hex("#dbe8c3"); }
             else if (auto && st == StoveState.Cooking)
             {
@@ -1119,7 +1437,7 @@ namespace BianHe
             b.CardText.color = fg;
             b.CardBg.color = bg;
             var tr = b.CardText.rectTransform;
-            tr.anchorMin = new Vector2(0, bar ? 0.36f : 0f);
+            tr.anchorMin = new Vector2(tr.anchorMin.x, bar ? 0.36f : 0f);
             b.Bar.gameObject.SetActive(bar);
             bool picked = b.Index == stoveIndex && stove.Unlocked;
             b.CardEdge.effectColor = picked ? UIKit.Hex("#d9861c") : new Color(UIKit.Ink.r, UIKit.Ink.g, UIKit.Ink.b, 0.45f);
@@ -1135,6 +1453,84 @@ namespace BianHe
         readonly List<Bounds> trayRooms = new();   // the inside of each tray, its floor at the bottom
         Bounds boardRoom;
         JObject rawPieces;            // Resources/raw_pieces.json (build_raw.py): per ingredient, its pieces
+
+        /// <summary>
+        /// The fire in each block's fire mouth and the 锅气 over its wok, as particles (the user's ask, 2026-11-28): the calm
+        /// fire and the bright smoke of Real Fire &amp; Smoke, an Asset Store package licensed for project1, copied into
+        /// Resources/FX and kept out of the public repository (.git/info/exclude). A copy without it keeps the painted fire
+        /// cards and the 2D steam it had before.
+        /// </summary>
+        void BuildFx(Vector3 camForward)
+        {
+            var fire = Resources.Load<GameObject>("FX/FireCalm");
+            var smoke = Resources.Load<GameObject>("FX/SmokeBright");
+            if (!fire && !smoke) return;
+            var into = Vector3.ProjectOnPlane(camForward, Vector3.up).normalized;   // into the stove, away from the camera
+            foreach (var b in burners)
+            {
+                // on the logs in its firebox (an older set: in the painted mouth, in front of its painted fire); no halo, smoke
+                // or sparks, which would show through the bricks and the stove top
+                if (fire)
+                    b.FireFx = Place(fire, $"Fire{b.Index}", b.InBox ? b.Hearth : b.Fire - into * 0.04f - Vector3.up * 0.1f,
+                                     (b.InBox ? BoxFireScale : FireScale) * b.K, out b.FireRates, "Glow", "Smoke", "SimpleEmbers");
+                if (smoke)
+                {
+                    b.SmokeFx = Place(smoke, $"WokSmoke{b.Index}", b.Axis + Vector3.up * 0.2f * b.K, SmokeScale * b.K, out b.SmokeRates);
+                    foreach (var r in b.SmokeFx.Select(ps => ps.GetComponent<ParticleSystemRenderer>()).Where(r => r))
+                    {
+                        // the 锅气 whiter than the package's grey wisps (a copy of its material, shared by the four woks)
+                        if (!steamMat)
+                        {
+                            steamMat = new Material(r.sharedMaterial) { name = "WokSteam" };
+                            if (steamMat.HasProperty("_BaseColor")) steamMat.SetColor("_BaseColor", new Color(1.7f, 1.68f, 1.64f, 1f));
+                        }
+                        r.sharedMaterial = steamMat;
+                    }
+                }
+            }
+        }
+
+        const float FireScale = 0.65f, SmokeScale = 0.38f;   // the effects' size against the stove (FireCalm is a campfire)
+        const float BoxFireScale = 0.8f;                      // in a firebox: as wide as its opening lets show
+        Material steamMat;
+
+        /// <summary>An effect put in the set (scaled with it, in its layer), all its emitters' rates noted, none emitting yet;
+        /// the parts named in `drop` left out.</summary>
+        ParticleSystem[] Place(GameObject prefab, string name, Vector3 at, float scale, out float[] rates, params string[] drop)
+        {
+            var go = Instantiate(prefab, setRoot);
+            go.name = name;
+            foreach (var part in go.GetComponentsInChildren<Transform>(true).Where(t => t != go.transform && drop.Contains(t.name)).ToList())
+                DestroyImmediate(part.gameObject);
+            go.transform.position = at;
+            go.transform.rotation = prefab.transform.localRotation;   // as made: both lie on their backs (-90° about x), emitting up their z
+            go.transform.localScale = Vector3.one * scale / Mathf.Max(1e-4f, setRoot.lossyScale.x);
+            foreach (var tr in go.GetComponentsInChildren<Transform>(true)) tr.gameObject.layer = setRoot.gameObject.layer;
+            var ps = go.GetComponentsInChildren<ParticleSystem>(true);
+            rates = new float[ps.Length];
+            for (int i = 0; i < ps.Length; i++)
+            {
+                var main = ps[i].main;
+                main.scalingMode = ParticleSystemScalingMode.Hierarchy;   // the whole effect at the set's size
+                main.playOnAwake = true;
+                rates[i] = ps[i].emission.rateOverTimeMultiplier;
+                var em = ps[i].emission;
+                em.rateOverTimeMultiplier = 0f;
+            }
+            return ps;
+        }
+
+        /// <summary>The effect's emitters at k times their own rate (0: none new; those in the air go on and fade).</summary>
+        static void Rate(ParticleSystem[] ps, float[] rates, float k)
+        {
+            for (int i = 0; i < ps.Length; i++)
+            {
+                if (!ps[i]) continue;
+                var em = ps[i].emission;
+                em.rateOverTimeMultiplier = rates[i] * k;
+                if (k > 0 && !ps[i].isPlaying) ps[i].Play();
+            }
+        }
 
         /// <summary>The woks and the trays measured from the set itself, so that the food is fitted into them; each block's
         /// wok, lid and fire mouth found by name.</summary>
@@ -1156,7 +1552,15 @@ namespace BianHe
                 bl.Wok = rends.Where(r => r == wok || r.name.StartsWith($"WokHandle{k}_")).ToArray();
                 bl.Lid = rends.Where(r => r.name == "Lid" + k).ToArray();
                 bl.FireCard = Find("FireMouth" + k) ?? (k == 0 ? Find("FireMouth") : null);
+                bl.Flames = rends.Where(r => r.name.StartsWith($"Flame{k}_")).ToArray();
+                bl.Embers = rends.Where(r => r.name.StartsWith($"Ember{k}_") || r.name == "Coals" + k).ToArray();
+                // a plate over its opening, only in the sun's shadow map: the kitchen's sun comes from the front and would
+                // light the firebox to its back; in its shade it is dark, lit by its own fire
+                var shade = Find("FireboxShade" + k);
+                if (shade) shade.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
             }
+            var view = Find("Sky");   // (the painted view out of the window: the sun shines in through it)
+            if (view) view.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             for (int i = 0; i < GameSession.TrayCount; i++)
             {
                 var tr = Find("Tray" + i);
@@ -1523,7 +1927,7 @@ namespace BianHe
         void UpdateOrders(long now)
         {
             ordersRt.gameObject.SetActive(!DemoQuiet);
-            var rows = new List<(string text, Color bg, Color fg)>();
+            var rows = new List<(string text, Color bg, Color fg, Recipe dish)>();
             foreach (var p in session.Service.Parties)
             {
                 if (p.State == PartyState.Waiting)
@@ -1531,21 +1935,25 @@ namespace BianHe
                     long left = p.OrderedMs + p.PatienceMs - now;
                     var head = p.Late ? Loc.F("{0} 号桌 催单！{1}秒", p.Table + 1, CookRules.Seconds(p.LeaveAtMs - now))
                                       : Loc.F("{0} 号桌·耐心 {1}秒", p.Table + 1, CookRules.Seconds(left));
-                    rows.Add((head, p.Late ? UIKit.Hex("#f2c6b4") : UIKit.CardDark, p.Late ? Burn : UIKit.Ink));
+                    rows.Add((head, p.Late ? UIKit.Hex("#f2c6b4") : UIKit.CardDark, p.Late ? Burn : UIKit.Ink, null));
                     foreach (var g in p.Plates.GroupBy(pl => pl.Dish.Name))
                     {
                         int served = g.Count(pl => pl.Served), all = g.Count();
+                        var dish = g.First().Dish;
+                        bool shown = dish == selected && served < all;   // (the one whose recipe is up: lit gold)
                         rows.Add((Loc.F("　{0}{1}{2}", g.Key, (all > 1 ? $"{(Loc.English ? " x" : " ×")}{all}" : ""), (served == all ? Loc.T("　✓") : served > 0 ? Loc.F("　{0}/{1}", served, all) : "")),
-                                  served == all ? UIKit.Hex("#e4efc9") : UIKit.Paper, served == all ? UIKit.InkSoft : UIKit.Ink));
+                                  served == all ? UIKit.Hex("#e4efc9") : shown ? UIKit.Hex("#f6dc94") : UIKit.Paper, served == all ? UIKit.InkSoft : UIKit.Ink,
+                                  served < all ? dish : null));
                     }
                 }
                 else if (p.State == PartyState.Dining)
-                    rows.Add((Loc.F("{0} 号桌·用餐中", p.Table + 1), UIKit.Hex("#e4efc9"), Green));
+                    rows.Add((Loc.F("{0} 号桌·用餐中", p.Table + 1), UIKit.Hex("#e4efc9"), Green, null));
             }
             for (int i = 0; i < orderViews.Count; i++)
             {
                 var (card, img, text) = orderViews[i];
                 card.gameObject.SetActive(i < rows.Count);
+                orderDish[i] = i < rows.Count ? rows[i].dish : null;
                 if (i >= rows.Count) continue;
                 text.text = rows[i].text;
                 img.color = rows[i].bg;

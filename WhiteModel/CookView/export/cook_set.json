@@ -173,6 +173,40 @@
    -0.004
   ]
  ],
+ "hearths": [
+  [
+   0.43,
+   0.14,
+   0.17
+  ],
+  [
+   0.95,
+   0.14,
+   0.17
+  ],
+  [
+   1.47,
+   0.14,
+   0.17
+  ],
+  [
+   1.99,
+   0.14,
+   0.17
+  ]
+ ],
+ "window": [
+  [
+   -1.2,
+   1.45,
+   1.35
+  ],
+  [
+   0.3,
+   2.28,
+   1.35
+  ]
+ ],
  "fire": [
   1.21,
   0.368,
@@ -199,10 +233,8 @@
  },
  "cards": {
   "Card_ChiliString": "chili",
-  "Card_FireMouth": "firemouth",
   "Card_Scroll": "scroll",
   "Card_Sieve": "sieve",
-  "Card_Towel": "towel",
   "Card_WindowView": "windowview"
  },
  "materials": {
@@ -239,6 +271,17 @@
    "dappled": false,
    "emissive": false
   },
+  "C_Char": {
+   "lit": "#4e3628",
+   "shade": "#2e1f16",
+   "tex": null,
+   "scale": 1.0,
+   "sat": 1.28,
+   "val": 1.08,
+   "kind": "food",
+   "dappled": false,
+   "emissive": false
+  },
   "C_Chili": {
    "lit": "#d24a34",
    "shade": "#a33427",
@@ -271,6 +314,17 @@
    "kind": "cloth",
    "dappled": false,
    "emissive": false
+  },
+  "C_Coals": {
+   "lit": "#cf5a22",
+   "shade": "#a8441a",
+   "tex": null,
+   "scale": 1.0,
+   "sat": 1.28,
+   "val": 1.08,
+   "kind": "food",
+   "dappled": false,
+   "emissive": true
   },
   "C_Counter": {
    "lit": "#b0672f",
@@ -436,6 +490,17 @@
    "kind": "food",
    "dappled": false,
    "emissive": true
+  },
+  "C_Soot": {
+   "lit": "#2b1e16",
+   "shade": "#1a120c",
+   "tex": null,
+   "scale": 1.0,
+   "sat": 1.28,
+   "val": 1.08,
+   "kind": "food",
+   "dappled": false,
+   "emissive": false
   },
   "C_Straw": {
    "lit": "#d6b36c",

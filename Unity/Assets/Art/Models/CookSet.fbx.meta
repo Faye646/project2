@@ -397,6 +397,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_C_Coals
+    second: {fileID: 2100000, guid: d245b644533840c4dae2dcfe9ded59da, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_C_ColaDark
     second: {fileID: 2100000, guid: b6301c9bafca0dd4d994bac6f8601659, type: 2}
   - first:
@@ -1154,6 +1159,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_C_Sky
     second: {fileID: 2100000, guid: d80340bbe31abe84d8f2793483e977b5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_C_Soot
+    second: {fileID: 2100000, guid: 91646299d902ab14bb2ae6a95dd21f58, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

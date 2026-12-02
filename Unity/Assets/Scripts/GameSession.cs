@@ -65,6 +65,21 @@ namespace BianHe
         /// <summary>The shop's name, given by the player before 第一关 (the story's 【店名】).</summary>
         public string ShopName = "";
 
+        /// <summary>The chef's name as the player gave it (asked before 第一关, after the shop's; the user, 2026-12-01:
+        /// "厨师的昵称也可以自己取，要加上"). Empty: not asked yet.</summary>
+        public string ChefName = "";
+
+        /// <summary>The chef's name if the player gave one of their own (not the suggested 厨师 / Chef): the dialogue's name
+        /// tab and the story's lines say it in place of 厨师 / the chef. Null: the story's own word.</summary>
+        public string CustomChefName =>
+            string.IsNullOrWhiteSpace(ChefName) || ChefName.Trim() == "厨师" || ChefName.Trim().Equals("Chef", System.StringComparison.OrdinalIgnoreCase)
+                ? null : ChefName.Trim();
+
+        /// <summary>The menu's dishes the storeroom can't make even one of, each with what it lacks (the user, 2026-12-01:
+        /// "我菜都没买完，你要提醒我缺什么让我去买，说我现在这样开不了店").</summary>
+        public List<(Recipe dish, List<string> missing)> ShortDishes() =>
+            OpenRecipes().Where(r => Pantry.Portions(r) == 0).Select(r => (r, Pantry.Short(r).ToList())).ToList();
+
         /// <summary>Dishes the player has taken off the menu on the recipe page (they stay unlocked).</summary>
         public readonly HashSet<string> OffMenu = new();
 
@@ -190,7 +205,8 @@ namespace BianHe
         {
             Resume();
             Data = GameData.Parse(Resources.Load<TextAsset>("GameData").text);
-            Service = new Service(Data, seed is { } s ? new System.Random(s) : new System.Random());
+            Service = new Service(Data, seed is { } s ? new System.Random(s) : new System.Random(),
+                                  seed is { } s2 ? new System.Random(s2 + 2) : new System.Random());
             Rng = seed is { } m ? new System.Random(m + 1) : new System.Random();
             Premises = new Premises(Data);
             Pantry = new Pantry(Data);
@@ -206,12 +222,23 @@ namespace BianHe
             OpenStoves();
         }
 
-        /// <summary>The stove's blocks open by 声望: one at 一级①, one more with each upgrade, all four from 二级 on.</summary>
+        /// <summary>The stove's blocks open by 声望: one at 一级①, one more with each upgrade, all four from 二级 on; and all four
+        /// go up a tier together (the user's rule, 2026-11-28): 初等 to 一级③, 中等 from 二级 (the 中等菜), 高等 from 四级.</summary>
         public void OpenStoves()
         {
             int open = CookRules.StovesOpen(Data.Stages.IndexOf(Stage));
-            for (int i = 0; i < Stoves.Count; i++) Stoves[i].Unlocked = i < open;
+            var tier = TierAt(Stage);
+            for (int i = 0; i < Stoves.Count; i++)
+            {
+                Stoves[i].Unlocked = i < open;
+                Stoves[i].Tier = tier;
+            }
         }
+
+        /// <summary>The stove's tier at a stage: 初等, 中等 from 二级, 高等 from 四级.</summary>
+        public StoveTier TierAt(StageInfo s) =>
+            Data.StageIndex(s.Id) >= Data.StageIndex("4") ? StoveTier.Advanced :
+            Data.StageIndex(s.Id) >= Data.StageIndex("2") ? StoveTier.Medium : StoveTier.Basic;
 
         /// <summary>A stove at work could cook it (its tier is high enough).</summary>
         public bool Cookable(Recipe r) => Stoves.Any(s => s.Unlocked && CookRules.CanCook(s.Tier, r.Difficulty));
@@ -683,6 +710,20 @@ namespace BianHe
             return ok;
         }
 
+        /// <summary>
+        /// 讲价 at a shop of the street (its vendor key there: 菜贩, 肉铺, 调料 …), a duel of words (HaggleDuel) on the
+        /// session's own luck (a run with a seed haggles the same). The caller settles it (SettleHaggle) once it is over.
+        /// </summary>
+        public HaggleDuel StartHaggle(string shop) => new(HaggleDuel.For(shop), Rng);
+
+        /// <summary>A haggle over: the vendor sells at `cut` off today (0: his own price). Won in front of a 2 级 小二, it
+        /// counts toward his learning to bargain, as a won bargain always did.</summary>
+        public void SettleHaggle(string vendor, double cut)
+        {
+            Market.Settle(vendor, cut);
+            if (cut > 0) LearntBargaining = Staff.Watch(Day.Day) ?? LearntBargaining;
+        }
+
         /// <summary>The 小二 who just learnt to bargain (said once by the market page, which clears it).</summary>
         public Waiter LearntBargaining;
 
@@ -836,7 +877,9 @@ namespace BianHe
             var before = OpenRecipes().ToList();
             Xp += Service.Xp;
             Cash += Service.Revenue;
-            NewlyOpened = OpenRecipes().Where(r => !before.Contains(r)).ToList();
+            // (the stoves go up a tier the next morning with the stage: what they can cook then counts as new)
+            NewlyOpened = Data.Recipes.Where(r => r.IsOpen(Xp, Flags) && (int)TierAt(Stage) >= r.Difficulty && !OffMenu.Contains(r.Id) &&
+                                                  !before.Contains(r)).ToList();
             if (!ContestToday) Reputation = 0.6 + 0.4 * Service.GoodRate;   // 口碑系数 for tomorrow (the 比拼 doesn't count)
             Food.Spoiled = Pantry.Overnight(Rng);                          // 过夜: what is left spoils at its rate
             (WagesPaid, WagesOwing) = Staff.Close(Day.Day, ref Cash);       // 工钱: owed by the day, paid every tenth

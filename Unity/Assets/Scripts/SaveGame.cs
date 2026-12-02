@@ -17,6 +17,7 @@ namespace BianHe
     {
         public int Version = 1;
         public string ShopName;
+        public string ChefName;       // the player's own name for the chef (empty in a game saved before there was one)
         public int Day;
         public bool Settled;          // saved at the closing: the next morning is due
         public int Xp, Cash;
@@ -86,7 +87,7 @@ namespace BianHe
 
         public static SaveGame From(GameSession s) => new()
         {
-            ShopName = s.ShopName, Day = s.Day.Day, Settled = s.Day.Phase == DayPhase.Settlement,
+            ShopName = s.ShopName, ChefName = s.ChefName, Day = s.Day.Day, Settled = s.Day.Phase == DayPhase.Settlement,
             Xp = s.Xp, Cash = s.Cash, Reputation = s.Reputation,
             Flags = s.Flags.ToList(), Achievements = s.Achievements.ToList(), OffMenu = s.OffMenu.ToList(),
             Tables = s.Premises.Bought.ToList(), ExpansionDay = s.Premises.ExpansionDay,
@@ -105,6 +106,7 @@ namespace BianHe
         public void Into(GameSession s)
         {
             s.ShopName = ShopName ?? "";
+            s.ChefName = ChefName ?? "";
             s.Xp = Xp;
             s.Cash = Cash;
             s.Reputation = Reputation;

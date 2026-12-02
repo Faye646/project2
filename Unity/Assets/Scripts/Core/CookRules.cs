@@ -37,8 +37,10 @@ namespace BianHe.Core
             return startMs + (long)Math.Round(baseMs * (1.0 - speedup)) + GraceMs;
         }
 
-        /// <summary>One full swing, left → right → left.</summary>
-        public static int SwingPeriodMs(int difficulty) => difficulty switch { 1 => 1600, 2 => 1300, _ => 1000 };
+        /// <summary>One full swing, left → right → left: 3 / 2.5 / 2 s (were 1.6 / 1.3 / 1; the user, 2026-12-01, after a
+        /// playtest: "完美判定有点难，你让那个指针走的慢一些"). A simple dish's needle now stays in the gold about a third of
+        /// a second each time it crosses (it was under a fifth).</summary>
+        public static int SwingPeriodMs(int difficulty) => difficulty switch { 1 => 3000, 2 => 2500, _ => 2000 };
 
         /// <summary>Half the width of the gold band, as a fraction of the gauge (the band is centred on 0.5).</summary>
         public static double GoldHalfWidth(int difficulty) => difficulty switch { 1 => 0.11, 2 => 0.085, _ => 0.065 };

@@ -65,15 +65,17 @@ namespace BianHe
             dim.gameObject.AddComponent<Image>().color = new Color(0.16f, 0.1f, 0.05f, 0.45f);   // blocks the hall behind it
             var page = UIKit.Rect(root, "Page", Vector2.zero, Vector2.one, new Vector2(60, 40), new Vector2(-60, -40));
             UIKit.Panel(page, UIKit.Paper);
+            UIKit.Window(page, tab: false, tassel: false, hills: false);   // (the page fills the screen: its title stays at its top left)
 
             // the head: what the page is, the money and the storeroom, and the way back
-            UIKit.Label(UIKit.Place(page, "Title", 40, 18, 360, 84), Loc.T("集市采购"), 52, UIKit.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
-            info = UIKit.Label(UIKit.Place(page, "Info", 400, 18, 1060, 84), "", 30, UIKit.InkSoft, TextAnchor.MiddleLeft).Fit(18);
+            float hx = UIKit.HasKit ? 70 : 40, hy = UIKit.HasKit ? 34 : 18;   // (inside the kit frame's band)
+            UIKit.Label(UIKit.Place(page, "Title", hx, hy, 330, 76), Loc.T("集市采购"), 48, UIKit.Ink, TextAnchor.MiddleLeft, FontStyle.Bold).Fit(28);
+            info = UIKit.Label(UIKit.Place(page, "Info", hx + 360, hy, 1030, 76), "", 30, UIKit.InkSoft, TextAnchor.MiddleLeft).Fit(18);
             var back = UIKit.Rect(page, "Back", new Vector2(1, 1), new Vector2(1, 1));
             back.pivot = new Vector2(1, 1);
-            back.anchoredPosition = new Vector2(-30, -20);
-            back.sizeDelta = new Vector2(230, 80);
-            UIKit.Button(back, Loc.T("回店里"), 36, UIKit.Accent, Color.white, Close);
+            back.anchoredPosition = UIKit.HasKit ? new Vector2(-170, -34) : new Vector2(-30, -20);   // (clear of the frame's corner cloud)
+            back.sizeDelta = new Vector2(Loc.English ? 270 : 230, 80);   // ("Back to Shop" on one line)
+            backText = UIKit.Button(back, Loc.T("回店里"), 36, UIKit.Accent, Color.white, Close).GetComponentInChildren<Text>();
 
             stallList = UIKit.Place(page, "Stalls", 30, 120, 300, 740);
             goodsArea = UIKit.Place(page, "Goods", 360, 230, 1410, 640);
@@ -93,10 +95,13 @@ namespace BianHe
             bargainNote = UIKit.Label(UIKit.Place(bargainRow, "Note", 100, 0, 1020, 80), "", 30, UIKit.Ink, TextAnchor.MiddleLeft).Fit(18);
 
             // the order: what it holds, what it costs, what stands in the way; 清空 and 买下
-            var foot = UIKit.Rect(page, "Foot", new Vector2(0, 0), new Vector2(1, 0), new Vector2(30, 20), new Vector2(-30, 120));
+            var foot = UIKit.HasKit   // (with the kit: above the frame's bottom band)
+                ? UIKit.Rect(page, "Foot", new Vector2(0, 0), new Vector2(1, 0), new Vector2(44, 50), new Vector2(-44, 150))
+                : UIKit.Rect(page, "Foot", new Vector2(0, 0), new Vector2(1, 0), new Vector2(30, 20), new Vector2(-30, 120));
             UIKit.Panel(foot, UIKit.Card, false);
-            cartText = UIKit.Label(UIKit.Rect(foot, "Cart", new Vector2(0, 0.42f), new Vector2(0.68f, 1)), "", 28, UIKit.Ink, TextAnchor.MiddleLeft).Fit(16);
-            cartWarn = UIKit.Label(UIKit.Rect(foot, "Warn", new Vector2(0, 0), new Vector2(0.68f, 0.45f)), "", 26, UIKit.Fire, TextAnchor.MiddleLeft).Fit(16);
+            float footIn = UIKit.HasKit ? 30 : 0, rim = UIKit.HasKit ? 13 : 0;   // (off the plaque's left curl and its rim)
+            cartText = UIKit.Label(UIKit.Rect(foot, "Cart", new Vector2(0, 0.5f), new Vector2(0.68f, 1), new Vector2(footIn, 0), new Vector2(0, -rim)), "", 28, UIKit.Ink, TextAnchor.MiddleLeft).Fit(16);
+            cartWarn = UIKit.Label(UIKit.Rect(foot, "Warn", new Vector2(0, 0), new Vector2(0.68f, 0.5f), new Vector2(footIn, rim), Vector2.zero), "", 26, UIKit.Fire, TextAnchor.MiddleLeft).Fit(16);
             // 小二代买: once a 小二 has learnt to bargain, he fills the order himself and talks the vendors down
             waiterBuy = UIKit.Rect(foot, "WaiterBuy", new Vector2(0.555f, 0.15f), new Vector2(0.69f, 0.85f));
             UIKit.Button(waiterBuy, Loc.T("小二代买"), 32, UIKit.Good, Color.white, WaiterShop);
@@ -113,11 +118,12 @@ namespace BianHe
             report = UIKit.Rect(root, "Report", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             report.sizeDelta = new Vector2(1500, 860);
             UIKit.Panel(report, UIKit.Paper);
-            UIKit.Label(UIKit.Rect(report, "Title", new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -100), new Vector2(0, -16)), Loc.T("到货验货"), 50, UIKit.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
-            reportNote = UIKit.Label(UIKit.Place(report, "Note", 60, 100, 1380, 50), "", 26, UIKit.InkSoft).Fit(16);
-            reportLeft = UIKit.Label(UIKit.Place(report, "Left", 60, 165, 680, 470), "", 28, UIKit.Ink, TextAnchor.UpperLeft);
-            reportRight = UIKit.Label(UIKit.Place(report, "Right", 760, 165, 680, 470), "", 28, UIKit.Ink, TextAnchor.UpperLeft);
-            reportLeft.lineSpacing = reportRight.lineSpacing = 1.2f;
+            UIKit.Title(UIKit.Window(report), UIKit.Rect(report, "Title", new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -100), new Vector2(0, -16)), Loc.T("到货验货"), 50);
+            // (the words clear of the tassel that hangs at the top right, about 110 px in from the frame's edge)
+            reportNote = UIKit.Label(UIKit.Place(report, "Note", 60, 100, 1300, 50), "", 26, UIKit.InkSoft).Fit(16);
+            reportLeft = UIKit.Label(UIKit.Place(report, "Left", 60, 165, 640, 470), "", 28, UIKit.Ink, TextAnchor.UpperLeft).Fit(16);
+            reportRight = UIKit.Label(UIKit.Place(report, "Right", 730, 165, 630, 470), "", 28, UIKit.Ink, TextAnchor.UpperLeft).Fit(16);
+            reportLeft.lineSpacing = reportRight.lineSpacing = 1.1f;
             reportSum = UIKit.Label(UIKit.Place(report, "Sum", 60, 645, 1380, 56), "", 32, UIKit.Ink, TextAnchor.MiddleCenter, FontStyle.Bold).Fit(20);
             var ok = UIKit.Rect(report, "Ok", new Vector2(0.5f, 0), new Vector2(0.5f, 0));
             ok.pivot = new Vector2(0.5f, 0);
@@ -131,9 +137,35 @@ namespace BianHe
 
         // ------------------------------------------------------------------ open / close
 
+        Text backText;
+
+        /// <summary>Whether a vendor (a stall key: 面米铺, 调料, 菜贩, 肉铺 …) has anything on sale now.</summary>
+        public bool HasStall(string key) =>
+            session.MarketGoods().Any(g => key == Seasonings ? g.Any(i => i.IsSeasoning) : g.Key == key && g.Any(i => !i.IsSeasoning));
+
+        /// <summary>The page at one vendor's stall (from the market street, its way back named `back`). From the street the
+        /// haggling is done at the shop with its keeper and the die (MarketStreet): the page shows the price agreed.</summary>
+        public void OpenAt(string key, string back = null, bool street = false)
+        {
+            Open();
+            fromStreet = street;
+            if (backText) backText.text = back ?? Loc.T("回店里");
+            if (stalls.Any(st => st.Key == key)) ShowStall(key);
+            else Refresh();
+        }
+
+        bool fromStreet;
+
+        /// <summary>The vendor whose prices a stall card's key stands for (the seasonings' card: the vendor who sells them).</summary>
+        public string VendorFor(string key) =>
+            key == Seasonings ? session.MarketGoods().FirstOrDefault(g => g.Any(i => i.IsSeasoning))?.Key ?? key : key;
+
         public void Open()
         {
             if (IsOpen) return;
+            Sound.Play("page");
+            fromStreet = false;
+            if (backText) backText.text = Loc.T("回店里");
             canvas.gameObject.SetActive(true);
             report.gameObject.SetActive(false);
             BuildStalls();
@@ -175,8 +207,9 @@ namespace BianHe
                     img.rectTransform.anchoredPosition = new Vector2(6 + pic / 2, 0);
                     img.rectTransform.sizeDelta = new Vector2(pic, pic);
                 }
-                st.Name = UIKit.Label(UIKit.Rect(rt, "Name", new Vector2(0, 0.42f), Vector2.one, new Vector2(14 + pic, 0), Vector2.zero), Loc.T(st.Key), 34, UIKit.Ink, TextAnchor.MiddleLeft, FontStyle.Bold).Fit(20);
-                st.Note = UIKit.Label(UIKit.Rect(rt, "Note", Vector2.zero, new Vector2(1, 0.48f), new Vector2(14 + pic, 4), Vector2.zero), "", 22, UIKit.InkSoft, TextAnchor.MiddleLeft).Fit(13);
+                float curl = UIKit.HasKit ? -26 : 0;   // (off the plaque's right curl)
+                st.Name = UIKit.Label(UIKit.Rect(rt, "Name", new Vector2(0, 0.42f), Vector2.one, new Vector2(14 + pic, 0), new Vector2(curl, 0)), Loc.T(st.Key), 34, UIKit.Ink, TextAnchor.MiddleLeft, FontStyle.Bold).Fit(14);
+                st.Note = UIKit.Label(UIKit.Rect(rt, "Note", Vector2.zero, new Vector2(1, 0.48f), new Vector2(14 + pic, 4), new Vector2(curl, 0)), "", 22, UIKit.InkSoft, TextAnchor.MiddleLeft).Fit(10);
                 stalls.Add(st);
             }
         }
@@ -225,7 +258,7 @@ namespace BianHe
             img.rectTransform.sizeDelta = new Vector2(pic, pic);
             UIKit.Label(UIKit.Place(card, "Name", pic + 20, 8, w - pic - 28, 46), ing.Name, 32, UIKit.Ink, TextAnchor.MiddleLeft, FontStyle.Bold).Fit(18);
             g.Have = UIKit.Label(UIKit.Place(card, "Have", pic + 20, 52, w - pic - 28, 30), "", 24, UIKit.InkSoft, TextAnchor.MiddleLeft).Fit(13);
-            g.Uses = UIKit.Label(UIKit.Place(card, "Uses", pic + 20, 80, w - pic - 28, 30), "", 20, UIKit.InkSoft, TextAnchor.MiddleLeft).Fit(11);
+            g.Uses = UIKit.Label(UIKit.Place(card, "Uses", pic + 20, 80, w - pic - 32, Mathf.Max(30, pic + 14 - 80)), "", 19, UIKit.InkSoft, TextAnchor.UpperLeft).Fit(12);   // (two lines for the English dishes, down to the price row)
 
             // 普通 / 优质, each with its price for this many
             float row = pic + 18;
@@ -234,11 +267,11 @@ namespace BianHe
                 var n = UIKit.Place(card, "Normal", 12, row, (w - 36) / 2, 44);
                 var nb = UIKit.Button(n, null, 0, UIKit.Paper, UIKit.Ink, () => SetGrade(ing, Grade.Normal));
                 g.Normal = (Image)nb.targetGraphic;
-                g.NormalText = UIKit.Label(n, "", 24, UIKit.Ink).Fit(12);
+                g.NormalText = UIKit.Label(n, "", 24, UIKit.Ink).Fit(12).Between();
                 var pr = UIKit.Place(card, "Premium", 24 + (w - 36) / 2, row, (w - 36) / 2, 44);
                 var pb = UIKit.Button(pr, null, 0, UIKit.Paper, UIKit.Ink, () => SetGrade(ing, Grade.Premium));
                 g.Premium = (Image)pb.targetGraphic;
-                g.PremiumText = UIKit.Label(pr, "", 24, UIKit.Ink).Fit(12);
+                g.PremiumText = UIKit.Label(pr, "", 24, UIKit.Ink).Fit(12).Between();
             }
             else
                 g.NormalText = UIKit.Label(UIKit.Place(card, "Price", 12, row, w - 24, 44), "", 24, UIKit.Ink, TextAnchor.MiddleLeft).Fit(14);
@@ -251,7 +284,7 @@ namespace BianHe
             g.Qty = UIKit.Label(qty, "0", 30, UIKit.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             UIKit.Button(UIKit.Place(card, "More", 12 + 2 * (bw + 8), q, bw, 50), "+", 34, UIKit.Paper, UIKit.Ink, () => Add(ing, 1));
             UIKit.Button(UIKit.Place(card, "Ten", 12 + 3 * (bw + 8), q, bw, 50), "+10", 28, UIKit.Paper, UIKit.Ink, () => Add(ing, 10));
-            g.Line = UIKit.Label(UIKit.Place(card, "Line", 12, q + 54, w - 24, Mathf.Max(28, h - q - 58)), "", 21, UIKit.InkSoft, TextAnchor.MiddleLeft).Fit(12);
+            g.Line = UIKit.Label(UIKit.Place(card, "Line", 16, q + 54, w - 32, Mathf.Max(28, h - q - 54 - 14)), "", 21, UIKit.InkSoft, TextAnchor.MiddleLeft).Fit(13);   // (clear of the card's rim)
             return g;
         }
 
@@ -314,7 +347,7 @@ namespace BianHe
                 return a.Found > 0 ? Loc.F("{0}：挑出坏料 {1} 份丢掉，入库 {2}", what, a.Found, a.Kept)
                      : session.Pantry.BadRate(ing, a.Grade, a.Bought) > 0 ? Loc.F("{0}：没挑出坏料，入库 {1}", what, a.Kept) : Loc.F("{0}：入库 {1}", what, a.Kept);
             }).ToList();
-            int half = lines.Count > 9 ? (lines.Count + 1) / 2 : lines.Count;   // two columns when there are many
+            int half = lines.Count > (Loc.English ? 5 : 9) ? (lines.Count + 1) / 2 : lines.Count;   // two columns when there are many (the English lines are longer)
             reportLeft.text = string.Join("\n", lines.Take(half));
             reportRight.text = string.Join("\n", lines.Skip(half));
             reportNote.text = session.AutoInspect
@@ -356,9 +389,11 @@ namespace BianHe
 
             var vendor = VendorOf(shown);
             bool askedHere = vendor != null && session.Market.Asked(vendor);
-            foreach (var b in bargainButtons) b.gameObject.SetActive(!askedHere && vendor != null);
+            foreach (var b in bargainButtons) b.gameObject.SetActive(!fromStreet && !askedHere && vendor != null);
             double cut = session.Market.Discount(vendor);
-            bargainNote.text = !askedHere ? "" : cut > 0 ? Loc.F("砍成了：{0}今天的东西都{1}", Loc.T(vendor), Pct(cut)) : Loc.F("没砍下来：{0}今天按原价，不再讲价", Loc.T(vendor));
+            bargainNote.text = fromStreet
+                ? (!askedHere ? Loc.T("还没讲价：回到街上，在店门口跟店主讲") : cut > 0 ? Loc.F("讲好了：{0}今天的东西都{1}", Loc.T(vendor), Pct(cut)) : Loc.F("{0}今天按原价", Loc.T(vendor)))
+                : !askedHere ? "" : cut > 0 ? Loc.F("砍成了：{0}今天的东西都{1}", Loc.T(vendor), Pct(cut)) : Loc.F("没砍下来：{0}今天按原价，不再讲价", Loc.T(vendor));
             bargainNote.color = cut > 0 ? Green : UIKit.InkSoft;
 
             foreach (var g in goods)
@@ -370,7 +405,12 @@ namespace BianHe
                 int have = session.Pantry.Count(ing.Id), haveP = session.Pantry.Count(ing.Id, Grade.Premium);
                 g.Have.text = ing.HasPremium && haveP > 0 ? Loc.F("库存 {0} 份（优质 {1}）", have, haveP) : Loc.F("库存 {0} 份", have);
                 var uses = session.DishesUsing(ing.Id).Select(r => r.Name).ToList();
-                g.Uses.text = uses.Count > 0 ? Loc.T("做") + string.Join(Loc.T("、"), uses) : Loc.T("暂时用不上");
+                string all = string.Join(Loc.T("、"), uses);
+                // (the English dish names run long: past a line's worth, the first and how many more)
+                g.Uses.text = uses.Count == 0 ? Loc.T("暂时用不上")
+                    : Loc.English && uses.Count > 1 && all.Length > 24
+                        ? (uses[0].Length <= 14 ? Loc.F("做{0}等 {1} 道", uses[0], uses.Count - 1) : Loc.F("做 {0} 道菜", uses.Count))   // (a long first name: just how many)
+                    : Loc.T("做") + all;
                 int pn = session.Pantry.UnitPrice(ing, Grade.Normal, n, bargain);
                 if (ing.HasPremium)
                 {

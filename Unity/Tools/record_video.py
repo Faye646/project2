@@ -7,7 +7,7 @@ has to stay in front, uncovered.
 
 Any other run (-hallvideo: a business day in the 大堂 alone, GameFlow.PlayHallVideo) saves its own frames instead
 (GameFlow.RecordFrames, -record: 30 a second of game time, or as -fps says, only the game's picture, whatever covers its
-window or has the focus), which ffmpeg then makes into the video, at 1920×1080.
+window or has the focus), and what is heard with them, which ffmpeg then makes into the video, at 1920×1080.
 
     python Unity/Tools/record_video.py <out.mp4> [player switches, default -video]
     python Unity/Tools/record_video.py 大堂营业.mp4 -hallvideo -stage 2 -own 3 -cash 300
@@ -50,10 +50,18 @@ def record_frames():
         n = len([f for f in os.listdir(frames) if f.endswith('.jpg')])
         if n == 0:
             sys.exit('no frames recorded')
+        # what was heard (GameFlow.RecordFrames: raw float samples, in step with the frames), under the pictures
+        sound_in, sound_out = [], []
+        pcm, info = os.path.join(frames, 'audio.f32'), os.path.join(frames, 'audio.txt')
+        if os.path.exists(pcm) and os.path.getsize(pcm) > 0 and os.path.exists(info):
+            rate, channels = open(info).read().split()
+            sound_in = ['-f', 'f32le', '-ar', rate, '-ac', channels, '-i', pcm]
+            sound_out = ['-c:a', 'aac', '-b:a', '160k', '-shortest']
         subprocess.run([FFMPEG, '-y', '-loglevel', 'error', '-framerate', FPS, '-i', os.path.join(frames, 'frame_%05d.jpg'),
+                        *sound_in,
                         '-vf', STANDARD_COLOUR, '-c:v', 'libx264', '-preset', 'medium', '-crf', '20',
                         '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
-                        '-movflags', '+faststart', OUT], check=True)
+                        *sound_out, '-movflags', '+faststart', OUT], check=True)
         print('recorded', n, 'frames,', round(n / float(FPS), 1), 's of video, in', round(time.time() - t0, 1), 's ->', OUT, flush=True)
     finally:
         shutil.rmtree(frames, ignore_errors=True)

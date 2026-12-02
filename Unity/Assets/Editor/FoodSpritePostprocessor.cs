@@ -59,6 +59,20 @@ namespace BianHe.EditorTools
                 }
                 return;
             }
+            if (assetPath.StartsWith("Assets/Resources/UI/Portraits/") || assetPath.StartsWith("Assets/Resources/UI/Crowd/"))   // the argument's 立绘
+                                                          // (Unity/Tools/portraits.py: 1400 square) and its onlookers (crowd.py),
+            {                                                             // shown at 980 or so: their own size, smoothly taken down
+                var p = (TextureImporter)assetImporter;
+                p.textureType = TextureImporterType.Default;
+                p.npotScale = TextureImporterNPOTScale.None;
+                p.alphaIsTransparency = true;
+                p.mipmapEnabled = true;
+                p.wrapMode = TextureWrapMode.Clamp;
+                p.filterMode = FilterMode.Trilinear;
+                p.maxTextureSize = 2048;
+                p.textureCompression = TextureImporterCompression.CompressedHQ;
+                return;
+            }
             bool food = assetPath.StartsWith("Assets/Resources/Food/") || assetPath.StartsWith("Assets/Resources/Food3D/");
             bool ui = assetPath.StartsWith("Assets/Resources/UI/");
             if (!food && !ui) return;

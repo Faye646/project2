@@ -23,7 +23,10 @@ namespace BianHe
         public Vector2 Pos { get; private set; }
 
         /// <summary>Whether the arrow shows (a chapter card or a camera tour has none).</summary>
-        public bool Visible { set => arrow.gameObject.SetActive(value); }
+        public bool Visible { set => arrow.gameObject.SetActive(value && !Hidden); }
+
+        /// <summary>No arrow and no click rings at all (-nopointer: clips for an edit, 2026-12-01), the demo playing as ever.</summary>
+        public static bool Hidden;
 
         public static DemoPointer Create(Vector2 start)
         {
@@ -56,6 +59,7 @@ namespace BianHe
             arrow.sizeDelta = new Vector2(Height * sprite.rect.width / sprite.rect.height, Height);
             Pos = start;
             Place();
+            if (Hidden) arrow.gameObject.SetActive(false);
         }
 
         void Place() => arrow.anchoredPosition = Pos;
@@ -90,7 +94,7 @@ namespace BianHe
         public void Click()
         {
             pressed = Time.time + 0.12f;
-            StartCoroutine(Ripple(rings[nextRing++ % rings.Length], Pos));
+            if (!Hidden) StartCoroutine(Ripple(rings[nextRing++ % rings.Length], Pos));
         }
 
         /// <summary>Glides there, waits a moment and clicks (then `action`, the tap itself), and lingers a moment.</summary>

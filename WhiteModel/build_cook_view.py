@@ -52,8 +52,11 @@ PALETTE = {
     'Chili':    ('#d24a34', '#a33427'),
     'Fire':     ('#ffc15a', '#ff8f2a'),
     'Ember':    ('#6b3a22', '#4a2616'),
+    'Soot':     ('#2b1e16', '#1a120c'),   # the firebox's blackened lining
+    'Char':     ('#4e3628', '#2e1f16'),   # the half-burnt logs in it
+    'Coals':    ('#cf5a22', '#a8441a'),   # the bed of glowing coals under them
 }
-EMISSIVE = {'Sky', 'Hill', 'Roof', 'Fire'}
+EMISSIVE = {'Sky', 'Hill', 'Roof', 'Fire', 'Coals'}
 LIGHT = Vector((-0.35, -0.75, 0.55)).normalized()   # from the upper left, as the sun in the painting
 
 
@@ -307,10 +310,8 @@ BX0, BX1, BY0, BY1 = -1.22, -0.02, 0.14, 0.66     # 食材与调味: the big tra
 box('Board', BX0, BX1, BY0, BY1, CZ, CZ + 0.012, 'TrayWood', r=0.006, outline=0.003)
 for (a0, a1, b0, b1) in ((BX0, BX1, BY0, BY0 + 0.03), (BX0, BX1, BY1 - 0.03, BY1), (BX0, BX0 + 0.03, BY0, BY1), (BX1 - 0.03, BX1, BY0, BY1)):
     box(f'BoardRim{a0}{b0}', a0, a1, b0, b1, CZ, CZ + 0.035, 'TrayWood', r=0.01, outline=0.003)
-if WC:
-    image_card('Towel', 'towel', -2.92, -2.58, -0.035, 0.28, CZ + 0.02)
-else:
-    box('Towel', -3.06, -2.82, -0.02, 0.02, 0.35, CZ - 0.02, 'Cloth', r=0.008)
+# (the towel over the counter's left end, a painted card here and a cloth box in the plain build, is taken out: the
+# user, 2026-11-29, "厨房最左边的蓝色布去掉"; the game hides the one in the CookSet.fbx it already has)
 
 # ---------------------------------------------------------------- stove (灶台): four blocks in a row
 SX0, SX1, SY0, SY1, SZ = 0.17, 2.25, 0.0, 1.0, 0.95   # its right end just inside the view's edge (about 2.3 at its front)
@@ -318,34 +319,94 @@ NB = 4                          # one block per wok; the game opens one more wit
 BW = (SX1 - SX0) / NB
 WOK_R = 0.235                   # the wok's outer radius (the single big wok was 0.36)
 WS = WOK_R / 0.36               # the wok, its handles and the food in it, scaled from that one
-MW, MZ0 = 0.4, 0.2              # each fire mouth: its width and its foot
-MZ1 = MZ0 + MW * 210 / 250      # as tall for its width as the painted mouth (firemouth.png, 250 × 210)
+MW, MZ0 = 0.4, 0.2              # where the painted fire mouth was (the game's glow pin and stove plaque still go by it)
+MZ1 = MZ0 + MW * 210 / 250
 WOK_PROFILE = [(0.0, -0.02), (0.18, 0.0), (0.33, 0.1), (0.36, 0.15), (0.345, 0.155), (0.31, 0.11), (0.16, 0.02), (0.0, 0.0)]
 HANDLE_PROFILE = [(0.035, -0.012), (0.045, 0.0), (0.035, 0.012), (0.025, 0.0), (0.035, -0.012)]
-WOKS, FIRES = [], []
+WOKS, FIRES, HEARTHS = [], [], []
 rows, bh = 6, SZ / 6
+# Each block's fire hole, in place of the painted fire mouth (the user, 2026-11-30: "给厨房灶台底下那个方形放火的地方挖一个
+# 洞，然后在里面放火焰粒子特效"): a square opening two brick courses tall through the front, a stone lintel over it and a
+# hearth stone jutting out under it, into a sooty firebox that runs back and up under the wok, split logs and embers on its
+# floor. The game lights the particle fire on them (marker `hearths`) and the firelight in the box; the flame blobs here
+# are for the preview and for a copy without the particle package.
+OH = 0.15                       # the opening's half width
+OZ0, OZ1 = bh, 3 * bh           # its sill and its head: brick courses 1 and 2
+FH = 0.2                        # the lintel's and the hearth stone's half width
+FY1, FZ0, FZ1 = 0.46, 0.11, 0.76  # the firebox: its back, its floor, its roof
+FT = 0.02                       # its soot lining's thickness
+FIRE_Y = 0.17                   # the fire, this far in: near the front, so that more of it shows through the opening
+
+
+def course(x0, x1, r_, cut=None):
+    """A block's brick course r_, staggered every other course: its bricks' (from, to), joints between them; none in `cut`
+    and none a sliver beside it, the bricks there flush with it."""
+    off = 0.5 if r_ % 2 else 0
+    xs = sorted({x0, x1, *[x0 + (j + off) * BW / 3 for j in range(4) if x0 + 1e-6 < x0 + (j + off) * BW / 3 < x1 - 1e-6]})
+    if cut:
+        lo, hi = cut
+        xs = sorted({x for x in xs if not lo - 0.05 < x < hi + 0.05} | {lo, hi})
+    out = []
+    for a, b in zip(xs, xs[1:]):
+        if cut and (a, b) == cut:
+            continue
+        a_ = a if cut and a == cut[1] else a + 0.006
+        b_ = b if cut and b == cut[0] else b - 0.006
+        if b_ - a_ > 0.02:
+            out.append((a_, b_))
+    return out
+
+
 for k in range(NB):
     x0, x1 = SX0 + k * BW, SX0 + (k + 1) * BW
     cx = (x0 + x1) / 2
-    box(f'StoveCore{k}', x0 + 0.012, x1 - 0.012, SY0 + 0.02, SY1, 0, SZ, 'Mortar', r=0, outline=0.006)
-    for r_ in range(rows):   # brick courses on its front; the painted mouth covers their middle
+    hx0, hx1 = cx - OH, cx + OH           # the opening, and the firebox as wide
+    m0, m1 = hx0 - FT, hx1 + FT           # … with its lining
+    # the core in mortar round the firebox: either side of it, under, over and behind it, and a skin behind the bricks
+    # over the opening (their joints show mortar there as everywhere else)
+    box(f'StoveCore{k}', x0 + 0.012, m0, SY0 + 0.02, SY1, 0, SZ, 'Mortar', r=0, outline=0.006)
+    box(f'StoveCoreR{k}', m1, x1 - 0.012, SY0 + 0.02, SY1, 0, SZ, 'Mortar', r=0, outline=0.006)
+    box(f'StoveCoreB{k}', m0, m1, SY0 + 0.02, SY1, 0, FZ0 - FT, 'Mortar', r=0, outline=0)
+    box(f'StoveCoreT{k}', m0, m1, SY0 + 0.02, SY1, FZ1 + FT, SZ, 'Mortar', r=0, outline=0)
+    box(f'StoveCoreK{k}', m0, m1, FY1 + FT, SY1, FZ0 - FT, FZ1 + FT, 'Mortar', r=0, outline=0)
+    box(f'StoveSkin{k}', m0, m1, SY0 + 0.02, SY0 + 0.05, OZ1 + 0.006, FZ1 + FT, 'Mortar', r=0, outline=0)
+    # the firebox's sooty lining: floor, back, roof, sides
+    box(f'FireboxFloor{k}', m0, m1, SY0 + 0.02, FY1 + FT, FZ0 - FT, FZ0, 'Soot', r=0, outline=0)
+    box(f'FireboxBack{k}', m0, m1, FY1, FY1 + FT, FZ0 - FT, FZ1 + FT, 'Soot', r=0, outline=0)
+    box(f'FireboxRoof{k}', m0, m1, SY0 + 0.05, FY1 + FT, FZ1, FZ1 + FT, 'Soot', r=0, outline=0)
+    for s, (a0, a1) in enumerate(((m0, hx0), (hx1, m1))):
+        box(f'FireboxSide{k}_{s}', a0, a1, SY0 + 0.02, FY1 + FT, FZ0 - FT, FZ1 + FT, 'Soot', r=0, outline=0)
+    # the opening: bricks cut back to it, a lintel over it, a hearth stone under it, and the sill between that and the floor
+    for r_ in range(rows):
         z0 = r_ * bh
-        off = 0.5 if r_ % 2 else 0
-        xs = sorted({x0, x1, *[x0 + (j + off) * BW / 3 for j in range(4) if x0 < x0 + (j + off) * BW / 3 < x1]})
-        for a, b in zip(xs, xs[1:]):
-            if WC and MZ0 < z0 + bh / 2 < MZ1 and cx - MW / 2 < (a + b) / 2 < cx + MW / 2:
-                continue
-            box(f'Brick{k}_{r_}_{a:.2f}', a + 0.006, b - 0.006, SY0, SY0 + 0.06, z0 + 0.006, z0 + bh - 0.006, 'Brick', r=0.02, outline=0.004)
+        cut = (hx0, hx1) if OZ0 <= z0 < OZ1 else (cx - FH, cx + FH) if r_ in (0, round(OZ1 / bh)) else None
+        for a, b in course(x0, x1, r_, cut):
+            box(f'Brick{k}_{r_}_{a:.2f}', a, b, SY0, SY0 + 0.06, z0 + 0.006, z0 + bh - 0.006, 'Brick', r=0.02, outline=0.004)
+    box(f'Lintel{k}', cx - FH, cx + FH, SY0 - 0.025, SY0 + 0.06, OZ1 + 0.006, OZ1 + bh - 0.006, 'Brick', r=0.025, outline=0.005)
+    box(f'Hearth{k}', cx - FH, cx + FH, SY0 - 0.07, SY0 + 0.06, 0.006, OZ0 - 0.006, 'Brick', r=0.025, outline=0.005)
+    box(f'FireSill{k}', hx0, hx1, SY0 + 0.02, SY0 + 0.09, FZ0 - FT, OZ0 - 0.006, 'Brick', r=0.008, outline=0.003)
     box(f'StoveTop{k}', x0 + 0.006, x1 - 0.006, SY0, SY1, SZ - 0.02, SZ + 0.06, 'Brick', r=0.03)   # each block its own top
-    if WC:   # the painted arched fire mouth with its fire (the game damps it on a block not open yet)
-        image_card(f'FireMouth{k}', 'firemouth', cx - MW / 2, cx + MW / 2, -0.004, MZ0, MZ1, glow=True, mat_name='FireMouth')
-    else:
-        box(f'MouthBack{k}', cx - MW / 2, cx + MW / 2, SY0 - 0.004, SY0 + 0.01, MZ0, MZ1, 'Ember', r=0, outline=0)
-        for j in range(3):
-            blob(f'Flame{k}_{j}', (cx - 0.1 + j * 0.1, SY0 - 0.01, MZ0 + 0.12 + 0.03 * (j % 2)), 0.06, 'Fire', squash=(0.8, 0.5, 1.8), outline=0)
+    # in the firebox: three split logs across each other, a bed of glowing coals under them, embers, and the flames
+    for j, (dx, dy, ang, lift) in enumerate(((-0.025, 0.02, 0.4, 0.0), (0.03, 0.0, -0.45, 0.0), (0.0, 0.06, 0.05, 0.035))):
+        L = 0.24
+        lathe(f'Log{k}_{j}', [(0.0, -L / 2), (0.024, -L / 2), (0.03, -L / 2 + 0.012), (0.03, L / 2 - 0.012), (0.024, L / 2), (0.0, L / 2)],
+              (0, 0, 0), 'Char', n=8, outline=0.003,
+              M=Matrix.Translation((cx + dx, FIRE_Y + 0.05 + dy, FZ0 + 0.028 + lift)) @ Matrix.Rotation(ang, 4, 'Z') @ Matrix.Rotation(math.pi / 2, 4, 'Y'))
+    blob(f'Coals{k}', (cx, FIRE_Y + 0.06, FZ0 + 0.004), 0.085, 'Coals', squash=(1.0, 0.8, 0.12), outline=0)
+    for j in range(5):
+        a_ = j * 2.4 + k
+        rr = 0.05 + 0.03 * (j % 3)
+        blob(f'Ember{k}_{j}', (cx + rr * math.cos(a_), FIRE_Y + 0.05 + 0.7 * rr * math.sin(a_), FZ0 + 0.01), 0.011 + 0.004 * (j % 3),
+             'Fire', squash=(1.2, 1.0, 0.5), outline=0)
+    if EXPORT:   # (the game draws it only into the sun's shadow map: the firebox in its own shade, lit by its fire alone)
+        box(f'FireboxShade{k}', hx0, hx1, SY0 - 0.003, SY0 + 0.003, OZ0 - 0.012, OZ1 + 0.012, 'Soot', r=0, outline=0)
+    for j in range(3):
+        blob(f'Flame{k}_{j}', (cx - 0.055 + j * 0.055, FIRE_Y + 0.02 * (j % 2), FZ0 + 0.1 + 0.025 * (j % 2)), 0.05, 'Fire',
+             squash=(0.75, 0.5, 1.9), outline=0)
     w = Vector((cx, 0.5, SZ + 0.06))
     WOKS.append(w)
     FIRES.append((cx, -0.004, (MZ0 + MZ1) / 2))
+    HEARTHS.append((cx, FIRE_Y, FZ0 + 0.03))
     lathe(f'Wok{k}', [(r * WS, z * WS) for r, z in WOK_PROFILE], w, 'Iron', n=28, outline=0.005)
     for sd in (-1, 1):   # its ears front and back: side by side, ears to the sides would run into the next wok's
         lathe(f'WokHandle{k}_{sd + 1}', [(a * WS, b * WS) for a, b in HANDLE_PROFILE], w + Vector((0, sd * 0.39 * WS, 0.14 * WS)),
@@ -400,6 +461,8 @@ place('D01_wok', (WOK.x, WOK.y, WOK.z + 0.04), S * 1.2 * WS)
 if EXPORT:   # every block's wok and fire mouth, left to right
     MARKERS['woks'] = [{'id': f'wok{k}', 'pos': list(w + Vector((0, 0, 0.04))), 'scale': S * 1.2 * WS} for k, w in enumerate(WOKS)]
     MARKERS['fires'] = [list(f) for f in FIRES]
+    MARKERS['hearths'] = [list(h) for h in HEARTHS]   # where each firebox's fire burns, on its logs
+    MARKERS['window'] = [list((wx0, WALL_Y, wz0)), list((wx1, WALL_Y, 2.28))]   # the window's opening under its curtain (the sun's way in)
 
 # ---------------------------------------------------------------- outlines, camera, render
 line = bpy.data.materials.new('T_Line')
@@ -459,6 +522,8 @@ if EXPORT:
     for m in MARKERS['woks']:
         m['pos'] = U(m['pos'])
     MARKERS['fires'] = [U(f) for f in MARKERS['fires']]
+    MARKERS['hearths'] = [U(h) for h in MARKERS['hearths']]
+    MARKERS['window'] = [U(v) for v in MARKERS['window']]
     MARKERS['fire'] = U(((SX0 + SX1) / 2, -0.004, (MZ0 + MZ1) / 2))   # the middle of the stove's front
     MARKERS['camera'] = {'pos': U(cam.location), 'forward': U(fwd), 'up': U(up), 'focal': cam.data.lens, 'sensor': 36.0}
     # materials: set pieces become C_<name>, the painted cards Card_<name>: the set's own colours (the hall's Leaf takes

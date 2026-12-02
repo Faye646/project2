@@ -35,9 +35,10 @@ namespace BianHe
             panel = UIKit.Rect(canvas.transform, "Board", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             panel.sizeDelta = new Vector2(1500, 900);
             UIKit.Panel(panel, UIKit.Paper);
+            var tab = UIKit.Window(panel);
             var t = UIKit.Rect(panel, "Title", new Vector2(0, 1), new Vector2(1, 1), new Vector2(40, -120), new Vector2(-40, -24));
-            title = UIKit.Label(t, "", 54, UIKit.Ink, TextAnchor.MiddleCenter, FontStyle.Bold).Fit(26);
-            var n = UIKit.Rect(panel, "Note", new Vector2(0, 1), new Vector2(1, 1), new Vector2(70, -250), new Vector2(-70, -124));
+            title = UIKit.Title(tab, t, "", 54);   // (on one line on the tab, the tab bigger for "Great Tavern Contest · First!")
+            var n = UIKit.Rect(panel, "Note", new Vector2(0, 1), new Vector2(1, 1), new Vector2(70, -250), new Vector2(UIKit.HasKit ? -150 : -70, -124));   // (short of the tassel)
             note = UIKit.Label(n, "", 28, UIKit.InkSoft, TextAnchor.UpperLeft).Fit(18);
             rows = UIKit.Rect(panel, "Rows", new Vector2(0, 1), new Vector2(1, 1), new Vector2(70, -720), new Vector2(-70, -260));
 
@@ -73,6 +74,8 @@ namespace BianHe
             for (int c = 0; c < all.Count && c < widths.Length; c++)
             {
                 var cell = UIKit.Rect(rt, "C" + c, new Vector2(x, 0), new Vector2(x + widths[c], 1));
+                if (UIKit.HasKit && c == 0) cell.offsetMin = new Vector2(30, 0);                // (off the plaque's curled ends)
+                if (UIKit.HasKit && c == all.Count - 1) cell.offsetMax = new Vector2(-24, 0);
                 var lab = UIKit.Label(cell, all[c], k == 0 ? 26 : 32, k == 0 ? UIKit.InkSoft : UIKit.Ink,
                     c == 0 ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter, c == all.Count - 1 && k > 0 ? FontStyle.Bold : FontStyle.Normal).Fit(16);
                 x += widths[c];

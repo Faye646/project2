@@ -154,31 +154,7 @@ namespace BianHe.EditorTools
                 EditorUtility.SetDirty(mat);
                 mats[p.Name] = mat;
             }
-            if (File.Exists(CookSetJson))
-            {
-                var cook = JObject.Parse(File.ReadAllText(CookSetJson));
-                foreach (JProperty p in cook["materials"])
-                {
-                    var path = $"{MaterialDir}/M_{p.Name}.mat";
-                    var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
-                    if (mat == null) { mat = new Material(shader); AssetDatabase.CreateAsset(mat, path); }
-                    ApplyWatercolor(mat, p.Name, (JObject)p.Value);
-                    EditorUtility.SetDirty(mat);
-                    mats[p.Name] = mat;
-                }
-                var card = Shader.Find("BianHe/PaintedCard");
-                foreach (JProperty p in cook["cards"])
-                {
-                    var path = $"{MaterialDir}/M_{p.Name}.mat";
-                    var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
-                    if (mat == null) { mat = new Material(card); AssetDatabase.CreateAsset(mat, path); }
-                    mat.shader = card;
-                    mat.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>($"{TextureDir}/{(string)p.Value}.png"));
-                    mat.SetFloat("_Flicker", p.Name == "Card_FireMouth" ? 1 : 0);
-                    EditorUtility.SetDirty(mat);
-                    mats[p.Name] = mat;
-                }
-            }
+            CookSetMaterials(shader, mats);
             foreach (var modelPath in ModelPaths())
             {
                 var importer = (ModelImporter)AssetImporter.GetAtPath(modelPath);
@@ -187,6 +163,120 @@ namespace BianHe.EditorTools
                 importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
                 importer.SaveAndReimport();
             }
+        }
+
+        /// <summary>The cook set's own materials (cook_set.json, written by build_cook_view.py --export): M_C_&lt;key&gt; in the
+        /// watercolor look, M_Card_&lt;key&gt; carrying a piece of the painting; made where missing, added to `mats`.</summary>
+        static void CookSetMaterials(Shader shader, Dictionary<string, Material> mats)
+        {
+            if (!File.Exists(CookSetJson)) return;
+            cookTable = null;   // read afresh: the set may have been exported again
+            var cook = JObject.Parse(File.ReadAllText(CookSetJson));
+            foreach (JProperty p in cook["materials"])
+            {
+                var path = $"{MaterialDir}/M_{p.Name}.mat";
+                var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (mat == null) { mat = new Material(shader); AssetDatabase.CreateAsset(mat, path); }
+                ApplyWatercolor(mat, p.Name, (JObject)p.Value);
+                EditorUtility.SetDirty(mat);
+                mats[p.Name] = mat;
+            }
+            var card = Shader.Find("BianHe/PaintedCard");
+            foreach (JProperty p in cook["cards"])
+            {
+                var path = $"{MaterialDir}/M_{p.Name}.mat";
+                var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (mat == null) { mat = new Material(card); AssetDatabase.CreateAsset(mat, path); }
+                mat.shader = card;
+                mat.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>($"{TextureDir}/{(string)p.Value}.png"));
+                mat.SetFloat("_Flicker", p.Name == "Card_FireMouth" ? 1 : 0);
+                EditorUtility.SetDirty(mat);
+                mats[p.Name] = mat;
+            }
+        }
+
+        /// <summary>
+        /// Only the cook set, after build_cook_view.py --export was copied in (CookSet.fbx, cook_set.json): its materials
+        /// made or updated and mapped onto it, the rest of Setup left alone (Level1.unity is kept: it holds the camera,
+        /// the sun and ShadeLight as they were set).
+        /// Batch mode:  Unity -batchmode -quit -projectPath . -executeMethod BianHe.EditorTools.ProjectSetup.SetupCookSet
+        /// </summary>
+        [MenuItem("BianHe/Setup Cook Set (its materials only)")]
+        public static void SetupCookSet()
+        {
+            var shader = Shader.Find("BianHe/ToonLit");
+            if (shader == null) throw new Exception("BianHe/ToonLit shader not found");
+            var mats = new Dictionary<string, Material>();
+            CookSetMaterials(shader, mats);
+            var importer = (ModelImporter)AssetImporter.GetAtPath(CookSetPath);
+            foreach (var kv in mats)
+                importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), "M_" + kv.Key), kv.Value);
+            importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+            importer.SaveAndReimport();
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[BianHe] cook set: {mats.Count} materials mapped");
+        }
+
+        const string MarketPath = "Assets/Resources/Market/SM_MarketStreet.fbx";
+        const string MarketJson = "Assets/Art/market_materials.json";
+
+        /// <summary>
+        /// The market street (WhiteModel/build_market_street.py → SM_MarketStreet.fbx and market_materials.json): its
+        /// materials M_MK_&lt;key&gt; made or updated in the shop's watercolour (the shop's own entries where the name is the
+        /// same: its timber, plaster, stone), their ink lines as wide as the entry asks, mapped onto the model, which the
+        /// game loads from Resources (MarketStreet.cs).
+        /// Batch mode:  Unity -batchmode -quit -projectPath . -executeMethod BianHe.EditorTools.ProjectSetup.SetupMarket
+        /// </summary>
+        [MenuItem("BianHe/Setup Market Street (its materials)")]
+        public static void SetupMarket()
+        {
+            var shader = Shader.Find("BianHe/ToonLit");
+            if (shader == null) throw new Exception("BianHe/ToonLit shader not found");
+            var table = (JObject)JObject.Parse(File.ReadAllText(MarketJson))["materials"];
+            var importer = (ModelImporter)AssetImporter.GetAtPath(MarketPath);
+            if (importer == null) throw new Exception("no " + MarketPath);
+            int n = 0;
+            foreach (JProperty p in table.Properties())
+            {
+                var path = $"{MaterialDir}/M_{p.Name}.mat";
+                var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (mat == null) { mat = new Material(shader); AssetDatabase.CreateAsset(mat, path); }
+                var e = (JObject)p.Value;
+                if (e["water"] != null && (bool)e["water"])
+                {   // the canal: clear water (BianHe/Water), from the camera's opaque copy and depth
+                    var water = Shader.Find("BianHe/Water");
+                    if (water == null) throw new Exception("BianHe/Water shader not found");
+                    mat.shader = water;
+                    mat.SetTexture("_NoiseTex", AssetDatabase.LoadAssetAtPath<Texture2D>($"{TextureDir}/wc_noise.png"));
+                    // clear: little of the bed's light taken (red first), caustics on the bed, glints and a faint shimmer on top
+                    mat.SetVector("_Absorb", new Vector4(0.8f, 0.24f, 0.17f, 0f));
+                    mat.SetColor("_Scatter", new Color(0.22f, 0.5f, 0.55f, 1f));
+                    mat.SetColor("_SkyColor", new Color(0.86f, 0.94f, 0.98f, 1f));
+                    mat.SetFloat("_Sheen", 0.14f);
+                    mat.SetFloat("_Refraction", 0.006f);
+                    mat.SetFloat("_Caustics", 1.0f);
+                    mat.SetFloat("_CausticScale", 1.25f);
+                    mat.SetFloat("_Shimmer", 0.18f);
+                    mat.SetFloat("_Glints", 2.2f);
+                    mat.SetFloat("_GlintScale", 2.4f);
+                    mat.SetFloat("_Foam", 0.55f);
+                    mat.SetFloat("_FoamWidth", 0.09f);
+                    mat.SetFloat("_Speed", 1.0f);
+                }
+                else
+                {
+                    ApplyWatercolor(mat, p.Name, e);
+                    if (e["outline"] != null) mat.SetFloat("_OutlineWidth", (float)e["outline"]);
+                }
+                mat.enableInstancing = true;
+                EditorUtility.SetDirty(mat);
+                importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), "M_" + p.Name), mat);
+                n++;
+            }
+            importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+            importer.SaveAndReimport();
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[BianHe] market street: {n} materials mapped");
         }
 
         // ------------------------------------------------------------------ 三渲二 dish images

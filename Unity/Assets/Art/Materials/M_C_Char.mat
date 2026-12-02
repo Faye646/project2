@@ -23,6 +23,10 @@ Material:
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _DetailTex:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
@@ -47,17 +51,19 @@ Material:
     - _OutlineWidth: 1.6
     - _PaintScale: 1
     - _Saturation: 1.28
+    - _ShadeDepth: 1
     - _ShadowStrength: 0.85
     - _Softness: 0.02
     - _Threshold: 0
+    - _UseBaseMap: 0
     - _UsePaint: 0
     - _Value: 1.08
     - _VertexTint: 0
     - _Vivid: 0
     m_Colors:
-    - _BaseColor: {r: 0.7529412, g: 0.47843137, b: 0.22745098, a: 1}
+    - _BaseColor: {r: 0.30588236, g: 0.21176471, b: 0.15686275, a: 1}
     - _DetailColor: {r: 1, g: 1, b: 1, a: 1}
     - _OutlineColor: {r: 0.42, g: 0.27, b: 0.19, a: 1}
-    - _ShadeColor: {r: 0.58431375, g: 0.3372549, b: 0.16470589, a: 1}
+    - _ShadeColor: {r: 0.18039216, g: 0.12156863, b: 0.08627451, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

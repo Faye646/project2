@@ -1,0 +1,340 @@
+{
+ "_note": "Made by Unity/Tools/ui_kit.py from the UI kit sheet. border: left, bottom, right, top in the sprite's pixels (9-slice); the window's decorations: their offset from the frame's outer top-left (dx, dy), anchored to the side named in 'at'.",
+ "sprites": {
+  "plaque": {
+   "size": [
+    215,
+    73
+   ],
+   "border": [
+    46,
+    22,
+    46,
+    22
+   ]
+  },
+  "plaque_band": {
+   "size": [
+    284,
+    86
+   ],
+   "border": [
+    56,
+    28,
+    56,
+    28
+   ]
+  },
+  "bar_yellow": {
+   "size": [
+    400,
+    81
+   ],
+   "border": [
+    64,
+    26,
+    64,
+    26
+   ]
+  },
+  "bar_green": {
+   "size": [
+    400,
+    79
+   ],
+   "border": [
+    64,
+    26,
+    64,
+    26
+   ]
+  },
+  "slot_cream": {
+   "size": [
+    85,
+    85
+   ],
+   "border": [
+    26,
+    26,
+    26,
+    26
+   ]
+  },
+  "slot_green": {
+   "size": [
+    81,
+    85
+   ],
+   "border": [
+    26,
+    26,
+    26,
+    26
+   ]
+  },
+  "slot_gold": {
+   "size": [
+    84,
+    85
+   ],
+   "border": [
+    26,
+    26,
+    26,
+    26
+   ]
+  },
+  "slot_greenrim": {
+   "size": [
+    81,
+    85
+   ],
+   "border": [
+    26,
+    26,
+    26,
+    26
+   ]
+  },
+  "quat_cream": {
+   "size": [
+    68,
+    69
+   ]
+  },
+  "quat_mint": {
+   "size": [
+    71,
+    70
+   ]
+  },
+  "quat_green": {
+   "size": [
+    73,
+    71
+   ]
+  },
+  "quat_yellow": {
+   "size": [
+    72,
+    71
+   ]
+  },
+  "round_mint": {
+   "size": [
+    93,
+    91
+   ]
+  },
+  "round_green": {
+   "size": [
+    93,
+    91
+   ]
+  },
+  "round_yellow": {
+   "size": [
+    94,
+    92
+   ]
+  },
+  "arrow_left": {
+   "size": [
+    83,
+    82
+   ]
+  },
+  "arrow_right": {
+   "size": [
+    83,
+    81
+   ]
+  },
+  "arrow_up": {
+   "size": [
+    82,
+    82
+   ]
+  },
+  "arrow_down": {
+   "size": [
+    82,
+    80
+   ]
+  },
+  "icon_close": {
+   "size": [
+    71,
+    69
+   ]
+  },
+  "icon_ok": {
+   "size": [
+    70,
+    67
+   ]
+  },
+  "icon_gear": {
+   "size": [
+    67,
+    66
+   ]
+  },
+  "icon_help": {
+   "size": [
+    65,
+    68
+   ]
+  },
+  "icon_alert": {
+   "size": [
+    66,
+    67
+   ]
+  },
+  "clouds": {
+   "size": [
+    188,
+    87
+   ]
+  },
+  "ribbon": {
+   "size": [
+    76,
+    136
+   ]
+  },
+  "tag": {
+   "size": [
+    97,
+    279
+   ]
+  },
+  "pouch": {
+   "size": [
+    121,
+    139
+   ]
+  },
+  "roof_banners": {
+   "size": [
+    409,
+    145
+   ]
+  },
+  "card": {
+   "size": [
+    365,
+    497
+   ]
+  },
+  "bubble": {
+   "size": [
+    687,
+    197
+   ]
+  },
+  "frame": {
+   "size": [
+    152,
+    152
+   ],
+   "border": [
+    72,
+    72,
+    72,
+    72
+   ],
+   "source_size": [
+    717,
+    337
+   ]
+  },
+  "frame_tab": {
+   "size": [
+    279,
+    108
+   ],
+   "at": "top",
+   "offset": [
+    12,
+    -71
+   ]
+  },
+  "frame_cloud_l": {
+   "size": [
+    170,
+    90
+   ],
+   "at": "topleft",
+   "offset": [
+    63,
+    -53
+   ]
+  },
+  "frame_cloud_r": {
+   "size": [
+    159,
+    90
+   ],
+   "at": "topright",
+   "offset": [
+    0,
+    -53
+   ]
+  },
+  "frame_tassel": {
+   "size": [
+    106,
+    248
+   ],
+   "at": "topright",
+   "offset": [
+    0,
+    33
+   ]
+  },
+  "frame_hills": {
+   "size": [
+    261,
+    128
+   ],
+   "at": "bottomleft",
+   "offset": [
+    0,
+    0
+   ]
+  },
+  "bar_track": {
+   "size": [
+    346,
+    50
+   ],
+   "border": [
+    169,
+    0,
+    169,
+    0
+   ]
+  },
+  "bar_fill": {
+   "size": [
+    60,
+    24
+   ],
+   "border": [
+    26,
+    0,
+    26,
+    0
+   ]
+  },
+  "lotus": {
+   "size": [
+    156,
+    62
+   ]
+  }
+ }
+}

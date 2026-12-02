@@ -38,19 +38,16 @@ namespace BianHe
             var page = UIKit.Rect(canvas.transform, "Page", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             page.sizeDelta = new Vector2(1760, 980);
             UIKit.Panel(page, UIKit.Paper);
+            UIKit.Window(page, tab: false);   // (its own two tabs at the top left)
 
             // the two pages' tabs and 关上
             tabRecipes = Tab(page, "TabRecipes", Loc.T("菜谱"), 40, () => ShowPage(false));
             tabAchievements = Tab(page, "TabAchievements", Loc.T("成就"), 300, () => ShowPage(true));
-            var close = UIKit.Rect(page, "Close", new Vector2(1, 1), new Vector2(1, 1));
-            close.pivot = new Vector2(1, 1);
-            close.anchoredPosition = new Vector2(-24, -24);
-            close.sizeDelta = new Vector2(150, 80);
-            UIKit.Button(close, Loc.T("关上"), 34, UIKit.Card, UIKit.Ink, Close);
+            UIKit.CloseButton(page, Close);
 
             recipesPage = UIKit.Rect(page, "Recipes", Vector2.zero, Vector2.one, new Vector2(30, 30), new Vector2(-30, -120));
             // the list of dishes down the left, scrolling
-            var scroll = UIKit.Rect(recipesPage, "List", new Vector2(0, 0), new Vector2(0, 1), Vector2.zero, new Vector2(620, 0));
+            var scroll = UIKit.Rect(recipesPage, "List", new Vector2(0, 0), new Vector2(0, 1), new Vector2(0, UIKit.HasKit ? 96 : 0), new Vector2(620, 0));   // (above the frame's hills)
             UIKit.Panel(scroll, UIKit.Card, false);
             var sr = scroll.gameObject.AddComponent<ScrollRect>();
             sr.horizontal = false;
@@ -65,7 +62,7 @@ namespace BianHe
 
             detail = UIKit.Rect(recipesPage, "Detail", Vector2.zero, Vector2.one, new Vector2(650, 0), Vector2.zero);
 
-            achievements = UIKit.Rect(page, "Achievements", Vector2.zero, Vector2.one, new Vector2(40, 40), new Vector2(-40, -130));
+            achievements = UIKit.Rect(page, "Achievements", Vector2.zero, Vector2.one, new Vector2(40, 40), new Vector2(UIKit.HasKit ? -120 : -40, -130));   // (short of the tassel)
             canvas.gameObject.SetActive(false);
         }
 
@@ -77,6 +74,7 @@ namespace BianHe
 
         public void Open()
         {
+            Sound.Play("page");
             ShowPage(false);
             canvas.gameObject.SetActive(true);
         }
@@ -158,13 +156,14 @@ namespace BianHe
             icon.rectTransform.anchoredPosition = new Vector2(120, 0);
             icon.rectTransform.sizeDelta = new Vector2(230, 230);
             icon.preserveAspect = true;
-            var nm = UIKit.Rect(head, "Name", new Vector2(0, 0.55f), new Vector2(1, 1), new Vector2(260, 0), new Vector2(-10, -10));
+            var nm = UIKit.Rect(head, "Name", new Vector2(0, 0.55f), new Vector2(1, 1), new Vector2(260, 0), new Vector2(UIKit.HasKit ? -110 : -10, -10));   // (clear of the frame's tassel)
             bool song = cards["song"]?[r.Id] != null;
             string label = song ? Loc.T("宋录菜") : r.IsNovel ? Loc.T("后世菜") : "";
-            UIKit.Label(nm, r.Name + (label.Length > 0 ? $"  ·  {label}" : ""), 46, UIKit.Ink, TextAnchor.MiddleLeft, FontStyle.Bold).Fit(24);
-            var facts = UIKit.Rect(head, "Facts", new Vector2(0, 0), new Vector2(1, 0.55f), new Vector2(260, 0), new Vector2(-10, 0));
+            UIKit.Label(nm, r.Name + (label.Length > 0 ? $"  ·  {label}" : ""), 46, UIKit.Ink, TextAnchor.MiddleLeft, FontStyle.Bold).Fit(24)
+                .gameObject.AddComponent<OneLine>();   // (one line, or two broken at the ·)
+            var facts = UIKit.Rect(head, "Facts", new Vector2(0, 0), new Vector2(1, 0.55f), new Vector2(260, 0), new Vector2(UIKit.HasKit ? -110 : -10, 0));   // (short of the tassel)
             var d = session.Data;
-            string seasonings = string.Join(Loc.T("、"), r.Seasonings.Select(kv => $"{d.IngredientName(kv.Key)}{kv.Value}"));
+            string seasonings = string.Join(Loc.T("、"), r.Seasonings.Select(kv => $"{d.IngredientName(kv.Key)}{(Loc.English ? " " : "")}{kv.Value}"));   // (盐1; Salt 1)
             string line1 = Loc.F("{0} · 售价 {1} 文 · 出锅 {2} 秒 · {3}", Tier(r.Difficulty), r.Price / 100, r.CookMs / 1000.0, CookRules.Name(r.StoveTier));
             string line2 = Loc.T("主料：") + d.IngredientList(r) + (seasonings.Length > 0 ? Loc.T("；调料：") + seasonings : "");
             string line3 = !open ? Loc.T("解锁：") + Needs(r)
@@ -256,7 +255,7 @@ namespace BianHe
                 rt.anchoredPosition = new Vector2(0, -row * (h + 12));
                 rt.sizeDelta = new Vector2(-24, h);
                 UIKit.Panel(rt, got ? UIKit.Hex("#f3d9a6") : UIKit.Locked, false);
-                UIKit.Label(rt, (got ? "★ " : "☆ ") + Loc.T(name) + "　" + Loc.T(cond), 28, got ? UIKit.Ink : UIKit.InkSoft, TextAnchor.MiddleLeft).Fit(16);
+                UIKit.Label(rt, (got ? "★ " : "☆ ") + Loc.T(name) + "　" + Loc.T(cond), 28, got ? UIKit.Ink : UIKit.InkSoft, TextAnchor.MiddleLeft).Fit(14).Between(0.6f);
             }
         }
     }

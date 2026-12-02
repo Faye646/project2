@@ -36,10 +36,10 @@ namespace BianHe.Tests
         [Test]
         public void PatienceAndDining()
         {
-            Assert.AreEqual(35_000, ServiceRules.PatienceMs(1, 3));   // 三位工人点简单菜：25＋5×2
-            Assert.AreEqual(45_000, ServiceRules.PatienceMs(3, 1));
-            Assert.AreEqual(30_000, ServiceRules.DiningMs(1));
-            Assert.AreEqual(50_000, ServiceRules.DiningMs(3));
+            Assert.AreEqual(61_000, ServiceRules.PatienceMs(1, 3));   // 三位工人点简单菜：45＋8×2 (the data's 25＋5×2, lengthened after a playtest)
+            Assert.AreEqual(70_000, ServiceRules.PatienceMs(3, 1));
+            Assert.AreEqual(10_000, ServiceRules.DiningMs(1));   // (the data's 30 s, shortened after playtests)
+            Assert.AreEqual(20_000, ServiceRules.DiningMs(3));
         }
 
         [Test]
@@ -93,9 +93,9 @@ namespace BianHe.Tests
             foreach (var (_, plate) in s.Pending().ToList())
                 Assert.IsTrue(s.Deliver(plate.Dish, Quality.Perfect, t));
             Assert.AreEqual(PartyState.Dining, p.State);
-            s.Tick(t + 29_999, true);
+            s.Tick(t + ServiceRules.DiningMs(1) - 1, true);
             Assert.AreEqual(PartyState.Dining, p.State);
-            s.Tick(t + 30_000, true);
+            s.Tick(t + ServiceRules.DiningMs(1), true);
             Assert.AreEqual(PartyState.Paid, p.State);
             Assert.AreEqual(p.Plates.Sum(pl => pl.Dish.Price), s.Revenue);
             Assert.AreEqual(p.Guests.Count, s.GuestsPaid);
@@ -114,7 +114,9 @@ namespace BianHe.Tests
             Assert.IsFalse(p.Late);
             s.Tick(4_000 + patience + 1, true);
             Assert.IsTrue(p.Late);                     // 催单
-            s.Tick(4_000 + patience + 15_001, true);
+            s.Tick(4_000 + patience + ServiceRules.LeaveAfterLateMs, true);
+            Assert.AreEqual(PartyState.Waiting, p.State);   // (still there, just)
+            s.Tick(4_000 + patience + ServiceRules.LeaveAfterLateMs + 1, true);
             Assert.AreEqual(PartyState.LeftAngry, p.State);
             Assert.AreEqual(0, s.Revenue);
             Assert.AreEqual(0, s.Xp);
@@ -129,9 +131,10 @@ namespace BianHe.Tests
             s.Tick(4_000, true);
             s.Tick(4_000, true);
             var p = s.Parties[0];
-            s.Tick(4_000 + p.PatienceMs + 1, true);
-            foreach (var (_, plate) in s.Pending().ToList()) s.Deliver(plate.Dish, Quality.Immortal, 45_000);
-            s.Tick(45_000 + 30_000, true);
+            long late = 4_000 + p.PatienceMs + 1;
+            s.Tick(late, true);
+            foreach (var (_, plate) in s.Pending().ToList()) s.Deliver(plate.Dish, Quality.Immortal, late + 1);
+            s.Tick(late + 1 + ServiceRules.DiningMs(3), true);   // (dined, whatever the dish)
             Assert.IsTrue(p.Guests.All(g => g.Review == Review.Normal));
         }
 

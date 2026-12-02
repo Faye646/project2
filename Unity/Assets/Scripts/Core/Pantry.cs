@@ -65,6 +65,15 @@ namespace BianHe.Core
             return true;
         }
 
+        /// <summary>A haggle settled with a vendor (Haggle): at `cut` off for the rest of the day (0: his own price).</summary>
+        public void Settle(string vendor, double cut)
+        {
+            if (vendor == null) return;
+            asked.Add(vendor);
+            if (cut > 0) discount[vendor] = cut;
+            else discount.Remove(vendor);
+        }
+
         public void NextDay()
         {
             discount.Clear();

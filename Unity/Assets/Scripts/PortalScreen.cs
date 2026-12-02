@@ -69,15 +69,12 @@ namespace BianHe
             sheet.sizeDelta = new Vector2(-96, SheetHeight);
             sheet.anchoredPosition = new Vector2(0, Rest);
             UIKit.Panel(sheet, UIKit.Paper);
+            UIKit.Window(sheet, tab: false, tassel: false, hills: false);   // (the count and its buttons run along the foot)
 
             // the head: what it is, today's allowance, 关上
             UIKit.Label(UIKit.Place(sheet, "Title", 40, 22, 420, 76), Loc.T("时空门"), 48, Glow, TextAnchor.MiddleLeft, FontStyle.Bold).Fit(28);
             info = UIKit.Label(UIKit.Place(sheet, "Info", 400, 26, 980, 68), "", 30, UIKit.Ink, TextAnchor.MiddleLeft).Fit(18);
-            var close = UIKit.Rect(sheet, "Close", new Vector2(1, 1), new Vector2(1, 1));
-            close.pivot = new Vector2(1, 1);
-            close.anchoredPosition = new Vector2(-32, -24);
-            close.sizeDelta = new Vector2(190, 76);
-            UIKit.Button(close, Loc.T("关上"), 34, UIKit.Paper, UIKit.Ink, Close);
+            UIKit.CloseButton(sheet, Close);
             note = UIKit.Label(UIKit.Rect(sheet, "Note", new Vector2(0, 1), new Vector2(1, 1), new Vector2(40, -150), new Vector2(-40, -100)),
                                "", 26, UIKit.InkSoft, TextAnchor.MiddleLeft).Fit(16);
 
@@ -102,8 +99,8 @@ namespace BianHe
             content.sizeDelta = new Vector2(Gap + goods.Count * (CardW + Gap), 0);
             for (int k = 0; k < goods.Count; k++) cards.Add(MakeCard(goods[k], k));
             // ‹ › at the ends while there is more to swipe to
-            leftHint = UIKit.Label(UIKit.Rect(stripRt, "More<", new Vector2(0, 0), new Vector2(0, 1), new Vector2(-46, 0), new Vector2(18, 0)), "〈", 64, Glow);
-            rightHint = UIKit.Label(UIKit.Rect(stripRt, "More>", new Vector2(1, 0), new Vector2(1, 1), new Vector2(-18, 0), new Vector2(46, 0)), "〉", 64, Glow);
+            leftHint = UIKit.Label(UIKit.Rect(stripRt, "More<", new Vector2(0, 0), new Vector2(0, 1), new Vector2(-6, 0), new Vector2(54, 0)), "〈", 64, Glow);
+            rightHint = UIKit.Label(UIKit.Rect(stripRt, "More>", new Vector2(1, 0), new Vector2(1, 1), new Vector2(-54, 0), new Vector2(6, 0)), "〉", 64, Glow);
 
             // the foot: how many, what it costs, 带回来
             lessButton = UIKit.Button(BottomLeft(sheet, "Less", 40, 26, 88, 86), "−", 40, UIKit.Paper, UIKit.Ink, () => SetQty(qty - 1));
@@ -137,15 +134,18 @@ namespace BianHe
             var rt = UIKit.Rect(content, "Card_" + ing.Id, new Vector2(0, 0), new Vector2(0, 1), new Vector2(Gap + k * (CardW + Gap), 6), new Vector2(Gap + k * (CardW + Gap) + CardW, -6));
             c.Bg = UIKit.Panel(rt, UIKit.Card);
             c.Ring = rt.GetComponent<Outline>();
+            if (c.Ring == null) c.Ring = rt.gameObject.AddComponent<Outline>();   // (a panel drawn with the UI kit has none of its own)
             var btn = rt.gameObject.AddComponent<Button>();
             btn.targetGraphic = c.Bg;
-            btn.onClick.AddListener(() => Pick(ing.Id));
+            btn.Clicks().onClick.AddListener(() => Pick(ing.Id));
             var sprite = Resources.Load<Sprite>("Food3D/" + ing.Id) ?? Resources.Load<Sprite>("Food/" + ing.Id);
-            c.Pic = UIKit.Img(rt, "Pic", sprite, Color.white, new Vector2(0.16f, 0.43f), new Vector2(0.84f, 0.95f), preserveAspect: true);
-            c.Name = UIKit.Label(UIKit.Rect(rt, "Name", new Vector2(0, 0.31f), new Vector2(1, 0.44f)), ing.Name, 34, UIKit.Ink, TextAnchor.MiddleCenter, FontStyle.Bold).Fit(20);
-            c.Price = UIKit.Label(UIKit.Rect(rt, "Price", new Vector2(0, 0.21f), new Vector2(1, 0.31f)), "", 24, UIKit.Ink).Fit(14);
-            c.Uses = UIKit.Label(UIKit.Rect(rt, "Uses", new Vector2(0, 0.11f), new Vector2(1, 0.21f)), "", 21, UIKit.InkSoft).Fit(12);
-            c.Stock = UIKit.Label(UIKit.Rect(rt, "Stock", new Vector2(0, 0.01f), new Vector2(1, 0.11f)), "", 21, UIKit.InkSoft).Fit(12);
+            // (the rows inside the card's rim: the kit's card frame is some 20 px all round)
+            float rim = UIKit.HasKit ? 18 : 4;
+            c.Pic = UIKit.Img(rt, "Pic", sprite, Color.white, new Vector2(0.16f, 0.47f), new Vector2(0.84f, 0.95f), preserveAspect: true);
+            c.Name = UIKit.Label(UIKit.Rect(rt, "Name", new Vector2(0, 0.35f), new Vector2(1, 0.47f), new Vector2(rim, 0), new Vector2(-rim, 0)), ing.Name, 34, UIKit.Ink, TextAnchor.MiddleCenter, FontStyle.Bold).Fit(20);
+            c.Price = UIKit.Label(UIKit.Rect(rt, "Price", new Vector2(0, 0.26f), new Vector2(1, 0.35f), new Vector2(rim, 0), new Vector2(-rim, 0)), "", 24, UIKit.Ink).Fit(12);
+            c.Uses = UIKit.Label(UIKit.Rect(rt, "Uses", new Vector2(0, 0.17f), new Vector2(1, 0.26f), new Vector2(rim, 0), new Vector2(-rim, 0)), "", 21, UIKit.InkSoft).Fit(10);
+            c.Stock = UIKit.Label(UIKit.Rect(rt, "Stock", new Vector2(0, 0.08f), new Vector2(1, 0.17f), new Vector2(rim, 0), new Vector2(-rim, 0)), "", 21, UIKit.InkSoft).Fit(10);
             var tag = UIKit.Rect(rt, "Tag", new Vector2(0, 1), new Vector2(0, 1));
             tag.pivot = new Vector2(0, 1);
             tag.anchoredPosition = new Vector2(10, -10);
@@ -161,6 +161,7 @@ namespace BianHe
         public void Open()
         {
             if (IsOpen && !closing) return;
+            Sound.Play("page");
             canvas.gameObject.SetActive(true);
             closing = false;
             t0 = Time.unscaledTime;
@@ -309,7 +310,7 @@ namespace BianHe
                 c.Tag.text = tag;
                 c.TagBox.GetComponent<Image>().color = !has || other || room <= 0 && !mine ? UIKit.InkSoft : Glow;
                 c.Bg.color = on ? GlowSoft : has && !other ? UIKit.Card : UIKit.Locked;
-                c.Ring.effectColor = on ? Glow : new Color(UIKit.Ink.r, UIKit.Ink.g, UIKit.Ink.b, 0.55f);
+                c.Ring.effectColor = on ? Glow : UIKit.HasKit ? Color.clear : new Color(UIKit.Ink.r, UIKit.Ink.g, UIKit.Ink.b, 0.55f);
                 c.Ring.effectDistance = on ? new Vector2(4, -4) : new Vector2(2, -2);
                 c.Pic.color = has && !other ? Color.white : new Color(1f, 1f, 1f, 0.45f);
             }
