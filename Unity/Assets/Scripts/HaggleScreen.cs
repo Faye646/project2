@@ -558,6 +558,7 @@ namespace BianHe
 
         void PriceBubble(RectTransform b, int price)
         {
+            b.name = "Price_" + price;   // (the recording's pointer finds it by its price)
             bool steep = duel.Ask - price >= HaggleDuel.LowGap;
             Bubble(b, Gold, "文", Loc.F("出价 {0} 文", price),
                    steep ? Loc.T(He("太狠：他会恼，但可能灵机一动")) : Loc.T(He("他多半会让一点")), false, Color.white,
@@ -1080,11 +1081,31 @@ namespace BianHe
         /// <summary>Says what would hit hardest now (what answers his 漏洞 first); false if nothing can be said.</summary>
         public bool DemoSayBest()
         {
-            if (busy || duel == null || duel.Over) return false;
-            var best = duel.Hand.Where(duel.CanPlay).OrderByDescending(duel.HitOf).ThenBy(c => c.Cost).FirstOrDefault();
+            var best = Best();
             if (best == null) return false;
             StartCoroutine(Saying(best));
             return true;
         }
+
+        PleaCard Best() => busy || duel == null || duel.Over ? null
+            : duel.Hand.Where(duel.CanPlay).OrderByDescending(duel.HitOf).ThenBy(c => c.Cost).FirstOrDefault();
+
+        /// <summary>For the recording's pointer: the bubble of what DemoSayBest would say (null: nothing to say).</summary>
+        public RectTransform DemoBestBubble()
+        {
+            var best = Best();
+            int k = best == null ? -1 : duel.Hand.IndexOf(best);
+            return k >= 0 && k < bubbles.Count ? bubbles[k] : null;
+        }
+
+        /// <summary>For the recording's pointer: the price bubble offering this much (null: none such now).</summary>
+        public RectTransform DemoPriceBubble(int price) => bubbles.FirstOrDefault(b => b && b.name == "Price_" + price);
+
+        /// <summary>For the recording: the lowest price on offer in the bubbles now (0: none).</summary>
+        public int DemoLowestPrice() => bubbles.Where(b => b && b.name.StartsWith("Price_"))
+            .Select(b => int.TryParse(b.name.Substring(6), out int p) ? p : 0).DefaultIfEmpty(0).Min();
+
+        /// <summary>For the recording's pointer: the result's buttons (看货 or 回到街上).</summary>
+        public RectTransform DemoResultButton(bool goods) => (RectTransform)resultBox.Find(goods ? "Goods" : "Back");
     }
 }

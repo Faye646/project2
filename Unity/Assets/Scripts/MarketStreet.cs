@@ -1254,6 +1254,23 @@ namespace BianHe
         public void DemoHaggle() { if (talkShop != null) Haggle(talkShop); }
         public HaggleScreen Haggling => haggle;
 
+        /// <summary>For the recording's pointer: a point of the street's ground (street metres) on the screen (pixels).</summary>
+        public Vector2 ScreenOf(Vector2 b) => cam ? (Vector2)cam.WorldToScreenPoint(W(b)) : Vector2.zero;
+
+        /// <summary>Where the player stands (street metres).</summary>
+        public Vector2 PlayerAt => player?.At ?? Vector2.zero;
+
+        /// <summary>For the recording's pointer: the keeper's buttons under what they say (0: 讲价 or 看货 …), and 回店里.</summary>
+        public RectTransform DemoTalkButton(int i) => prompt.gameObject.activeSelf && buttonRow.Find("B" + i) is RectTransform rt ? rt : null;
+        public RectTransform DemoBackButton => ui ? (RectTransform)ui.transform.Find("Back") : null;
+
+        /// <summary>The player walks there as a tap on the street would send them (and nothing opens on arriving).</summary>
+        public void DemoWalk(Vector2 b)
+        {
+            openOnArrive = null;
+            WalkTo(b);
+        }
+
         /// <summary>For the screenshot run: the crowd now: walking, standing, pairs closer than 0.45 m, the closest pair; and
         /// as the camera sees it (round the player): the biggest group of figures, the player too, overlapping on the screen.</summary>
         readonly Dictionary<(Figure, Figure), float> overlapSince = new();

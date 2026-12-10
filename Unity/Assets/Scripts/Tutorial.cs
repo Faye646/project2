@@ -42,6 +42,9 @@ namespace BianHe
         Func<bool> storyBusy;            // a scene of the story playing or about to: its turn first
         Action closePanels;              // the hall's other pages (菜谱, 地图, 伙计 …) shut when the lesson needs the hall
         Action demoMarket, demoOpen;     // (for the screenshot run: 采购, 开门营业 tapped)
+        Func<bool> mapOpen;              // the scroll map up (采购 opens it: the market is chosen on 《清明上河图》)
+        Func<RectTransform> marketPin;   // the market's tag on the painting
+        Action tapMarketPin;
 
         Canvas canvas;
         RectTransform root, hand, box;
@@ -57,7 +60,7 @@ namespace BianHe
         /// <summary>The lesson is on: nothing else is to be done (the cooking screen's Esc waits too).</summary>
         public static bool Holding { get; private set; }
 
-        /// <summary>The step up now: "market", "open" (the morning), "hall", "orders", "pick_open", "pick_card:D02",
+        /// <summary>The step up now: "market", "map" (the market chosen on the scroll map), "open" (the morning), "hall", "orders", "pick_open", "pick_card:D02",
         /// "recipe", "put:flour", "gauge", "takeout", "plate", "serve:0", "discard:0", "done"; "back" (out of the kitchen
         /// while there is nothing to cook yet); "wait" while nothing is to be tapped and the game goes on (buying at the
         /// market, the guests coming in), "hold" while it waits for the story's scene or a loading picture.</summary>
@@ -83,6 +86,14 @@ namespace BianHe
             closePanels = shutPanels;
             demoMarket = tapMarket;
             demoOpen = tapOpen;
+        }
+
+        /// <summary>The scroll map (采购 opens it in play): whether it is up, the market's tag on it, and a tap on that.</summary>
+        public void Map(Func<bool> open, Func<RectTransform> pin, Action tap)
+        {
+            mapOpen = open;
+            marketPin = pin;
+            tapMarketPin = tap;
         }
 
         public void Build(GameSession s, CookingScreen cook, Func<Camera> cam, Func<Bounds?> station, Action<Vector3> look,
@@ -225,7 +236,9 @@ namespace BianHe
             {
                 if (buying != null && buying()) return "wait";   // (the street has its own words)
                 if (cooking.IsOpen) return "back";
-                return session.ShortDishes().Count > 0 ? "market" : "open";   // (every dish of the menu bought for, first)
+                bool shortOf = session.ShortDishes().Count > 0;   // (every dish of the menu bought for, first)
+                if (shortOf && mapOpen != null && mapOpen()) return "map";   // (采购 tapped: the market on the painting next)
+                return shortOf ? "market" : "open";
             }
             if (phase != DayPhase.Service) return "wait";
             bool ordered = session.Service.Pending().Any() || session.Trays.Any(t => t != null) || session.InWok.Any(w => w != null);
@@ -277,7 +290,7 @@ namespace BianHe
             // while the guests come in (they must be able to); left to the story while its scene plays (it holds it)
             long left = 0;
             if (Step == "takeout") left = session.Stoves[cooking.PickedStove].LeftMs(GameSession.NowMs);
-            bool lesson = Step is not ("market" or "open" or "wait" or "hold" or "back");
+            bool lesson = Step is not ("market" or "map" or "open" or "wait" or "hold" or "back");
             bool stand = lesson && !(Step == "takeout" && left >= 450)   // (the first dish never burns: it waits for the tap)
                          || Step == "hold" && LoadingScreen.Showing && session.Day.Phase == DayPhase.Service;
             if (stand)
@@ -449,6 +462,7 @@ namespace BianHe
                     }
                     return r is { } s ? FromScreen(s) : (Rect?)null;
                 case "market": return Local(marketButton?.Invoke());
+                case "map": return Local(marketPin?.Invoke());
                 case "open": return Local(dayButton?.Invoke());
                 case "back": return Local(cooking.BackRect);
                 case "orders": return Local(cooking.OrdersRect);
@@ -487,6 +501,7 @@ namespace BianHe
                     string what = string.Join(Loc.T("；"), shortOf.Select(x => Loc.F("{0}缺{1}", x.dish.Name,
                                                     string.Join(Loc.T("、"), x.missing.Select(session.Data.IngredientName)))));
                     return Loc.F("菜还没买齐，这样开不了店：{0}。点「采购」接着买。", what);
+                case "map": return Loc.T("这是卷轴地图：张择端的《清明上河图》。集市在虹桥对岸，点「集市」过桥去买菜。");
                 case "open": return Loc.T("菜买好了！点「开门营业」，等客人上门。");
                 case "back":
                     return session.Day.Phase == DayPhase.BeforeOpening ? Loc.T("还没开门，厨房先不用：点「返回前堂」。")
@@ -556,7 +571,7 @@ namespace BianHe
         {
             "put" => UnityEngine.InputSystem.Key.E,
             "hall" => UnityEngine.InputSystem.Key.K,
-            "market" => UnityEngine.InputSystem.Key.B,
+            "market" or "map" => UnityEngine.InputSystem.Key.B,
             "open" => UnityEngine.InputSystem.Key.O,
             "serve" or "discard" => UnityEngine.InputSystem.Key.F,
             "back" => UnityEngine.InputSystem.Key.Escape,
@@ -587,6 +602,7 @@ namespace BianHe
             switch (Kind(step))
             {
                 case "market": demoMarket?.Invoke(); break;
+                case "map": tapMarketPin?.Invoke(); break;
                 case "open": demoOpen?.Invoke(); break;
                 case "back": cooking.Close(); break;
                 case "hall": openKitchen?.Invoke(); break;

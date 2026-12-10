@@ -17,12 +17,16 @@ namespace BianHe
     /// 博物馆导览 (the user's ask, 2026-11-28): the five places of the painting that museum guides explain most, each a
     /// frame on the painting with its number, its card (what is there, why it matters) and where that comes from
     /// (Resources/Map/museum.json, read in the painting's own order, right to left as a handscroll is unrolled).
+    /// 去采购 (Travel; the user, 2026-12-03: "点击进去，然后还可以看到张择端原画作为地图那个界面，然后从中选择地点进入桥对岸",
+    /// as the design has it, 一级从地图上的集市进采购): 采购 opens the map on the Rainbow Bridge (our shop on its right, the market on its left), the places one can buy at glowing and
+    /// a line along the bottom saying where to go; the market tapped, the view goes in on it (ZoomInto) and GameFlow takes
+    /// one over to the market street, across the Rainbow Bridge from the shop.
     /// </summary>
     public class MapScreen : MonoBehaviour
     {
         GameSession session;
         Canvas canvas;
-        RectTransform viewport, content;
+        RectTransform viewport, content, bar;
         ScrollRect scroll;
         readonly List<RawImage> tiles = new();
         int[] widths;
@@ -31,11 +35,21 @@ namespace BianHe
         Text infoText, sourceText;
         RectTransform info, sourceRt;
         readonly List<(RectTransform rt, Vector2 at)> markers = new();
+        readonly Dictionary<string, RectTransform> pins = new();   // each place's tag (the button on it)
+        readonly List<Image> glows = new();                        // round the tags of the places one buys at (in Travel)
+        bool travel;
+        Coroutine zooming;
 
         /// <summary>A place on the painting was tapped: "market", "dock", "shop", "zhengdian".</summary>
         public event Action<string> Picked;
 
         public bool IsOpen => canvas != null && canvas.gameObject.activeSelf;
+
+        /// <summary>Opened from 采购: one is choosing where to buy.</summary>
+        public bool Travel => travel && IsOpen;
+
+        /// <summary>A place's tag on the painting (its button): "market", "dock", "shop", "bridge", "gate", "zhengdian".</summary>
+        public RectTransform PinOf(string id) => pins.TryGetValue(id, out var rt) ? rt : null;
 
         // where the game's places are, in the painting's pixels (x from its left end, y from its top)
         static readonly (string id, string zh, Vector2 at)[] Places =
@@ -93,14 +107,14 @@ namespace BianHe
             foreach (var (id, zh, at) in Places) markers.Add((Marker(id, zh), at));
 
             // the bar: the title, the source, zoom, 关上
-            var bar = UIKit.Rect(canvas.transform, "Bar", new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -110), Vector2.zero);
+            bar = UIKit.Rect(canvas.transform, "Bar", new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -110), Vector2.zero);
             UIKit.Panel(bar, UIKit.Paper, false);
             var title = UIKit.Rect(bar, "Title", new Vector2(0, 0), new Vector2(0, 1), new Vector2(36, 0), new Vector2(560, 0));
             UIKit.Label(title, Loc.T("卷轴地图 · 清明上河图"), 40, UIKit.Ink, TextAnchor.MiddleLeft, FontStyle.Bold).Fit(22);
             sourceRt = UIKit.Rect(bar, "Source", new Vector2(0, 0), new Vector2(1, 1), new Vector2(580, 0), new Vector2(-560, 0));
             sourceText = UIKit.Label(sourceRt, Loc.T("北宋 张择端《清明上河图》（维基共享资源，公有领域）。拖动浏览，点地点"), 24, UIKit.InkSoft, TextAnchor.MiddleLeft).Fit(14);
-            Btn(bar, "ZoomOut", "－", new Vector2(-400, 0), () => SetZoom(zoom / 1.6f));
-            Btn(bar, "ZoomIn", "＋", new Vector2(-290, 0), () => SetZoom(zoom * 1.6f));
+            Btn(bar, "ZoomOut", "－", new Vector2(-400, 0), () => ZoomSmooth(zoom / 1.6f));
+            Btn(bar, "ZoomIn", "＋", new Vector2(-290, 0), () => ZoomSmooth(zoom * 1.6f));
             var close = UIKit.Rect(bar, "Close", new Vector2(1, 0.5f), new Vector2(1, 0.5f));
             close.pivot = new Vector2(1, 0.5f);
             close.anchoredPosition = new Vector2(-24, 0);
@@ -112,7 +126,7 @@ namespace BianHe
             info.anchoredPosition = new Vector2(0, 40);
             info.sizeDelta = new Vector2(1300, 110);
             UIKit.Panel(info, new Color(UIKit.Paper.r, UIKit.Paper.g, UIKit.Paper.b, 0.96f));
-            infoText = UIKit.Label(info, "", 30, UIKit.Ink).Fit(18);
+            infoText = UIKit.Label(info, "", 30, UIKit.Ink).Fit(18).Between();   // (clear of the plaque's curled ends)
             info.gameObject.SetActive(false);
             BuildTour(bar);
             canvas.gameObject.SetActive(false);
@@ -299,10 +313,21 @@ namespace BianHe
             var pin = UIKit.Img(rt, "Pin", UIKit.Circle, ours ? UIKit.Fire : UIKit.Accent, new Vector2(0.5f, 0), new Vector2(0.5f, 0));
             pin.rectTransform.sizeDelta = new Vector2(34, 34);
             pin.rectTransform.anchoredPosition = new Vector2(0, 17);
+            if (id is "market" or "dock")
+            {   // (in Travel: a gold glow breathing round its tag, behind it)
+                var glow = UIKit.Img(rt, "Glow", UIKit.Rounded, Color.clear, new Vector2(0, 1), new Vector2(1, 1));
+                glow.type = Image.Type.Sliced;
+                glow.rectTransform.pivot = new Vector2(0.5f, 1);
+                glow.rectTransform.sizeDelta = new Vector2(16, 86);
+                glow.rectTransform.anchoredPosition = new Vector2(0, 8);
+                glow.gameObject.SetActive(false);
+                glows.Add(glow);
+            }
             var tag = UIKit.Rect(rt, "Tag", new Vector2(0, 1), new Vector2(1, 1));
             tag.pivot = new Vector2(0.5f, 1);
             tag.sizeDelta = new Vector2(0, 70);
             var b = UIKit.Button(tag, Loc.T(zh), 32, ours ? UIKit.Fire : UIKit.Paper, ours ? Color.white : UIKit.Ink, () => Tap(id));
+            pins[id] = tag;
             return rt;
         }
 
@@ -312,11 +337,21 @@ namespace BianHe
             Picked?.Invoke(id);
         }
 
+        /// <summary>A place tapped as if by the player (the lesson's key, the keyboard, the demo).</summary>
+        public void Go(string id)
+        {
+            Sound.Click();
+            Tap(id);
+        }
+
         /// <summary>A place's line along the bottom.</summary>
         void Info(string id)
         {
+            bool buying = travel && session.Day.Phase == DayPhase.BeforeOpening;
             string text = id switch
             {
+                "market" when buying => Loc.T("集市：在虹桥那头。过桥去买菜……"),
+                "dock" when buying => Loc.T("码头：货船在这里卸货。从这里去买菜……"),
                 "market" => Loc.T("集市：在虹桥一带。开门前点这里去采购"),
                 "dock" => Loc.T("码头：汴河上的货船在这里卸货。开门前点这里去采购"),
                 "shop" => string.IsNullOrEmpty(session.ShopName) ? Loc.T("本店：店开在画里哪一处是游戏的设定，不是画中的哪一家")
@@ -330,19 +365,35 @@ namespace BianHe
             info.gameObject.SetActive(text.Length > 0);
         }
 
-        public void Open(string centreOn = "shop")
+        /// <summary>The map, centred on a place; `travel`: opened from 采购, to choose where to buy (the whole painting at
+        /// first, the places to buy at glowing, the line along the bottom saying where they are).</summary>
+        public void Open(string centreOn = "shop", bool travel = false)
         {
             Sound.Play("page");
             canvas.gameObject.SetActive(true);
+            this.travel = travel;
+            scroll.enabled = true;
             SetTour(false);
             info.gameObject.SetActive(false);
+            if (travel) zoom = 1f;
             Layout();
             var at = Places.FirstOrDefault(p => p.id == centreOn).at;
             CentreOn(at);
+            foreach (var g in glows) g.gameObject.SetActive(travel);
+            if (travel)
+            {
+                infoText.text = Loc.T("去哪儿买菜？点「集市」：它在虹桥对岸，过了桥就是买菜的街。");
+                info.gameObject.SetActive(true);
+            }
         }
 
         public void Close()
         {
+            if (zooming != null) StopCoroutine(zooming);
+            zooming = null;
+            if (travel) zoom = 1f;   // (gone in on the market: the next time it opens whole)
+            travel = false;
+            foreach (var g in glows) g.gameObject.SetActive(false);
             canvas.gameObject.SetActive(false);
             for (int k = 0; k < tiles.Count; k++) Unload(k);
         }
@@ -355,6 +406,45 @@ namespace BianHe
             zoom = Mathf.Clamp(z, 1f, 2.56f);
             Layout();
             CentreOn(mid);
+        }
+
+        /// <summary>＋ and －: the zoom eased there over a moment about the middle of the view (not in one jump).</summary>
+        void ZoomSmooth(float z)
+        {
+            if (zooming != null) StopCoroutine(zooming);
+            zooming = StartCoroutine(ZoomTo(Mathf.Clamp(z, 1f, 2.56f), PaintingAtViewCentre(), 0.3f));
+        }
+
+        /// <summary>The zoom and the view's middle (painting pixels) eased together to these, over `seconds`.</summary>
+        System.Collections.IEnumerator ZoomTo(float z, Vector2 centre, float seconds)
+        {
+            float z0 = zoom;
+            var c0 = PaintingAtViewCentre();
+            for (float t = 0; t < seconds; t += Time.deltaTime)
+            {
+                float u = t / seconds, e = u * u * (3 - 2 * u);
+                zoom = Mathf.Lerp(z0, z, e);
+                Layout();
+                CentreOn(Vector2.Lerp(c0, centre, e));
+                yield return null;
+            }
+            zoom = z;
+            Layout();
+            CentreOn(centre);
+            zooming = null;
+        }
+
+        /// <summary>The view going in on a place as one sets off there (from Travel: GameFlow's way over to the street).</summary>
+        public System.Collections.IEnumerator ZoomInto(string id, float seconds)
+        {
+            if (zooming != null) StopCoroutine(zooming);
+            zooming = null;
+            scroll.velocity = Vector2.zero;
+            scroll.enabled = false;   // (no drag meanwhile)
+            var at = Places.FirstOrDefault(p => p.id == id).at;
+            // in on the place a little under its pin (the pin and its tag stand over the spot)
+            yield return ZoomTo(2.56f, at + new Vector2(0, 60), seconds);
+            scroll.enabled = true;
         }
 
         Vector2 PaintingAtViewCentre()
@@ -403,6 +493,11 @@ namespace BianHe
         void Update()
         {
             if (!IsOpen || widths == null) return;
+            if (travel)
+            {   // the places to buy at: their glow breathing
+                float a = 0.5f + 0.3f * Mathf.Sin(Time.time * 4f);
+                foreach (var g in glows) g.color = new Color(1f, 0.76f, 0.2f, a);
+            }
             // tiles near the view loaded, the others let go
             float s = Scale, left = -content.anchoredPosition.x / s, right = left + viewport.rect.width / s;
             float x = 0;
@@ -452,5 +547,36 @@ namespace BianHe
 
         /// <summary>For the screenshot run: a place's line shown as if tapped (without going to the market).</summary>
         public void DemoTap(string place) => Info(place);
+
+        /// <summary>For the recording: the painting dragged under the pointer by so many screen pixels (as a drag of the
+        /// scroll does it, kept within the painting).</summary>
+        public void DemoDrag(Vector2 screenDelta)
+        {
+            float k = canvas.scaleFactor <= 0 ? 1f : canvas.scaleFactor;
+            var p = content.anchoredPosition + screenDelta / k;
+            var v = viewport.rect;
+            p.x = Mathf.Clamp(p.x, -Mathf.Max(0, content.sizeDelta.x - v.width), 0);
+            p.y = Mathf.Clamp(p.y, 0, Mathf.Max(0, content.sizeDelta.y - v.height));
+            content.anchoredPosition = p;
+            scroll.velocity = Vector2.zero;
+        }
+
+        /// <summary>For the recording: the zoom and the view's middle eased to these (as ＋ does it, about a place).</summary>
+        public System.Collections.IEnumerator DemoZoomTo(float z, Vector2 centre, float seconds) => ZoomTo(Mathf.Clamp(z, 1f, 2.56f), centre, seconds);
+
+        /// <summary>Where a place is on the painting (its pixels).</summary>
+        public static Vector2 PlaceAt(string id) => Places.FirstOrDefault(p => p.id == id).at;
+
+        /// <summary>For the recording's pointer: a button of the bar ("ZoomIn", "ZoomOut", "Close", "Tour").</summary>
+        public RectTransform DemoBarButton(string name) => bar ? (RectTransform)bar.Find(name) : null;
+
+        /// <summary>For the recording's pointer: a point of the painting (its pixels) on the screen (pixels).</summary>
+        public Vector2 ScreenOf(Vector2 at)
+        {
+            float s = Scale;
+            var local = new Vector3(at.x * s, -at.y * s, 0);   // (the content's pivot is its top-left corner)
+            var world = content.TransformPoint(local);   // (an overlay canvas: world is screen pixels)
+            return new Vector2(world.x, world.y);
+        }
     }
 }

@@ -82,6 +82,7 @@ namespace BianHe
         int shopIndex = -1;
         MarketStreet street;   // the market street the player walks (none in a copy without its model)
         bool viaStreet;        // the market page opens from the street in play; the scripted runs open the page itself
+        bool travelling;       // the map's market tapped: into the painting and over to the street (hands off meanwhile)
         bool building;              // a bought table popping in or the 二楼 going up: hands off meanwhile
         int panelCash;              // the money the 添置 page last showed
 
@@ -109,14 +110,18 @@ namespace BianHe
             bool firstDay = System.Array.IndexOf(args, "-firstday") >= 0;
             bool gameDemo = System.Array.IndexOf(args, "-gamedemo") >= 0;
             bool stageDemo = System.Array.IndexOf(args, "-stagedemo") >= 0;
-            session = new GameSession(firstDay || gameDemo || stageDemo ? FirstDaySeed() : null);
+            bool levelDemo = System.Array.IndexOf(args, "-leveldemo") >= 0;
+            session = new GameSession(firstDay || gameDemo || stageDemo || levelDemo ? FirstDaySeed() : null);
             // the story plays in ordinary play; the screenshot and demo runs go as they always went (-nostory: off in play too)
             string[] scriptedRuns = { "-shots", "-shopshot", "-buyshots", "-stoveshots", "-marketshots", "-portalshots", "-autoshots", "-uishots", "-physshots", "-museumshots", "-startshots",
                                       "-video", "-hallvideo", "-firstday", "-gamedemo", "-stagedemo", "-showshop", "-wok", "-nostory", "-streetshots", "-streetvideo", "-haggledemo", "-bubbleshots", "-curtainshots", "-curtainvideo", "-crowdshots",
-                                      "-loadingvideo", "-eatclose" };
+                                      "-loadingvideo", "-eatclose", "-leveldemo", "-travelshots" };
             bool storyRun = System.Array.IndexOf(args, "-storyshots") >= 0 || System.Array.IndexOf(args, "-tutorialshots") >= 0;
             bool storyOn = !scriptedRuns.Any(a => System.Array.IndexOf(args, a) >= 0) || storyRun;
-            viaStreet = !scriptedRuns.Any(a => System.Array.IndexOf(args, a) >= 0) && !storyRun;
+            // (-leveldemo and -travelshots go to market as one plays: 采购, the scroll map, the street, the argument)
+            // (-viastreet: a screenshot run, -tutorialshots, going that way too)
+            viaStreet = !scriptedRuns.Any(a => System.Array.IndexOf(args, a) >= 0) && !storyRun
+                        || levelDemo || System.Array.IndexOf(args, "-travelshots") >= 0 || System.Array.IndexOf(args, "-viastreet") >= 0;
             if (storyRun) SaveGame.Disabled = true;   // the test run plays a new game and saves nothing over the player's
             if (!storyOn || storyRun) Application.runInBackground = true;   // the screenshot and demo runs go on behind other windows
             else
@@ -128,7 +133,7 @@ namespace BianHe
             // included); a recorded run (-record) keeps its sound for the video
             string[] silentRuns = { "-shots", "-shopshot", "-buyshots", "-stoveshots", "-marketshots", "-portalshots", "-autoshots", "-uishots",
                                     "-physshots", "-museumshots", "-startshots", "-storyshots", "-streetshots", "-bubbleshots", "-curtainshots", "-crowdshots", "-wok",
-                                    "-tutorialshots" };
+                                    "-tutorialshots", "-travelshots" };
             if (silentRuns.Any(a => System.Array.IndexOf(args, a) >= 0) && System.Array.IndexOf(args, "-record") < 0)
                 AudioListener.volume = 0f;
             // clips for an edit (2026-12-01, the NYU video: the music laid under it afterwards as one bed): -nomusic, the
@@ -200,9 +205,8 @@ namespace BianHe
             map.Build(session);
             map.Picked += id =>
             {
-                if (id is not ("market" or "dock") || session.Day.Phase != DayPhase.BeforeOpening) return;
-                map.Close();
-                StartCoroutine(OpenMarket());
+                if (id is not ("market" or "dock") || session.Day.Phase != DayPhase.BeforeOpening || travelling) return;
+                StartCoroutine(MapToMarket(id));
             };
 
             // the sun over the shop from the upper left of the view, high: every shadow falls to the lower right of what casts
@@ -219,8 +223,9 @@ namespace BianHe
                            () => station && station.GetComponent<BoxCollider>() is { } tutStationBox ? tutStationBox.bounds : (Bounds?)null,
                            tutAt => rig.Frame(tutAt, Mathf.Clamp(rig.Cam.orthographicSize, homeSize * 0.4f, homeSize * 0.8f)),
                            () => openingCooking, () => StartCoroutine(OpenCooking()));
+            tutorial.Map(() => map.IsOpen && !travelling, () => map.PinOf("market"), () => map.Go("market"));
             tutorial.Hall(() => marketButton, () => dayButton ? (RectTransform)dayButton.transform : null,
-                          () => market.IsOpen || (street && street.IsOpen), () => story.Busy,
+                          () => market.IsOpen || (street && street.IsOpen) || travelling, () => story.Busy,
                           () =>
                           {
                               if (recipeBook.IsOpen) recipeBook.Close();
@@ -240,7 +245,7 @@ namespace BianHe
             // the start screen (进入游戏) in play and in the stage demo; the other runs start straight in
             string[] straightIn = { "-shots", "-shopshot", "-buyshots", "-stoveshots", "-marketshots", "-portalshots", "-autoshots", "-uishots", "-storyshots", "-physshots", "-museumshots", "-video", "-streetshots",
                                     "-hallvideo", "-firstday", "-gamedemo", "-showshop", "-wok", "-streetvideo", "-haggledemo", "-bubbleshots", "-curtainshots", "-curtainvideo", "-crowdshots",
-                                    "-tutorialshots", "-eatclose" };
+                                    "-tutorialshots", "-eatclose", "-travelshots" };
             if (!straightIn.Any(a => System.Array.IndexOf(args, a) >= 0))
             {
                 BuildStartScreen();
@@ -284,6 +289,8 @@ namespace BianHe
             if (System.Array.IndexOf(args, "-showshop") >= 0) StartCoroutine(PlayShopShowcase());
             if (gameDemo) StartCoroutine(PlayGameDemo());
             if (stageDemo) StartCoroutine(PlayStageDemo());
+            if (levelDemo) StartCoroutine(PlayStageDemo(true));
+            if (System.Array.IndexOf(args, "-travelshots") >= 0) StartCoroutine(TravelShots(Arg("-travelshots")));
             int w = System.Array.IndexOf(args, "-wok");
             if (w >= 0 && w + 1 < args.Length)
                 StartCoroutine(WokShots(args[w + 1], w + 2 < args.Length && !args[w + 2].StartsWith("-") ? args[w + 2] : "D08"));
@@ -607,15 +614,69 @@ namespace BianHe
             StartCoroutine(story.Begin());
         }
 
-        /// <summary>采购: the first time on day one, 第一关's walk to the market comes first.</summary>
-        /// <summary>采购: in play the market street (its loading picture, the street walked, a shop's page opened there); in
-        /// the scripted runs the buying page itself, as before.</summary>
+        /// <summary>采购: the first time on day one, 第一关's walk to the market comes first. In play the scroll map then
+        /// (the user, 2026-12-03: "点击进去，然后还可以看到张择端原画作为地图那个界面，然后从中选择地点进入桥对岸"; the
+        /// design's 一级从地图上的集市进采购): 《清明上河图》 on the Rainbow Bridge, the places to buy at glowing; the market tapped,
+        /// over the bridge to the market street (MapToMarket). In the scripted runs the buying page itself, as before.</summary>
         IEnumerator OpenMarket()
         {
+            if (travelling || map.IsOpen && map.Travel) yield break;
             yield return story.BeforeMarket();
             if (session.Day.Phase != DayPhase.BeforeOpening) yield break;
             if (!viaStreet || street == null) { market.Open(); yield break; }
-            yield return EnterStreet(true);
+            yield return OpenMap("bridge", true);   // (the bridge in the middle: our shop to its right, the market to its left)
+        }
+
+        /// <summary>
+        /// A place on the map to buy at, tapped before opening (the user, 2026-12-03: "从中选择地点进入桥对岸"): the view goes
+        /// in on it, the painting gives way to paper and the market street comes up out of it, one standing at the far end
+        /// of its wooden bridge (MarketStreet.Open), the market across it. Day one's walk to the market (the story) first.
+        /// The scripted runs that buy on the page go to the page.
+        /// </summary>
+        IEnumerator MapToMarket(string id)
+        {
+            if (travelling) yield break;
+            travelling = true;
+            bool input = rig.InputEnabled;
+            rig.InputEnabled = false;
+            yield return story.BeforeMarket();
+            if (session.Day.Phase != DayPhase.BeforeOpening || !map.IsOpen)
+            {
+                travelling = false;
+                rig.InputEnabled = input;
+                yield break;
+            }
+            if (!viaStreet || street == null)
+            {
+                map.Close();
+                market.Open();
+                travelling = false;
+                rig.InputEnabled = input;
+                yield break;
+            }
+            yield return new WaitForSeconds(0.45f);   // (its line read: 过桥去买菜……)
+            var (cover, group) = PaperDip();
+            StartCoroutine(map.ZoomInto(id, 1.3f));
+            yield return new WaitForSeconds(0.75f);
+            yield return FadeTo(group, 1f, 0.5f);      // the painting gives way to paper as the view goes in
+            map.Close();
+            yield return EnterStreet(false);           // (the hall's HUD and camera off, the street's music)
+            yield return null;
+            yield return new WaitForSeconds(0.1f);
+            yield return FadeTo(group, 0f, 0.6f);      // the street comes up out of the paper
+            Destroy(cover.gameObject);
+            travelling = false;
+        }
+
+        /// <summary>A sheet of paper over the whole screen (under the loading pictures and the demo's pointer), clear to start.</summary>
+        (Canvas, CanvasGroup) PaperDip()
+        {
+            var canvas = UIKit.Canvas("PaperDip", 940);
+            var group = canvas.gameObject.AddComponent<CanvasGroup>();
+            group.alpha = 0f;
+            group.blocksRaycasts = true;   // (no taps meanwhile)
+            UIKit.Img(canvas.transform, "Paper", null, UIKit.Hex("#efe4cc"), Vector2.zero, Vector2.one, raycast: true);
+            return (canvas, group);
         }
 
         IEnumerator EnterStreet(bool loading)
@@ -750,6 +811,57 @@ namespace BianHe
             map.Close();
             yield return new WaitForSeconds(1.0f);
             Mark("end");
+            Application.Quit();
+        }
+
+        /// <summary>
+        /// -travelshots dir (2026-12-03): 采购 as one plays it now, a picture at each step: the loading picture, the scroll
+        /// map opened to buy (the market glowing, the line along the bottom), ＋, the market tapped (its line), the view going
+        /// in on it, the paper, the street coming up, the street; then the map from the HUD's 地图 (not to buy) for comparison.
+        /// Every picture goes through the text check (TextAudit). Then it quits.
+        /// </summary>
+        IEnumerator TravelShots(string dir)
+        {
+            Directory.CreateDirectory(dir);
+            SaveGame.Disabled = true;
+            int n = 0;
+            IEnumerator Shot(string name)
+            {
+                yield return new WaitForEndOfFrame();
+                TextAudit.Capture(Path.Combine(dir, $"{n++:00}_{name}.png"));
+            }
+            yield return new WaitForSeconds(1.5f);
+            StartCoroutine(OpenMarket());
+            yield return new WaitForSeconds(1.0f);
+            yield return Shot("loading");
+            while (LoadingScreen.Showing) yield return null;
+            yield return new WaitForSeconds(0.6f);
+            yield return Shot("map_to_buy");
+            map.DemoBarButton("ZoomIn").GetComponent<Button>().onClick.Invoke();
+            yield return new WaitForSeconds(0.6f);
+            yield return Shot("map_zoomed");
+            map.Go("market");
+            yield return null;
+            yield return Shot("market_tapped");
+            foreach (float at in new[] { 0.6f, 0.4f, 0.3f, 0.3f, 0.3f, 0.3f })
+            {
+                yield return new WaitForSeconds(at);
+                yield return Shot("going");
+            }
+            while (travelling) yield return null;
+            yield return new WaitForSeconds(0.5f);
+            yield return Shot("street");
+            street.Close();
+            yield return new WaitForSeconds(0.8f);
+            StartCoroutine(OpenMap());
+            while (!map.IsOpen || LoadingScreen.Showing) yield return null;
+            yield return new WaitForSeconds(0.6f);
+            yield return Shot("map_from_hud");
+            map.DemoTap("market");
+            yield return new WaitForSeconds(0.3f);
+            yield return Shot("map_from_hud_market_line");
+            map.Close();
+            yield return new WaitForSeconds(0.3f);
             Application.Quit();
         }
 
@@ -1596,14 +1708,19 @@ namespace BianHe
             if (KeyInput.Down(Key.F1)) { keyHelp.Toggle(); return; }
             if (keyHelp.IsOpen) { if (KeyInput.Back || KeyInput.Go) keyHelp.Close(); return; }
             if (startCanvas != null) { if (KeyInput.Go && startBtn) startBtn.onClick.Invoke(); return; }
-            if (LoadingScreen.Showing) return;
+            if (LoadingScreen.Showing || travelling) return;
             if (dialogue.Busy) { dialogue.Keys(); return; }
             if (tutorial && tutorial.Active && tutorial.Step is not ("wait" or "hold" or "")) { tutorial.Keys(); return; }
             if (street && street.IsOpen) { street.Keys(); return; }
             if (market.IsOpen) { if (KeyInput.Back) market.Close(); return; }
             if (cooking.IsOpen) { cooking.Keys(); return; }
             if (settlement.gameObject.activeSelf) { if (KeyInput.Go) NextDay(); return; }
-            if (map.IsOpen) { if (KeyInput.Back || KeyInput.Down(Key.M)) map.Close(); return; }
+            if (map.IsOpen)
+            {   // (B, or Space / Enter when it was opened to buy: off to the market, as a tap on it)
+                if (KeyInput.Back || KeyInput.Down(Key.M)) map.Close();
+                else if ((KeyInput.Down(Key.B) || map.Travel && KeyInput.Go) && session.Day.Phase == DayPhase.BeforeOpening && !map.Touring) map.Go("market");
+                return;
+            }
             if (recipeBook.IsOpen) { if (KeyInput.Back || KeyInput.Down(Key.R)) recipeBook.Close(); return; }
             if (staffScreen.IsOpen) { if (KeyInput.Back || KeyInput.Down(Key.H)) staffScreen.Close(); return; }
             if (portal.IsOpen) { if (KeyInput.Back || KeyInput.Down(Key.P)) portal.Close(); return; }
@@ -2684,13 +2801,14 @@ namespace BianHe
             if (tex != null) Resources.UnloadAsset(tex);
         }
 
-        /// <summary>地图: the user's picture of the river at sunset while the scroll's tiles load, then the map.</summary>
-        IEnumerator OpenMap()
+        /// <summary>地图: the user's picture of the river at sunset while the scroll's tiles load, then the map (on a place;
+        /// `travel`: from 采购, to choose where to buy).</summary>
+        IEnumerator OpenMap(string centre = "shop", bool travel = false)
         {
-            if (building || map.IsOpen || LoadingScreen.Showing) yield break;
+            if (building || travelling || map.IsOpen || LoadingScreen.Showing) yield break;
             bool input = rig.InputEnabled;
             rig.InputEnabled = false;
-            yield return LoadingScreen.Play("loading_map", Loc.T("卷轴地图"), () => map.Open(), 2.4f, 0.6f);   // (time to read its tip)
+            yield return LoadingScreen.Play("loading_map", Loc.T("卷轴地图"), () => map.Open(centre, travel), 2.4f, 0.6f);   // (time to read its tip)
             rig.InputEnabled = input;
         }
 
@@ -2702,9 +2820,18 @@ namespace BianHe
         /// cooked, back in the hall the 小二 followed out with the dishes, the shop looked round while they eat, the bill,
         /// the guests seen out, 提前打烊 and the settlement. Some days on (a card: DemoSkip), 一级②: the bigger shop, a second
         /// table bought off its sketch, two tables of guests, two woks, the settlement. Then it quits.
+        ///
+        /// -leveldemo (viaMap; the user, 2026-12-03: "主要就是增加一张桌子的那个关卡的程度，然后需要有买菜砍价和做饭，还有
+        /// 客人来吃，都英文版本…点击进去，然后还可以看到张择端原画作为地图那个界面，然后从中选择地点进入桥对岸"): the same,
+        /// with chapter cards, and the morning's buying as one plays it now: 采购, the scroll map (《清明上河图》), the market
+        /// across the Rainbow Bridge tapped, over the wooden bridge into the market street, 讲价 with the 菜贩大娘 (the whole
+        /// argument), her goods and the other stalls' bought on the page, back to the street and home (BuyAtMarket).
+        /// Each part is logged ([leveldemo], game time) for the edit.
         /// </summary>
-        IEnumerator PlayStageDemo()
+        IEnumerator PlayStageDemo(bool viaMap = false)
         {
+            if (viaMap) SaveGame.Disabled = true;   // (nothing saved over the player's game)
+            void Mark(string what) { if (viaMap) Debug.Log($"[leveldemo] {what} at {Time.time:0.00}"); }
             rig.InputEnabled = false;
             cooking.DemoNoStoveText = true;
             BuildDemoCard();
@@ -2781,7 +2908,7 @@ namespace BianHe
                 for (float t = 0; t < 90f && !session.CanCloseEarly; t += Time.deltaTime) yield return null;
                 yield return Wait(0.6f);
                 yield return Look(Vector3.Lerp(Door(), Tables(), 0.4f), 0.5f, 0.55f);
-                for (float t = 0; t < 20f && guests.Leaving; t += Time.deltaTime) yield return null;
+                for (float t = 0; t < (viaMap ? 1.6f : 20f) && guests.Leaving; t += Time.deltaTime) yield return null;   // (-leveldemo: not all the way out)
                 yield return Wait(0.5f);
             }
             // the door opened (no more than these parties today); a look at the way in, a little closer, as they come
@@ -2810,43 +2937,143 @@ namespace BianHe
                 while (building) yield return null;
                 yield return Wait(0.6f);
             }
+            // a tap on the street ahead (as far toward `to` as can be seen, clear of the words along the bottom), walked,
+            // again until there
+            IEnumerator StreetWalk(Vector2 to)
+            {
+                for (int leg = 0; leg < 4; leg++)
+                {
+                    var from = street.PlayerAt;
+                    var aim = to;
+                    for (float f = 1f; f > 0.15f; f -= 0.05f)
+                    {
+                        aim = Vector2.Lerp(from, to, f);
+                        var s = street.ScreenOf(aim);
+                        if (s.x > Screen.width * 0.08f && s.x < Screen.width * 0.92f && s.y > Screen.height * 0.3f && s.y < Screen.height * 0.85f) break;
+                    }
+                    var go = aim;
+                    yield return pointer.ClickAt(street.ScreenOf(go), () => street.DemoWalk(go), 0.1f, 0.1f);
+                    yield return null;
+                    for (float t = 0; t < 20f && !street.Arrived; t += Time.deltaTime) yield return null;
+                    if (Vector2.Distance(street.PlayerAt, to) < 0.7f) yield break;
+                }
+            }
+            // the argument going on: until whoever spoke is done (and what it did is shown), then a moment to read it
+            IEnumerator Argue(HaggleScreen hs, float read)
+            {
+                float until = Time.time + 20f;
+                yield return null;
+                while (hs.Busy && Time.time < until) yield return null;
+                yield return Wait(read);
+            }
+            IEnumerator Tap(RectTransform rt, float settle = 0.15f, float linger = 0.12f) =>
+                pointer.ClickAt(DemoPointer.Of(rt), () => rt.GetComponentInChildren<Button>().onClick.Invoke(), settle, linger);
+            // (-leveldemo) the morning's buying as one plays it now: 采购; the scroll map, 《清明上河图》, the painting dragged
+            // a little toward the market and ＋ on the Rainbow Bridge; the market at its far end tapped; into the painting and
+            // out on the wooden bridge of the market street; over it and up to the 菜铺; 讲价: the whole argument; her goods
+            // and the other stalls' bought on the page, the delivery inspected; back to the street and home to the shop
+            IEnumerator BuyAtMarket()
+            {
+                Mark("market pressed");
+                yield return Press(marketButton);
+                for (float t = 0; t < 10f && !map.IsOpen; t += Time.deltaTime) yield return null;
+                while (LoadingScreen.Showing) yield return null;
+                Mark("map shown");
+                yield return Wait(1.8f);                                          // the painting; where to buy, along the bottom
+                var grab = At(0.55f, 0.55f);
+                yield return pointer.MoveTo(grab, 0.5f);
+                yield return pointer.Drag(grab + new Vector2(Screen.width * 0.135f, 0f), 1.2f, (a, b) => map.DemoDrag(b - a));
+                yield return Wait(0.5f);
+                Mark("zoom in");
+                yield return Tap(map.DemoBarButton("ZoomIn"));
+                yield return Wait(2.0f);                                          // the bridge, its crowd, the boats
+                Mark("market tapped");
+                yield return Tap(map.PinOf("market"), 0.2f, 0.1f);
+                for (float t = 0; t < 10f && !(street && street.IsOpen); t += Time.deltaTime) yield return null;
+                while (travelling) yield return null;
+                Mark("street shown");
+                yield return Wait(0.8f);
+                yield return StreetWalk(new Vector2(6.0f, -12.7f));               // over the wooden bridge
+                yield return StreetWalk(street.SpotOf("Greengrocer"));            // up to the 菜铺
+                Mark("at the greengrocer");
+                yield return Wait(2.0f);                                          // she greets
+                var ask = street.DemoTalkButton(0);                               // 讲价
+                if (ask != null) yield return Tap(ask, 0.2f, 0.2f);
+                else street.DemoHaggle();
+                var hs = street.Haggling;
+                for (float t = 0; t < 5f && !hs.IsOpen; t += Time.deltaTime) yield return null;
+                Mark("argument");
+                yield return Wait(2.8f);                                          // her ask; the prices by one's head
+                hs.Duel.ForceDie = true;                                          // (far under hers: 灵机一动, 时估价)
+                hs.Duel.ForceRoll = 5;
+                int offer = hs.DemoPriceBubble(80) != null ? 80 : hs.DemoLowestPrice();
+                if (hs.DemoPriceBubble(offer) is { } ob) yield return Tap(ob);
+                else hs.DemoOffer(offer);
+                yield return Argue(hs, 1.6f);
+                hs.DemoAngryNext();   // (her first retort the angry one: it stings, 哼！, the crowd jeers)
+                for (int k = 0; k < 10 && !hs.Duel.Over; k++)
+                {
+                    var say = hs.DemoBestBubble();
+                    if (say == null) break;
+                    yield return Tap(say);
+                    yield return Argue(hs, 1.3f);
+                }
+                for (float t = 0; t < 10f && !hs.ShowingResult; t += Time.deltaTime) yield return null;
+                Mark("deal");
+                yield return Wait(2.6f);                                          // the deal: her goods 20% off today
+                yield return Tap(hs.DemoResultButton(true), 0.2f, 0.15f);         // 去看货
+                for (float t = 0; t < 5f && !market.IsOpen; t += Time.deltaTime) yield return null;
+                Mark("goods page");
+                yield return Wait(1.2f);
+                yield return Press(market.DemoControl("Premium", "greens"));
+                yield return Wait(0.2f);
+                yield return Press(market.DemoControl("Ten", "greens"), 0.04f, 0.06f);
+                yield return Wait(0.35f);
+                yield return Press(market.DemoControl("Stall_面米铺"));
+                yield return Wait(0.35f);
+                yield return Press(market.DemoControl("Ten", "flour"), 0.04f, 0.06f);
+                yield return Wait(0.2f);
+                yield return Press(market.DemoControl("Stall_调料"));
+                yield return Wait(0.35f);
+                foreach (var id in new[] { "salt", "oil", "ginger", "scallion" })
+                    yield return Press(market.DemoControl("Ten", id), 0.04f, 0.06f);
+                yield return Wait(0.15f);
+                yield return Press(market.DemoControl("Stall_肉铺"));
+                yield return Wait(0.35f);
+                yield return Press(market.DemoControl("Ten", "pork"), 0.04f, 0.06f);
+                yield return Wait(0.5f);
+                yield return Press(market.DemoControl("Buy"));
+                foreach (var lot in session.Pantry.Lots) lot.HiddenBad = 0;   // (no dish lost to a bad portion in the recording)
+                Mark("delivery");
+                yield return Wait(2.4f);
+                yield return Press(market.DemoControl("Ok"));
+                yield return Wait(0.3f);
+                yield return Press(market.DemoControl("Back"));                  // 回到街上
+                yield return Wait(1.6f);                                          // she: today's price stands
+                Mark("home");
+                yield return Press(street.DemoBackButton);                       // 回店里
+                for (float t = 0; t < 5f && street.IsOpen; t += Time.deltaTime) yield return null;
+                yield return Wait(0.8f);
+            }
 
             // ---- 进入游戏; 一级①'s first day
-            yield return Wait(1.2f);
-            if (startButton != null) yield return Press(startButton, 0.2f, 0.2f);
-            yield return Wait(0.6f);
+            Mark("start screen");
+            yield return Wait(viaMap ? 2.6f : 1.2f);
+            if (startButton != null) yield return Press(startButton, 0.2f, viaMap ? 0.02f : 0.2f);
+            if (!viaMap) yield return Wait(0.6f);
+            if (viaMap)
+            {   // the chapter: one table, one cook (the card coming up as the start screen fades: no glimpse of the shop between)
+                yield return CardUp(Loc.T("第一天"), Loc.T("一级①：一张桌子，一个厨子。先去集市买菜，再开门做饭"));
+                yield return Wait(1.8f);
+                yield return CardDown();
+            }
             Notice(Loc.T("先点「采购」去集市买菜"));
 
             // the morning's buying: a heap of flour, 砍价, the seasonings, 优质 vegetables, the meat, the delivery inspected
             yield return Wait(1.1f);
-            yield return Press(marketButton);
-            yield return Wait(0.6f);
-            yield return Press(market.DemoControl("Ten", "flour"));
-            yield return Wait(0.35f);
-            yield return Press(market.DemoControl("Option0"));
-            yield return Wait(1.0f);
-            yield return Press(market.DemoControl("Stall_调料"));
-            yield return Wait(0.35f);
-            foreach (var id in new[] { "salt", "oil", "ginger", "scallion" })
-                yield return Press(market.DemoControl("Ten", id), 0.04f, 0.06f);
-            yield return Wait(0.15f);
-            yield return Press(market.DemoControl("Stall_菜贩"));
-            yield return Wait(0.35f);
-            yield return Press(market.DemoControl("Premium", "greens"));
-            yield return Wait(0.2f);
-            yield return Press(market.DemoControl("Ten", "greens"), 0.04f, 0.06f);
-            yield return Wait(0.15f);
-            yield return Press(market.DemoControl("Stall_肉铺"));
-            yield return Wait(0.35f);
-            yield return Press(market.DemoControl("Ten", "pork"), 0.04f, 0.06f);
-            yield return Wait(0.4f);
-            yield return Press(market.DemoControl("Buy"));
-            foreach (var lot in session.Pantry.Lots) lot.HiddenBad = 0;   // (no dish lost to a bad portion in the recording)
-            yield return Wait(2.2f);
-            yield return Press(market.DemoControl("Ok"));
-            yield return Wait(0.2f);
-            yield return Press(market.DemoControl("Back"));
-            yield return Wait(0.5f);
+            if (viaMap) yield return BuyAtMarket();
+            else yield return BuyOnPage();
+            Mark("open shop");
 
             // 开门营业: a look at the way in as the first guests come up the steps and sit down
             yield return Press(dayBtn);
@@ -2859,28 +3086,77 @@ namespace BianHe
             session.Service.CloseDoor();
             yield return Look(Tables(), 0.55f, 0.5f);
             yield return Wait(2.6f);                                          // they sit; their order comes in
+            Mark("cook");
             yield return Cook();
+            Mark("meal");
             yield return Meal(2.6f);
             yield return Press(homeButton);                                   // 全景
             yield return Wait(0.6f);
+            Mark("settle");
             yield return Settle(3.0f);
 
             // ---- some days on: enough experience for 一级②, the bigger shop; a second table, two woks
+            Mark("days later");
             yield return CardUp(Loc.T("几天后"), Loc.T("经验够了，升到一级②：换了大店面，可以添第二张桌，开两口锅"));
             DemoSkip(6, 66, 400, 1, 12);
             yield return Wait(1.6f);
             yield return CardDown();
             cooking.DemoNoStoveText = false;                                  // with several woks each one's card says what it is doing
             yield return Wait(1.0f);
+            Mark("buy table");
             yield return BuyTable(2);
+            Mark("open shop 2");
             yield return Open(new[] { "D01", "D02" }, new[] { "family", "D04", "D03" });
+            Mark("cook 2");
             yield return Cook();
+            Mark("meal 2");
             yield return Meal(2.4f);
             yield return Press(homeButton);
             yield return Wait(0.5f);
+            Mark("settle 2");
             yield return Settle(3.4f);
             yield return Wait(0.8f);
+            if (viaMap)
+            {
+                Mark("end card");
+                yield return CardUp(Loc.T("汴河两岸"), Loc.T("一级：先一张桌子，再添一张"));
+                yield return Wait(2.6f);
+            }
+            Mark("end");
             Application.Quit();
+
+            // (-stagedemo) the morning's buying on the page itself, as it was first done (its old 砍价 row)
+            IEnumerator BuyOnPage()
+            {
+                yield return Press(marketButton);
+                yield return Wait(0.6f);
+                yield return Press(market.DemoControl("Ten", "flour"));
+                yield return Wait(0.35f);
+                yield return Press(market.DemoControl("Option0"));
+                yield return Wait(1.0f);
+                yield return Press(market.DemoControl("Stall_调料"));
+                yield return Wait(0.35f);
+                foreach (var id in new[] { "salt", "oil", "ginger", "scallion" })
+                    yield return Press(market.DemoControl("Ten", id), 0.04f, 0.06f);
+                yield return Wait(0.15f);
+                yield return Press(market.DemoControl("Stall_菜贩"));
+                yield return Wait(0.35f);
+                yield return Press(market.DemoControl("Premium", "greens"));
+                yield return Wait(0.2f);
+                yield return Press(market.DemoControl("Ten", "greens"), 0.04f, 0.06f);
+                yield return Wait(0.15f);
+                yield return Press(market.DemoControl("Stall_肉铺"));
+                yield return Wait(0.35f);
+                yield return Press(market.DemoControl("Ten", "pork"), 0.04f, 0.06f);
+                yield return Wait(0.4f);
+                yield return Press(market.DemoControl("Buy"));
+                foreach (var lot in session.Pantry.Lots) lot.HiddenBad = 0;   // (no dish lost to a bad portion in the recording)
+                yield return Wait(2.2f);
+                yield return Press(market.DemoControl("Ok"));
+                yield return Wait(0.2f);
+                yield return Press(market.DemoControl("Back"));
+                yield return Wait(0.5f);
+            }
         }
 
         /// <summary>
@@ -3669,6 +3945,7 @@ namespace BianHe
                     yield return Wait(0.8f);
                     yield return Shot("market_page");
                     market.Close();
+                    if (street && street.IsOpen) street.Close();   // (-viastreet: bought in the street)
                     var need = session.OpenRecipes().SelectMany(r => r.Ingredients.Concat(r.Seasonings)).Where(kv => kv.Value > 0).Select(kv => kv.Key).Distinct();
                     if (session.BuyFood(need.Select(id => new OrderLine { Id = id, Grade = Grade.Normal, Qty = session.Data.Ingredients[id].IsMain ? 6 : 8 }).ToList()) == null)
                         session.StockForDemo();
