@@ -1,0 +1,13 @@
+# Made by the build / render / post steps; rebuild them with the commands at the top of bt_blender.py and bt_post.py.
+BaoTimePreviz.blend
+*.blend1
+anchors.json
+mix.wav
+frames/
+stills/
+post_stills/
+cache/
+__pycache__/
+test_*.mp4
+script_pdf/doc.html
+script_pdf/script.html
