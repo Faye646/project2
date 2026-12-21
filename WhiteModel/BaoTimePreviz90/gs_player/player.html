@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>BAO TIME 包子时间 · Gaussian splats 高斯泼溅 · Choose your view 可选视角</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#221712;color:#f3e6cb;font-family:"Comic Sans MS","Microsoft YaHei UI","Microsoft YaHei",sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px;user-select:none}
+#stage{position:relative;width:min(96vw,calc((100vh - 200px)*16/9));aspect-ratio:16/9;background:#0e0906;border-radius:14px;overflow:hidden;touch-action:none}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#ov{pointer-events:none}
+#stage.free{cursor:grab}#stage.free.drag{cursor:grabbing}
+.cover{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;background:rgba(20,12,8,.55);text-align:center;line-height:1.6;cursor:pointer}
+.cover[hidden]{display:none}
+#load{cursor:default;background:#0e0906}
+#load .b{width:300px;height:8px;border-radius:4px;background:#3a2a20;margin:12px auto 0;overflow:hidden}
+#load .b i{display:block;height:100%;width:0;background:#e2a050}
+#bar{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+button{font:inherit;color:#f3e6cb;background:#5c4636;border:2px solid #967a5c;border-radius:40px;padding:8px 26px;cursor:pointer;line-height:1.3;font-size:19px}
+button small{display:block;font-size:13px;opacity:.85}
+button[aria-pressed=true]{background:#faeed4;color:#4a3020;border-color:#e2a050}
+button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+#row{display:flex;gap:12px;align-items:center;width:min(96vw,820px)}
+#row button{padding:4px 16px;font-size:16px}
+#seek{flex:1;accent-color:#e2a050}
+#clock{font-size:14px;min-width:96px;text-align:right;opacity:.85;font-variant-numeric:tabular-nums}
+p{margin:0;font-size:13px;opacity:.7;text-align:center;max-width:900px}
+#stats{position:absolute;right:10px;top:8px;font:12px monospace;color:#fff;opacity:.0;pointer-events:none}
+</style></head><body>
+<div id="stage">
+<canvas id="gl"></canvas>
+<canvas id="ov" width="1920" height="1080"></canvas>
+<div id="stats"></div>
+<div id="go" class="cover" hidden><div>▶ Play<br><span style="font-size:17px">点一下开始 · 真·三维高斯，任何角度都能看</span></div></div>
+<div id="load" class="cover"><div>Loading the splats…<br><span style="font-size:16px">正在载入高斯点</span><div class="b"><i></i></div></div></div>
+</div>
+<div id="bar" role="group" aria-label="View">
+<button data-v="film" aria-pressed="true">Film<small>影片视角</small></button>
+<button data-v="bun" aria-pressed="false">Bun<small>包子视角</small></button>
+<button data-v="chef" aria-pressed="false">Player<small>玩家视角</small></button>
+<button data-v="free" aria-pressed="false">Free<small>自由视角</small></button>
+</div>
+<div id="row"><button id="pp" aria-label="Play or pause">▶</button><input id="seek" type="range" min="0" max="90" step="0.01" value="0" aria-label="Time"><span id="clock">0:00.0 / 1:30</span></div>
+<p>The whole film is one 3D scene of Gaussian splats, drawn live. 整部片子是一个三维高斯场景，实时画出来。<br>
+1 2 3 4 = view 视角 · Space = pause 暂停 · ← → = 5 s · Drag the picture to look from anywhere 拖动画面＝从任何角度看（自由视角） · Wheel 滚轮 = closer 远近 · Double-click 双击 = back to the free camera 回到自动镜头</p>
+<audio id="snd" src="sound.m4a" preload="auto"></audio>
+<script src="data/meta.js"></script>
+<script src="data/side.js"></script>
+<script>
+for (const f of GS_META.files) document.write('<script src="data/' + f + '"><\/script>');
+</script>
+<script src="player.js"></script>
+</body></html>
